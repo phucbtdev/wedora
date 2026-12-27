@@ -2,13 +2,14 @@
 
 Đây là nguồn thống nhất duy nhất cho cả dự án. **Phải** là bắt buộc. **Nên** là mặc định, làm khác thì ghi lý do trong pull request.
 
-## 1. Năm nguyên tắc gốc
+## 1. Sáu nguyên tắc gốc
 
 1. **Điện thoại trước.** Khách mở thiệp từ Zalo, bằng 4G. Thiết kế ở bề rộng 390px trước, rồi mới mở rộng.
 2. **Nội dung tách khỏi mẫu.** Đổi mẫu không bao giờ làm mất hay thay đổi nội dung đã nhập.
 3. **Khách không cần tài khoản.** Mở link là xem và trả lời được ngay.
 4. **Riêng tư là mặc định.** Thiệp chứa địa chỉ, số điện thoại, số tài khoản; chỉ hiện những gì cặp đôi chủ động bật.
-5. **Đơn giản trước.** Không thêm thư viện, lớp trừu tượng hay tính năng khi chưa có nhu cầu thật.
+5. **Một thiệp cho cả hai bên.** Mỗi đám cưới có một thiệp, ghi đủ thông tin nhà trai và nhà gái; mọi khách thấy cùng nội dung.
+6. **Đơn giản trước.** Không thêm thư viện, lớp trừu tượng hay tính năng khi chưa có nhu cầu thật.
 
 ## 2. Công nghệ
 
@@ -71,7 +72,8 @@ Từ dùng thống nhất:
 | `guest` | Khách mời | Một lời mời, có thể gồm nhiều người |
 | `rsvp` | Xác nhận tham dự | Phản hồi của khách |
 | `wish` | Lời chúc | Nội dung trong sổ lưu bút |
-| `side: "groom" \| "bride"` | Nhà trai, nhà gái | Bên mời khách |
+| `side: "groom" \| "bride"` | Nhà trai, nhà gái | Bên của khách, chỉ để lọc và thống kê |
+| `host: "groom" \| "bride" \| "both"` | Nhà trai, nhà gái, chung | Bên tổ chức một lễ |
 
 ### TypeScript và React
 
@@ -189,6 +191,7 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
 - [ ] Tên rất dài và rất ngắn đều không vỡ bố cục
 - [ ] Không có ảnh, một ảnh, và số ảnh tối đa
+- [ ] Phân biệt rõ lễ nhà trai, nhà gái và lễ chung mà không chỉ dựa vào màu
 - [ ] Một lễ và năm lễ; thiếu tên cha hoặc mẹ
 - [ ] Đủ dấu tiếng Việt
 - [ ] Đúng ở 360px, 390px và máy tính

@@ -6,16 +6,16 @@ Mục có nhãn **[Giả định]** chưa được kiểm chứng với người
 
 ## 1. Tóm tắt
 
-Wedora giúp cặp đôi Việt Nam tạo thiệp cưới online từ mẫu có sẵn, và gửi cho mỗi khách đúng lời mời dành cho họ.
+Wedora giúp cặp đôi Việt Nam tạo thiệp cưới online từ mẫu có sẵn, ghi đủ thông tin của cả nhà trai và nhà gái trong **một thiệp duy nhất**, rồi gửi cho khách bằng một đường link.
 
-**Khác biệt [Giả định]:** nhập nội dung một lần, khách nhà gái và khách nhà trai thấy thiệp phù hợp với bên mình: đúng lễ được mời, đúng thứ tự tên hai gia đình, đúng lời mời.
+**Khác biệt [Giả định]:** ít bước, mẫu đẹp, và khách nhìn là biết ngay lễ nào của nhà nào, giờ nào, ở đâu. Các nền tảng khác cũng có mẫu và link riêng, nên Wedora phải hơn ở chất lượng trình bày và độ dễ dùng.
 
 ## 2. Người dùng
 
 | Người dùng | Việc họ cần làm | Điều làm họ khó chịu |
 |---|---|---|
-| **Cô dâu, chú rể** (người mua) | Có thiệp đẹp, gửi nhanh, biết ai đến | Phải làm nhiều thiệp cho hai bên; hỏi từng người có đến không |
-| **Khách mời** | Biết lễ nào, giờ nào, ở đâu; trả lời được ngay | Trang tải lâu, chữ nhỏ, bắt đăng ký |
+| **Cô dâu, chú rể** (người mua) | Có thiệp đẹp, gửi nhanh, biết ai đến | Công cụ rối, sửa mãi không đẹp; hỏi từng người có đến không |
+| **Khách mời** | Biết lễ nào của nhà nào, giờ nào, ở đâu; trả lời được ngay | Trang tải lâu, chữ nhỏ, bắt đăng ký |
 | **Bố mẹ hai bên** | Tên và vai vế đúng, lời mời trang trọng, có âm lịch | Sai tên, sai thứ tự gia đình |
 
 Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đầu không thay thế thiệp giấy.
@@ -27,7 +27,8 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 | 3 mẫu thiệp, đổi mẫu giữ nguyên nội dung | Kéo thả tự do |
 | Trình sửa có xem trước, tự lưu | Ứng dụng điện thoại |
 | Nhiều lễ trong một đám cưới, có âm lịch | Bản tiếng Anh |
-| Thiệp theo nhà trai, nhà gái và theo lễ được mời | Xếp bàn, check-in |
+| Một thiệp ghi đủ thông tin nhà trai và nhà gái | Thiệp khác nhau theo từng bên |
+| Mỗi lễ ghi rõ nhà trai, nhà gái hay chung | Xếp bàn, check-in |
 | Danh sách khách, nhập Excel, link riêng | Ngân sách, việc cần làm |
 | Xác nhận tham dự, lời chúc | Gửi tin nhắn tự động qua Zalo hoặc SMS |
 | Thông tin và QR mừng cưới | Xuất file in, livestream |
@@ -40,28 +41,40 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 3. Sửa lời mời, gia đình, các lễ, ảnh. Bản nháp tự lưu trên máy.
 4. Đăng nhập khi muốn lưu lâu dài hoặc xuất bản. Bản nháp chuyển vào tài khoản, không phải nhập lại.
 5. Chọn đường link, kiểm tra lần cuối, xuất bản.
-6. Thêm khách, chọn bên và các lễ được mời.
-7. Sao chép lời mời kèm link của từng khách rồi gửi qua Zalo hoặc Messenger.
+6. Gửi link chung ngay, hoặc thêm danh sách khách để có link kèm tên từng người.
+7. Sao chép lời mời kèm link rồi gửi qua Zalo hoặc Messenger.
 8. Khách mở link, xem thiệp, xác nhận tham dự, gửi lời chúc.
 9. Cặp đôi xem tổng số người đến từng lễ và xuất Excel.
 
-## 5. Thiệp theo từng bên và từng lễ
+## 5. Một thiệp cho cả hai bên
 
-### Ba loại link
+Mỗi đám cưới có **một** thiệp. Mọi khách thấy cùng nội dung, chỉ khác tên người được mời nếu dùng link riêng.
 
-| Link | Dùng khi | Khách thấy |
+### Cách trình bày
+
+- **Gia đình:** nhà trai và nhà gái đặt cạnh nhau, ngang hàng, đủ tên cha mẹ và quê quán. Cặp đôi chọn bên nào đứng trước.
+- **Lễ và tiệc:** một lịch trình chung, xếp theo thời gian. Mỗi lễ có nhãn **Nhà trai**, **Nhà gái** hoặc **Chung**, kèm ngày giờ, âm lịch, địa điểm và nút chỉ đường riêng.
+- Nhãn bên phải là chữ, không chỉ dùng màu.
+- Hai lễ cùng ngày khác địa điểm vẫn tách thành hai mục để khách không đi nhầm.
+
+Ví dụ:
+
+| Lễ | Bên | Thời gian | Địa điểm |
+|---|---|---|---|
+| Lễ vu quy | Nhà gái | 09:00, thứ bảy 16/10/2027 | Tư gia nhà gái, Hội An |
+| Lễ thành hôn | Nhà trai | 10:00, chủ nhật 17/10/2027 | Tư gia nhà trai, Đà Nẵng |
+| Tiệc cưới | Chung | 18:00, chủ nhật 17/10/2027 | Trung tâm tiệc cưới, Đà Nẵng |
+
+### Hai loại link
+
+| Link | Dùng khi | Khác nhau |
 |---|---|---|
-| **Riêng từng khách** | Mời đích danh | Tên khách, lễ được mời, thứ tự gia đình theo bên |
-| **Chung nhà trai / nhà gái** | Gửi nhóm họ hàng, cơ quan | Các lễ cặp đôi đã chọn cho bên đó, không có tên khách |
-| **Chung của đám cưới** | Đăng công khai | Chỉ các lễ được bật "công khai" |
+| **Chung** | Gửi nhóm, đăng công khai | Không có tên khách |
+| **Riêng từng khách** | Mời đích danh | Có tên khách; phản hồi tự khớp với danh sách |
 
-### Quy tắc
+### Hệ quả cần biết
 
-- Bên nào mời thì tên gia đình bên đó đứng trước. Cặp đôi có thể đổi thứ tự này.
-- Mỗi bên có lời mời riêng. Nếu để trống thì dùng lời mời chung.
-- Khách chỉ thấy lễ mình được mời, và không thấy dấu hiệu nào về lễ khác.
-- Lễ mới tạo **không** tự động công khai.
-- Ẩn lễ phải thực hiện ở máy chủ, không chỉ giấu trên giao diện.
+Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn hỏi, thì cặp đôi không ghi vào thiệp. Trình sửa nhắc điều này ở phần lễ và tiệc.
 
 ## 6. Các màn hình
 
@@ -77,8 +90,8 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 |---|---|---|
 | Hai bạn | Tên đầy đủ, tên gọi trên thiệp, ảnh bìa | Tên |
 | Gia đình | Tên cha mẹ, vai vế, quê quán | Không |
-| Lễ và tiệc | Tên lễ, ngày, giờ, địa điểm, địa chỉ | Ít nhất một lễ |
-| Lời mời | Lời mời chung, lời mời từng bên | Có sẵn gợi ý |
+| Lễ và tiệc | Tên lễ, nhà trai / nhà gái / chung, ngày, giờ, địa điểm, địa chỉ | Ít nhất một lễ |
+| Lời mời | Một lời mời chung | Có sẵn gợi ý |
 | Câu chuyện | Các mốc thời gian | Không |
 | Album | Ảnh, sắp xếp thứ tự | Không |
 | Mừng cưới | Tên, ngân hàng, số tài khoản, ảnh QR | Không |
@@ -92,9 +105,10 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 ### 6.3 Khách mời
 
 - Thêm từng người, dán danh sách, hoặc nhập Excel theo file mẫu. Cho xem trước và báo dòng lỗi trước khi nhập.
-- Mỗi khách có: tên, cách xưng hô trên thiệp, bên, các lễ được mời, số người tối đa, ghi chú riêng.
+- Mỗi khách có: tên, cách xưng hô trên thiệp, khách nhà trai hay nhà gái, số người tối đa, ghi chú riêng.
+- Bên của khách chỉ dùng để lọc và thống kê, không làm thiệp thay đổi.
 - Nút **Sao chép lời mời** gồm lời nhắn và link. Cặp đôi tự đánh dấu "Đã gửi".
-- Lọc theo bên, lễ, trạng thái: chưa gửi, đã gửi, sẽ đến, không đến.
+- Lọc theo bên, trạng thái: chưa gửi, đã gửi, sẽ đến, không đến.
 
 ### 6.4 Trang thiệp
 
@@ -105,9 +119,9 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 
 ### 6.5 Xác nhận tham dự và lời chúc
 
-- Khách trả lời **theo từng lễ**: đến hay không, bao nhiêu người, ghi chú món ăn.
+- Khách chọn **những lễ mình sẽ đến**, số người và ghi chú món ăn; hoặc báo không đến được.
 - Khách có link riêng sửa được câu trả lời đến hạn cặp đôi đặt.
-- Khách dùng link chung phải nhập tên; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
+- Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
 - Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
 
 ### 6.6 Tổng quan
@@ -119,7 +133,7 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 ### 6.7 Cài đặt
 
 - Mời người cùng quản lý: cô dâu, chú rể, người nhà. **Chủ** có toàn quyền; **người cùng quản lý** không xoá được đám cưới và không quản lý thanh toán.
-- Đặt mật khẩu cho link chung; tạm ẩn thiệp; xoá đám cưới và toàn bộ dữ liệu khách.
+- Đặt mật khẩu cho thiệp; tạm ẩn thiệp; xoá đám cưới và toàn bộ dữ liệu khách.
 
 ### 6.8 Quản trị Wedora
 
@@ -136,11 +150,9 @@ Tất cả con số là **[Giả định]**.
 | Mẫu | 1 mẫu | Tất cả |
 | Ảnh | 10 | 100 |
 | Khách có link riêng | 50 | Không giới hạn trong mức sử dụng hợp lý |
-| Thiệp theo từng bên | Có | Có |
 | Dòng "Tạo bằng Wedora" | Có | Tắt được |
 | Thời hạn sau ngày cưới cuối | 3 tháng | 24 tháng |
 
-- Điểm khác biệt nằm trong gói miễn phí để ai cũng thử được.
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
 - Báo trước 30 ngày và 7 ngày khi sắp hết hạn, cho tải dữ liệu về.
 - Mẫu trả phí được dùng thử trong trình sửa; chỉ cần trả tiền khi xuất bản.
@@ -152,7 +164,7 @@ Tất cả con số là **[Giả định]**.
 | Đổi ngày hoặc địa điểm sau khi đã gửi | Link giữ nguyên, thiệp hiện dòng "Đã cập nhật"; nhắc cặp đôi báo khách đã xác nhận |
 | Hoãn hoặc huỷ cưới | Tạm ẩn thiệp và thay bằng một lời nhắn ngắn do cặp đôi viết |
 | Khách chuyển tiếp link riêng | Người khác xem được thiệp; cặp đôi tạo lại link mới cho khách đó được |
-| Chỉ một bên tổ chức, hoặc hai bên làm chung | Tắt chia theo bên, thiệp dùng một nội dung |
+| Chỉ một bên tổ chức, hoặc hai bên làm chung | Mọi lễ để **Chung**; nhãn bên tự ẩn khi tất cả đều là Chung |
 | Cha hoặc mẹ đã mất, hoặc gia đình không nêu tên | Bỏ trống được; tên hiển thị là chữ tự do nên thêm được cách ghi riêng |
 | Hai cặp đôi muốn cùng đường link | Gợi ý thêm ngày cưới, ví dụ `minhanh-quochuy-1710` |
 
@@ -163,7 +175,7 @@ Tất cả con số là **[Giả định]**.
 | Có dễ tạo không? | Người bắt đầu sửa và xuất bản được | 30% |
 | Có được dùng thật không? | Đám cưới đã xuất bản có từ 10 khách mở thiệp | 60% |
 | Khách có trả lời không? | Khách có link riêng và đã xác nhận | 50% |
-| Điểm khác biệt có giá trị không? | Đám cưới đã xuất bản có dùng chia theo bên | 40% |
+| Có dễ dùng không? | Thời gian trung vị từ lúc chọn mẫu đến lúc xem được thiệp của mình | Dưới 10 phút |
 | Có trả tiền không? | Đám cưới đã xuất bản chuyển sang gói trả phí | 5% |
 
 Thống kê không chứa tên, số điện thoại hay mã link của khách.
@@ -172,9 +184,9 @@ Thống kê không chứa tên, số điện thoại hay mã link của khách.
 
 | Giả định | Cách kiểm chứng | Nếu sai |
 |---|---|---|
-| Làm thiệp cho hai bên là việc phiền thật | Hỏi 5–10 cặp đôi đã gửi thiệp thế nào | Chọn lại điểm khác biệt |
-| Đối thủ chưa làm tốt việc này | Tự tạo thiệp trên ChungDoi, CineLove, Trao Thiệp | Làm tốt hơn hẳn, hoặc chọn hướng khác |
-| Cặp đôi chịu nhập danh sách khách | Cho dùng thử với 10 khách thật | Lấy link chung từng bên làm trọng tâm |
+| Một thiệp chung cho hai bên là đủ | Hỏi 5–10 cặp đôi: có lễ nào không muốn một số khách nhìn thấy không | Thêm tuỳ chọn ẩn lễ theo khách |
+| Wedora dễ dùng và đẹp hơn hẳn | Cho cùng người thử Wedora và ChungDoi, CineLove, Trao Thiệp | Tìm thêm điểm khác biệt trước khi mở bán |
+| Cặp đôi chịu nhập danh sách khách | Cho dùng thử với 10 khách thật | Lấy link chung làm trọng tâm |
 | 199.000đ là mức hợp lý | Hỏi số tiền họ đã trả, không hỏi "bạn có sẵn sàng trả" | Đổi giá hoặc quyền lợi |
 | Ba mẫu là đủ để bắt đầu | Xem người dùng thử có bỏ đi vì thiếu mẫu | Thêm mẫu trước khi mở bán |
 
@@ -183,6 +195,6 @@ Ngoài ra cần luật sư xác nhận về dữ liệu cá nhân và nơi đặ
 ## 11. Thứ tự phát hành
 
 1. **Bản dùng thử:** kho mẫu, trình sửa, đổi mẫu; dữ liệu lưu trên máy người dùng.
-2. **Gửi được thật:** đăng nhập, xuất bản, link chung từng bên.
+2. **Gửi được thật:** đăng nhập, xuất bản, link chung.
 3. **Đủ cho một đám cưới:** khách mời, link riêng, xác nhận tham dự, lời chúc, tổng quan.
 4. **Mở bán:** ba mẫu hoàn chỉnh, thanh toán, quản trị, điều khoản và chính sách bảo mật.
