@@ -1,12 +1,10 @@
 import { sampleWedding } from "@/lib/sample-wedding";
+import { lastEventDate } from "@/lib/rsvp-status";
 import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding";
 
 export type EditorSection = SectionKey | "couple" | "events" | "invitation";
 /** `required`: phải sửa mới xuất bản được. Còn lại chỉ là lời nhắc. */
 export type Issue = { section: EditorSection; text: string; required: boolean };
-
-/** Ngày hôm nay ở Việt Nam, dạng YYYY-MM-DD. */
-export const todayInVietnam = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
 
 /** Những chỗ cần xem lại trước khi gửi: nội dung mẫu còn sót, thông tin thiếu, ngày đã qua. */
 export function findIssues(content: WeddingContent, today: string): Issue[] {
@@ -38,6 +36,11 @@ export function findIssues(content: WeddingContent, today: string): Issue[] {
     for (const side of ["groom", "bride"] as const) {
       if ((["father", "mother", "hometown"] as const).some((f) => content[side][f] === sample[side][f])) add("families", `${eventHosts[side]}: vẫn còn thông tin mẫu.`);
     }
+  }
+  const { deadline } = content.rsvp;
+  if (deadline && !content.hidden.includes("rsvp")) {
+    if (deadline < today) add("rsvp", "Hạn trả lời đã qua, khách không gửi được nữa.");
+    else if (deadline > lastEventDate(content)) add("rsvp", "Hạn trả lời đang sau ngày cưới.");
   }
   if (!content.hidden.includes("gifts")) {
     for (const g of content.gifts) {

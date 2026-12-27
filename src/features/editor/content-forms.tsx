@@ -114,6 +114,15 @@ export function EventsForm({ content }: Props) {
   );
 }
 
+export function RsvpSettingsForm({ content }: Props) {
+  return (
+    <>
+      <p className="text-muted-foreground">Khách chọn lễ sẽ đến và số người ngay trên thiệp, không cần tài khoản.</p>
+      <TextField label="Hạn trả lời" type="date" value={content.rsvp.deadline} onValue={(deadline) => setContent((c) => ({ ...c, rsvp: { deadline } }))} hint={content.rsvp.deadline ? `Nhận đến hết ${fullDate(content.rsvp.deadline)}.` : "Để trống thì nhận đến hết ngày cưới."} />
+    </>
+  );
+}
+
 export function InvitationForm({ content }: Props) {
   const set = (invitation: string) => setContent((c) => ({ ...c, invitation }));
   return (

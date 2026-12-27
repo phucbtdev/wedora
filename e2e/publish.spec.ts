@@ -1,35 +1,9 @@
-import { randomUUID } from "node:crypto";
-import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
-// Chạy với Supabase cục bộ (xem README). Google không đăng nhập tự động được, nên test tạo phiên
-// bằng mật khẩu thử; mọi thứ sau bước đăng nhập giống hệt người dùng thật.
-const url = process.env.SUPABASE_URL ?? "";
-const publishable = process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
-const secret = process.env.SUPABASE_SECRET_KEY ?? "";
-test.skip(!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url), "Cần Supabase cục bộ; không bao giờ chạy trên dữ liệu thật");
+test.skip(!hasLocalSupabase, needSupabase);
 
-type User = { id: string; email: string; password: string };
-
-async function createUser(): Promise<User> {
-  const user = { email: `${randomUUID()}@example.com`, password: randomUUID() };
-  const { data, error } = await createClient(url, secret).auth.admin.createUser({ ...user, email_confirm: true });
-  if (error) throw error;
-  return { ...user, id: data.user.id };
-}
-
-async function signIn(context: BrowserContext, user: User) {
-  const jar = new Map<string, string>();
-  const client = createServerClient(url, publishable, {
-    cookies: { getAll: () => [...jar].map(([name, value]) => ({ name, value })), setAll: (list) => list.forEach((c) => jar.set(c.name, c.value)) },
-  });
-  const { error } = await client.auth.signInWithPassword(user);
-  if (error) throw error;
-  await context.addCookies([...jar].map(([name, value]) => ({ name, value, url: "http://localhost:3100", httpOnly: true, sameSite: "Lax" as const })));
-}
-
-const newSlug = () => `thu-${randomUUID().slice(0, 13)}`;
 const dialog = (page: Page) => page.getByRole("dialog");
 const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
 
@@ -171,12 +145,7 @@ test("gọi thẳng cơ sở dữ liệu không đọc hay ghi được dữ li�
   const admin = createClient(url, secret);
   const { data: wedding, error } = await admin.from("weddings").insert({ owner_id: owner.id }).select("id").single();
   if (error) throw error;
-  const as = async (user?: User) => {
-    const client = createClient(url, publishable, { auth: { persistSession: false } });
-    if (user) await client.auth.signInWithPassword(user);
-    return client;
-  };
-  const [anon, mine, theirs] = await Promise.all([as(), as(owner), as(stranger)]);
+  const [anon, mine, theirs] = await Promise.all([directClient(), directClient(owner), directClient(stranger)]);
 
   expect((await mine.from("weddings").select("id")).data).toEqual([{ id: wedding.id }]);
   expect((await theirs.from("weddings").select("id")).data).toEqual([]);

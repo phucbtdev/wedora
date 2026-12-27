@@ -25,6 +25,6 @@ Mở http://localhost:3000. Chưa điền khoá Supabase thì trang chủ và tr
 | `npm test` | Test hàm xử lý |
 | `npm run build` rồi `npm run e2e` | Test trên trình duyệt |
 
-Test xuất bản (`e2e/publish.spec.ts`) cần Supabase chạy trên máy bằng Docker: `npx supabase start`, rồi điền khoá nó in ra vào `.env.local` kèm `SITE_URL=http://localhost:3100`. Không có thì các test này được bỏ qua.
+Test xuất bản và xác nhận tham dự (`e2e/publish.spec.ts`, `e2e/rsvp.spec.ts`) cần Supabase chạy trên máy bằng Docker: `npx supabase start`, rồi điền khoá nó in ra vào `.env.local` kèm `SITE_URL=http://localhost:3100`. Không có thì các test này được bỏ qua.
 
 Email và số Zalo hỗ trợ điền ở `src/lib/site.ts`.

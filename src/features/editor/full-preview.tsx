@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
 import { useDraft } from "./draft-store";
 
 export function FullPreview() {
   const { status, draft } = useDraft();
+  const template = findTemplate(draft.templateId);
   return (
     <>
       <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-1.5">
@@ -17,7 +19,7 @@ export function FullPreview() {
         {status === "loading" ? (
           <p role="status" className="px-4 py-16 text-center">Đang mở thiệp…</p>
         ) : (
-          <div className="mx-auto max-w-[480px]"><Invitation template={findTemplate(draft.templateId)} content={draft.content} /></div>
+          <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
         )}
       </main>
     </>

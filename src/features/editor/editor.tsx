@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { shortDate, todayInVietnam } from "@/lib/dates";
+import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
-import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, StoryForm } from "./content-forms";
+import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSettingsForm, StoryForm } from "./content-forms";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
-import { findIssues, todayInVietnam, type EditorSection } from "./issues";
+import { findIssues, type EditorSection } from "./issues";
 import { PhotosForm } from "./photos-form";
 import { PublishDialog } from "./publish-dialog";
 import { Section } from "./section";
@@ -26,6 +28,7 @@ const statusText: Record<SaveStatus, string> = {
 
 export function Editor() {
   const { status, draft } = useDraft();
+  const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
   const [undo, setUndo] = useState<Undo | null>(null);
   const form = useRef<HTMLDivElement>(null);
@@ -52,6 +55,7 @@ export function Editor() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
           <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
           <p role="status" className="order-3 basis-full text-sm text-muted-foreground lg:order-none lg:basis-auto">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
+          {draft.published && <Link href="/khach-moi" className="order-3 flex min-h-11 items-center font-medium text-primary underline underline-offset-4 lg:order-none">Khách trả lời</Link>}
           <div className="ml-auto flex items-center gap-3">
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
@@ -80,6 +84,7 @@ export function Editor() {
             <TemplatePicker templateId={draft.templateId} content={content} />
             <Section id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
             <Section id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
+            <Section id="rsvp" title="Xác nhận tham dự" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
             <Section id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
             <Section id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
             <Section id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
@@ -100,7 +105,7 @@ export function Editor() {
         </div>
         <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
-            <Invitation template={findTemplate(draft.templateId)} content={content} />
+            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} />
           </div>
         </section>
       </main>

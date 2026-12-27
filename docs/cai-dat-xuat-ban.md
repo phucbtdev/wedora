@@ -30,6 +30,8 @@ Tạo bảng:
 npx supabase db push
 ```
 
+Mỗi lần lấy code mới có thêm file trong `supabase/migrations/`, chạy lại lệnh `db push` này.
+
 Không chạy `supabase config push`: file cấu hình trong dự án chỉ dành cho máy của lập trình viên.
 
 ## 3. Bật đăng nhập Google

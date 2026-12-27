@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { fullDate } from "@/lib/dates";
 import { coverNames, sortedEvents } from "@/lib/wedding";
 import { findTemplate } from "@/templates";
@@ -37,7 +38,7 @@ export default async function Page({ params }: Props) {
   const template = findTemplate(invitation.templateId);
   return (
     <main className={`min-h-dvh ${template.theme.page}`}>
-      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} /></div>
+      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: { slug: invitation.slug, weddingId: invitation.weddingId } })} /></div>
     </main>
   );
 }

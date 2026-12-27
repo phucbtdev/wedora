@@ -36,6 +36,7 @@ export function AccountPanel({ failed }: { failed: boolean }) {
       <p>Bạn đang dùng tài khoản {account.email}.</p>
       <div className="flex flex-wrap gap-3">
         <Button asChild><Link href="/tao-thiep">Mở trình sửa thiệp</Link></Button>
+        {account.published && <Button asChild variant="outline"><Link href="/khach-moi">Khách trả lời</Link></Button>}
         {account.published?.visible && <Button asChild variant="outline"><Link href={`/${account.published.slug}`}>Xem thiệp</Link></Button>}
         <Button variant="outline" onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setAccount("error"))}>Đăng xuất</Button>
       </div>

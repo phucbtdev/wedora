@@ -41,3 +41,12 @@ export function lunarDate(iso: string) {
   const l = toLunar(p.d, p.m, p.y);
   return `Ngày ${l.day} tháng ${l.month}${l.leap ? " nhuận" : ""} năm ${canChi(l.year)}`;
 }
+
+/** Ngày hôm nay ở Việt Nam, dạng YYYY-MM-DD. */
+export const todayInVietnam = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
+
+/** 17/10/2027, 14:05 theo giờ Việt Nam, dùng trong khu quản lý. */
+export function formatDateTime(iso: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return parts.format(new Date(iso));
+}

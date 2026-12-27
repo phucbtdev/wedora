@@ -18,5 +18,6 @@ export const sampleWedding: WeddingContent = {
   story: [],
   photos: [],
   gifts: [],
+  rsvp: { deadline: "" },
   hidden: [],
 };

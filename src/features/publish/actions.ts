@@ -6,6 +6,7 @@ import { z } from "zod";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSessionClient } from "@/lib/supabase/session";
+import { currentUser } from "@/lib/supabase/user";
 import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
 import {
@@ -17,13 +18,6 @@ export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
   | { state: "signed-in"; email: string; published: { weddingId: string; revision: number; slug: string; visible: boolean } | null };
-
-/** Trả về người dùng đã được máy chủ Supabase xác nhận, không chỉ tin vào cookie. */
-async function currentUser() {
-  if (!isSupabaseConfigured()) return null;
-  const { data } = await (await createSessionClient()).auth.getUser();
-  return data.user;
-}
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };

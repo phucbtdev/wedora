@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { coverNames, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding";
 import { CopyButton } from "./copy-button";
 import { EventItem } from "./event-item";
@@ -17,7 +18,7 @@ function Family({ label, person, theme }: { label: string; person: Person; theme
 }
 
 /** Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn. */
-export function InvitationBody({ content, theme }: { content: WeddingContent; theme: TemplateTheme }) {
+export function InvitationBody({ content, theme, rsvp }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode }) {
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
   const events = sortedEvents(content.events);
@@ -47,9 +48,15 @@ export function InvitationBody({ content, theme }: { content: WeddingContent; th
           </ul>
         </section>
       )}
-      {shown("story") && story.length > 0 && (
+      {rsvp && (
         <section className={`px-6 py-11 ${theme.alt}`}>
-          <h2 className={`mb-6 ${title} ${theme.heading} ${theme.altAccent}`}>Chuyện của hai chúng tôi</h2>
+          <h2 className={`mb-3 ${title} ${theme.heading} ${theme.altAccent}`}>Bạn sẽ đến chứ?</h2>
+          {rsvp}
+        </section>
+      )}
+      {shown("story") && story.length > 0 && (
+        <section className={`px-6 py-11 ${rsvp ? theme.page : theme.alt}`}>
+          <h2 className={`mb-6 ${title} ${theme.heading} ${rsvp ? theme.accent : theme.altAccent}`}>Chuyện của hai chúng tôi</h2>
           <ol className="flex flex-col gap-7 wrap-break-word">
             {story.map((s) => (
               <li key={s.id}>

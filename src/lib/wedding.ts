@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
-export const sectionNames = { families: "Gia đình hai bên", story: "Câu chuyện", photos: "Album", gifts: "Mừng cưới" } as const;
+export const sectionNames = { families: "Gia đình hai bên", rsvp: "Xác nhận tham dự", story: "Câu chuyện", photos: "Album", gifts: "Mừng cưới" } as const;
 export const MAX_PHOTOS = 10;
 export const MAX_EVENTS = 6;
 
@@ -55,7 +55,9 @@ export const weddingContentSchema = z.object({
   story: z.array(z.object({ id, when: line, title: line, text: paragraph })).max(MAX_STORY),
   photos: z.array(photoSchema).max(MAX_PHOTOS),
   gifts: z.array(z.object({ id, owner: line, bank: line, account: line })).max(MAX_GIFTS),
-  hidden: z.array(z.enum(["families", "story", "photos", "gifts"])).max(4),
+  /** Hạn trả lời; để trống thì nhận đến hết ngày cưới. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
+  rsvp: z.object({ deadline: optionalDate }).default({ deadline: "" }),
+  hidden: z.array(z.enum(["families", "rsvp", "story", "photos", "gifts"])).max(5),
 });
 
 /** Nội dung lưu trên máy chủ: ảnh chỉ còn mã, địa chỉ được ghép khi đọc để sau này đổi nơi lưu ảnh dễ dàng. */

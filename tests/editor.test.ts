@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyStart, draftSchema, newDraft } from "@/features/editor/draft";
-import { findIssues, todayInVietnam } from "@/features/editor/issues";
+import { findIssues } from "@/features/editor/issues";
+import { todayInVietnam } from "@/lib/dates";
 import { calendarFile, directionsUrl } from "@/lib/event-links";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { sortedEvents, type WeddingContent } from "@/lib/wedding";

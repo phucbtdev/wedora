@@ -126,6 +126,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách có link riêng sửa được câu trả lời đến hạn cặp đôi đặt.
 - Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
 - Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
+- **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang `/khach-moi` có tổng số người từng lễ theo bên, lọc, xoá có hoàn tác và tải file CSV mở bằng Excel.
+- **Chưa làm:** link riêng từng khách, ghép câu trả lời với danh sách khách, thông báo khi có câu trả lời mới, lời chúc.
 
 ### 6.6 Tổng quan
 
