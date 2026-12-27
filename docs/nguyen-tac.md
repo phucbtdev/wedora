@@ -1,0 +1,218 @@
+# Nguyên tắc code và UI của Wedora
+
+Đây là nguồn thống nhất duy nhất cho cả dự án. **Phải** là bắt buộc. **Nên** là mặc định, làm khác thì ghi lý do trong pull request.
+
+## 1. Năm nguyên tắc gốc
+
+1. **Điện thoại trước.** Khách mở thiệp từ Zalo, bằng 4G. Thiết kế ở bề rộng 390px trước, rồi mới mở rộng.
+2. **Nội dung tách khỏi mẫu.** Đổi mẫu không bao giờ làm mất hay thay đổi nội dung đã nhập.
+3. **Khách không cần tài khoản.** Mở link là xem và trả lời được ngay.
+4. **Riêng tư là mặc định.** Thiệp chứa địa chỉ, số điện thoại, số tài khoản; chỉ hiện những gì cặp đôi chủ động bật.
+5. **Đơn giản trước.** Không thêm thư viện, lớp trừu tượng hay tính năng khi chưa có nhu cầu thật.
+
+## 2. Công nghệ
+
+| Phần | Chọn |
+|---|---|
+| Website, API | Next.js (App Router), React, TypeScript `strict` |
+| Giao diện | Tailwind CSS; shadcn/ui cho khu quản lý |
+| Dữ liệu, đăng nhập | Supabase (PostgreSQL) |
+| Ảnh | Cloudflare R2 |
+| Form, kiểm tra dữ liệu | React Hook Form, Zod |
+| Kiểm thử | Vitest, Playwright |
+| Gói phụ thuộc | npm, luôn commit `package-lock.json` |
+
+Trước khi thêm thư viện mới, phải trả lời được: vài chục dòng code tự viết có đủ không, và trang thiệp có nặng thêm không.
+
+## 3. Cấu trúc thư mục
+
+```text
+src/
+  app/
+    (marketing)/     trang chủ, kho mẫu, bảng giá
+    (dashboard)/     khu quản lý của cặp đôi
+    (admin)/         quản trị Wedora
+    [slug]/          trang thiệp công khai
+  components/ui/     thành phần shadcn/ui
+  components/        thành phần dùng ở nhiều tính năng
+  features/          code theo tính năng: editor, guests, rsvp, billing...
+  templates/         mỗi mẫu thiệp một thư mục
+  lib/               hàm dùng chung: ngày, âm lịch, ảnh, định dạng
+supabase/migrations/ mọi thay đổi cơ sở dữ liệu
+docs/                tài liệu
+```
+
+- Code chỉ một tính năng dùng thì nằm trong `features/<tên>`. Từ hai tính năng trở lên mới đưa ra ngoài.
+- `templates/` không được import từ `features/`, `components/ui/` hay Supabase.
+- `[slug]` nằm ở gốc nên phải có danh sách slug cấm (`login`, `api`, `bang-gia`...) để không trùng trang hệ thống.
+
+## 4. Quy tắc code
+
+### Đặt tên và ngôn ngữ
+
+| Thứ | Quy tắc | Ví dụ |
+|---|---|---|
+| File, thư mục | kebab-case | `guest-list.tsx` |
+| Component, type | PascalCase | `GuestList`, `WeddingContent` |
+| Biến, hàm | camelCase | `formatLunarDate` |
+| Bảng, cột | snake_case, bảng số nhiều | `wedding_events.starts_at` |
+
+- Code đặt tên bằng **tiếng Anh**. Chữ hiển thị, comment và tài liệu bằng **tiếng Việt có dấu**.
+- URL công khai bằng tiếng Việt không dấu: `/mau-thiep`, `/bang-gia`.
+
+Từ dùng thống nhất:
+
+| Trong code | Trên giao diện | Nghĩa |
+|---|---|---|
+| `wedding` | Đám cưới | Đơn vị dữ liệu gốc; mọi thứ thuộc về một đám cưới |
+| `invitation` | Thiệp | Trang mà khách xem |
+| `template` | Mẫu | Giao diện có thể thay đổi |
+| `event` | Lễ, tiệc | Vu quy, thành hôn, tiệc cưới |
+| `guest` | Khách mời | Một lời mời, có thể gồm nhiều người |
+| `rsvp` | Xác nhận tham dự | Phản hồi của khách |
+| `wish` | Lời chúc | Nội dung trong sổ lưu bút |
+| `side: "groom" \| "bride"` | Nhà trai, nhà gái | Bên mời khách |
+
+### TypeScript và React
+
+- Không dùng `any`, không tắt lỗi bằng `@ts-ignore`. Dữ liệu chưa rõ kiểu dùng `unknown` rồi kiểm tra bằng Zod.
+- Kiểu dữ liệu suy ra từ schema Zod (`z.infer`), không khai báo hai lần.
+- Mặc định là Server Component. Chỉ thêm `"use client"` ở thành phần nhỏ nhất cần tương tác.
+- Không dùng `useEffect` để tính giá trị suy ra được từ props hoặc state.
+- Một file làm một việc. Quá khoảng 250 dòng thì xem lại xem có nên tách.
+- Comment giải thích **vì sao**, không kể lại code đang làm gì.
+
+### Dữ liệu và bảo mật
+
+- Mọi bảng **phải** bật Row Level Security và có chính sách theo `wedding_id`.
+- Mọi dữ liệu từ bên ngoài (form, URL, webhook) **phải** được kiểm tra bằng Zod **ở máy chủ**. Kiểm tra ở trình duyệt chỉ để báo lỗi sớm.
+- Mỗi thao tác ghi **phải** tự kiểm tra quyền ở máy chủ. Ẩn nút không phải là phân quyền.
+- Khoá bí mật chỉ ở biến môi trường của máy chủ. Không đặt trong biến `NEXT_PUBLIC_*`, không commit `.env`.
+- Mã trong link khách mời phải ngẫu nhiên, không đoán được; không dùng số thứ tự hay số điện thoại.
+- Dữ liệu riêng của một khách không được nằm trong phần trang lưu cache dùng chung.
+- Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
+- Trang thiệp đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi.
+- Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
+- Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả.
+- Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.
+
+### Ngày giờ, tiền, tên
+
+- Thời điểm lưu dạng `timestamptz`, hiển thị theo `Asia/Ho_Chi_Minh`. Ngày không kèm giờ lưu dạng `date`, không đi qua `new Date("YYYY-MM-DD")` để tránh lệch ngày.
+- Âm lịch dùng lịch **Việt Nam** (+7), không dùng lịch Trung Quốc có sẵn trong trình duyệt.
+- Tiền lưu số nguyên VND, hiển thị `129.000đ`. Ngày hiển thị `17/10/2027` trong khu quản lý; mẫu thiệp được tự trình bày.
+- Không tách họ và tên tự động. Lưu riêng tên đầy đủ và tên gọi trên thiệp.
+
+### Lỗi và kiểm thử
+
+- Không nuốt lỗi. Người dùng thấy câu dễ hiểu và việc cần làm tiếp; chi tiết kỹ thuật vào log.
+- Nội dung đang sửa được tự lưu. Khi lưu lỗi phải báo rõ và giữ lại phần đã nhập.
+- **Phải** có test: âm lịch, phân quyền, thanh toán, đổi mẫu giữ nội dung, xác nhận tham dự.
+- Sửa lỗi thì thêm test tái hiện lỗi đó.
+
+## 5. Nguyên tắc UI chung
+
+Wedora có hai thế giới hình ảnh tách biệt:
+
+- **Khu Wedora** (trang chủ, quản lý, quản trị): yên, rõ, dùng một bộ màu và phông chung ở mục 6.
+- **Trang thiệp**: mỗi mẫu có cá tính riêng, theo mục 7.
+
+Quy tắc áp dụng cho cả hai:
+
+- Dùng tốt từ 360px, không cuộn ngang.
+- Vùng bấm tối thiểu 44×44px. Ô nhập có chữ từ 16px để iPhone không tự phóng to.
+- Tương phản đạt WCAG AA: chữ thường 4.5:1, chữ lớn 3:1.
+- Dùng được bằng bàn phím và luôn thấy vị trí đang chọn.
+- Không truyền thông tin chỉ bằng màu; kèm chữ hoặc biểu tượng.
+- Chuyển động ngắn, có mục đích, và tắt khi máy bật "giảm chuyển động".
+- Phông phải hiển thị đúng "Nguyễn Thuỷ", "Đặng Hữu Phước", "Trưởng nữ" ở mọi độ đậm được dùng.
+
+## 6. UI khu Wedora
+
+### Màu
+
+Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực tiếp trong component.
+
+| Biến | Mã | Dùng cho |
+|---|---|---|
+| `background` | `#FFFFFF` | Nền trang |
+| `muted` | `#F7F5F6` | Nền vùng phụ |
+| `foreground` | `#231A1F` | Chữ chính |
+| `muted-foreground` | `#6B5F65` | Chữ phụ |
+| `border` | `#E4DDE0` | Đường phân cách |
+| `input` | `#8F8288` | Viền ô nhập |
+| `primary` | `#7A2E4D` | Nút chính, mục đang chọn, viền focus; chữ trên nền này màu trắng |
+| `success` | `#1F7A4D` | Thành công, khách tham dự |
+| `warning` | `#8A5A00` | Cần chú ý |
+| `destructive` | `#B3261E` | Xoá, lỗi |
+
+- Mỗi màn hình chỉ có **một** nút `primary`.
+- Bản đầu chỉ làm giao diện sáng.
+
+### Chữ và khoảng cách
+
+- Một phông: **Be Vietnam Pro**, độ đậm 400, 500, 600.
+- Cỡ chữ: 14 (phụ), 16 (nội dung), 20 (tiêu đề nhỏ), 28 (tiêu đề trang), 40 (trang chủ). Không nhỏ hơn 14px.
+- Khoảng cách theo bội số của 4px: 4, 8, 12, 16, 24, 32, 48, 64.
+- Bo góc: 8px cho nút và ô nhập, 12px cho hộp thoại và thẻ.
+- Đổ bóng chỉ dùng cho lớp nổi như menu, hộp thoại.
+- Chỉ đóng khung thành thẻ khi đó là một vật riêng biệt. Nhóm nội dung thường thì dùng khoảng cách và tiêu đề.
+
+### Thành phần
+
+- Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến.
+- Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
+- Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
+- Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
+- Hành động xoá: cho hoàn tác nếu được; nếu không thì hỏi xác nhận và nói rõ mất gì.
+- Mỗi màn hình có dữ liệu phải thiết kế đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống phải chỉ ra việc nên làm tiếp.
+
+### Câu chữ
+
+- Gọi người dùng là **"bạn"**. Lịch sự, ngắn, không dùng thuật ngữ kỹ thuật.
+- Chỉ viết hoa chữ đầu câu và tên riêng.
+- Nút ghi đúng việc sẽ xảy ra: "Xuất bản thiệp", không ghi "OK" hay "Xác nhận".
+- Lỗi nói chuyện gì xảy ra và cách sửa: "Ảnh lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn."
+
+## 7. Quy tắc mẫu thiệp
+
+1. Mọi mẫu nhận **cùng một** kiểu dữ liệu `WeddingContent` và chỉ hiển thị, không tự lấy hay lưu dữ liệu.
+2. Mẫu cần trường mới thì thêm vào kiểu chung, để tuỳ chọn, và các mẫu cũ vẫn chạy.
+3. Người dùng sửa được: chữ, ảnh, nhạc, bộ màu và phông có sẵn của mẫu, ẩn/hiện và thứ tự các phần. **Không** có kéo thả tự do.
+4. Tuỳ chỉnh màu và phông lưu theo từng mẫu; quay lại mẫu cũ thì lựa chọn vẫn còn.
+5. Mẫu không dùng shadcn/ui và không dùng màu thương hiệu Wedora.
+6. Phần không có nội dung thì tự ẩn, không để khung trống.
+7. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
+8. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
+
+Mỗi mẫu phải qua danh sách này trước khi phát hành:
+
+- [ ] Tên rất dài và rất ngắn đều không vỡ bố cục
+- [ ] Không có ảnh, một ảnh, và số ảnh tối đa
+- [ ] Một lễ và năm lễ; thiếu tên cha hoặc mẹ
+- [ ] Đủ dấu tiếng Việt
+- [ ] Đúng ở 360px, 390px và máy tính
+- [ ] Đọc rõ với người lớn tuổi: nội dung từ 16px
+- [ ] Link gửi qua Zalo và Messenger hiện đúng ảnh, tên
+
+## 8. Tốc độ trang thiệp
+
+- Nội dung chính hiện trong **2,5 giây** (LCP) trên điện thoại tầm trung, mạng 4G.
+- JavaScript riêng của trang thiệp dưới **50 KB** sau nén, không tính React và Next.js.
+- Ảnh nén ngay trên máy người dùng, tạo sẵn các cỡ 480, 960 và 1600px. Ảnh dưới màn hình đầu tải sau. Luôn khai báo kích thước để trang không giật.
+- Tối đa hai họ phông mỗi mẫu, tự lưu trên hệ thống của mình.
+- Link chia sẻ trả về trực tiếp mã 200, không chuyển hướng; có đủ `og:title`, `og:description`, `og:image`.
+
+## 9. Git và hoàn thành công việc
+
+- Nhánh: `feat/...`, `fix/...`, `docs/...`. Mỗi pull request làm một việc.
+- Commit dạng `feat: thêm danh sách khách mời`. Loại dùng: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
+- Không đẩy thẳng lên nhánh chính.
+
+Một việc chỉ xong khi:
+
+- [ ] Kiểm tra kiểu, lint, test và build đều qua
+- [ ] Đã xem thật ở 390px và trên máy tính
+- [ ] Có đủ trạng thái tải, trống, lỗi
+- [ ] Quyền truy cập đã kiểm tra ở máy chủ
+- [ ] Tài liệu này được cập nhật nếu có quy tắc thay đổi
