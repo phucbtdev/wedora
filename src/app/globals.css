@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --muted: #f7f5f6;
+  --foreground: #231a1f;
+  --muted-foreground: #6b5f65;
+  --border: #e4dde0;
+  --input: #8f8288;
+  --primary: #7a2e4d;
+  --primary-foreground: #ffffff;
+  --ring: #7a2e4d;
+  --success: #1f7a4d;
+  --warning: #8a5a00;
+  --destructive: #b3261e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+  --font-yeseva: var(--font-yeseva-one), Georgia, serif;
+  --font-cormorant: var(--font-cormorant-garamond), Georgia, serif;
+  --font-lora: var(--font-lora-serif), Georgia, serif;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.15;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Trên nền đỏ mận, viền focus đỏ mận sẽ chìm mất. */
+  .bg-primary :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
