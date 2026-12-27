@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fullDate, lunarDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
-import { eventHosts, MAX_EVENTS, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding";
+import { eventHosts, MAX_EVENTS, MAX_GIFTS, MAX_STORY, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding";
 import { ChoiceField, TextAreaField, TextField } from "./fields";
 import { addItem, newId, patchItem, setContent, useRemoveItem } from "./use-content";
 
@@ -138,7 +138,7 @@ export function StoryForm({ content }: Props) {
           </li>
         ))}
       </ul>
-      <Button variant="outline" className="self-start" onClick={() => addItem("story", { id: newId(), when: "", title: "", text: "" })}><Plus aria-hidden="true" className="size-5" />Thêm mốc thời gian</Button>
+      <Button variant="outline" className="self-start" disabled={content.story.length >= MAX_STORY} onClick={() => addItem("story", { id: newId(), when: "", title: "", text: "" })}><Plus aria-hidden="true" className="size-5" />Thêm mốc thời gian</Button>
     </>
   );
 }
@@ -158,7 +158,7 @@ export function GiftsForm({ content }: Props) {
           </li>
         ))}
       </ul>
-      {content.gifts.length < 4 && (
+      {content.gifts.length < MAX_GIFTS && (
         <Button variant="outline" className="self-start" onClick={() => addItem("gifts", { id: newId(), owner: "", bank: "", account: "" })}><Plus aria-hidden="true" className="size-5" />Thêm tài khoản</Button>
       )}
     </>

@@ -9,6 +9,8 @@ const cormorant = Cormorant_Garamond({ subsets: ["latin", "vietnamese"], weight:
 const lora = Lora({ subsets: ["latin", "vietnamese"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-lora-serif", preload: false });
 
 export const metadata: Metadata = {
+  // Zalo và Messenger cần địa chỉ ảnh đầy đủ. Không đặt SITE_URL thì Next.js tự lấy theo Vercel.
+  ...(process.env.SITE_URL ? { metadataBase: new URL(process.env.SITE_URL) } : {}),
   title: { default: "Wedora, thiệp cưới online cho hai gia đình", template: "%s | Wedora" },
   description: "Chọn mẫu, điền thông tin nhà trai và nhà gái, gửi link thiệp cưới cho khách qua Zalo.",
   openGraph: { locale: "vi_VN", type: "website", siteName: "Wedora" },

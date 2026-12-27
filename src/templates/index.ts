@@ -15,6 +15,8 @@ export type InvitationTemplate = {
   free: boolean;
   Cover: ComponentType<{ content: WeddingContent }>;
   theme: TemplateTheme;
+  /** Màu ảnh hiện khi gửi link qua Zalo, Messenger */
+  share: { background: string; names: string; text: string };
 };
 
 export const songHy: InvitationTemplate = {
@@ -24,6 +26,7 @@ export const songHy: InvitationTemplate = {
   free: true,
   Cover: SongHyCover,
   theme: songHyTheme,
+  share: { background: "#A5161D", names: "#F6CE73", text: "#FFE9C2" },
 };
 
 export const ruouVang: InvitationTemplate = {
@@ -33,6 +36,7 @@ export const ruouVang: InvitationTemplate = {
   free: false,
   Cover: RuouVangCover,
   theme: ruouVangTheme,
+  share: { background: "#4A0F1F", names: "#FBEDE8", text: "#F6D9D3" },
 };
 
 export const vuonSom: InvitationTemplate = {
@@ -42,6 +46,7 @@ export const vuonSom: InvitationTemplate = {
   free: false,
   Cover: VuonSomCover,
   theme: vuonSomTheme,
+  share: { background: "#DDE9CB", names: "#1F3D29", text: "#1F3D29" },
 };
 
 export const templates = [songHy, ruouVang, vuonSom];

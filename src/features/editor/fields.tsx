@@ -36,7 +36,7 @@ export function ChoiceField<T extends string>({ label, value, options, onValue }
       <legend className="mb-1.5 text-sm font-medium">{label}</legend>
       <div className="flex rounded-lg border border-input p-0.5">
         {(Object.keys(options) as T[]).map((key) => (
-          <label key={key} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+          <label key={key} className="relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
             <input type="radio" name={name} checked={value === key} onChange={() => onValue(key)} className="sr-only" />
             {options[key]}
           </label>

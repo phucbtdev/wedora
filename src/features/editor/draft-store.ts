@@ -74,9 +74,13 @@ function setState(next: State) {
   listeners.forEach((l) => l());
 }
 
-export function flush() {
+/** Ghi ngay phần chưa lưu. Trả về true khi mọi thứ đã nằm trong máy. */
+export async function flush() {
   clearTimeout(timer);
-  if (!dirty) return;
+  if (!dirty) {
+    await queue;
+    return !dirty;
+  }
   dirty = false;
   const { draft } = state;
   // Ghi lần lượt, để bản cũ không bao giờ đè lên bản mới.
@@ -86,6 +90,8 @@ export function flush() {
       () => { if (!dirty && state.draft === draft) setState({ status: "saved", draft }); },
       () => { dirty = true; setState({ ...state, status: "error" }); },
     );
+  await queue;
+  return !dirty;
 }
 
 async function load() {
@@ -115,15 +121,15 @@ function subscribe(listener: () => void) {
   if (!started) {
     started = true;
     void load();
-    window.addEventListener("pagehide", flush);
-    document.addEventListener("visibilitychange", () => (document.hidden ? flush() : void refresh()));
+    window.addEventListener("pagehide", () => void flush());
+    document.addEventListener("visibilitychange", () => void (document.hidden ? flush() : refresh()));
   } else if (state.status !== "loading") {
     // Vào lại từ trang chủ mà không tải lại trang: vẫn nhận tên và mẫu vừa chọn.
     takeStart();
   }
   return () => {
     listeners.delete(listener);
-    flush();
+    void flush();
   };
 }
 
@@ -131,7 +137,9 @@ export function updateDraft(change: (d: Draft) => Draft) {
   dirty = true;
   setState({ status: "saving", draft: change(state.draft) });
   clearTimeout(timer);
-  timer = setTimeout(flush, SAVE_DELAY);
+  timer = setTimeout(() => void flush(), SAVE_DELAY);
 }
+
+export const currentDraft = () => state.draft;
 
 export const useDraft = () => useSyncExternalStore(subscribe, () => state, () => initial);

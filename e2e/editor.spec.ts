@@ -19,7 +19,7 @@ test("mang tên từ trang chủ, đổi mẫu và tải lại vẫn giữ nội
   await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
   await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Khương");
   await page.getByLabel("Tên cô dâu trên bìa").fill("Thuỷ Nghiêng");
-  await page.getByRole("radio", { name: /Rượu Vang/ }).check({ force: true });
+  await page.locator("label", { hasText: "Rượu Vang" }).click();
   await saved(page);
   await page.reload();
   await saved(page);
@@ -76,7 +76,7 @@ test("ảnh được nén, lưu lại và báo khi không đọc được", asyn
   await page.reload();
   await saved(page);
   await showInvitation(page);
-  await expect(invitation(page).getByRole("img", { name: "Ảnh cưới 1" })).toHaveAttribute("width", "1400");
+  await expect(invitation(page).getByRole("img", { name: "Ảnh cưới 1" })).toHaveAttribute("width", "1600");
 });
 
 test("ẩn phần gia đình, số tài khoản chỉ hiện khi bấm", async ({ page }) => {
@@ -100,7 +100,7 @@ test("kiểm tra thiệp đưa tới đúng phần cần sửa", async ({ page }
   await page.goto("/tao-thiep");
   await saved(page);
   await showInvitation(page);
-  await page.getByRole("button", { name: "Kiểm tra thiệp" }).click();
+  await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
   await page.getByRole("listitem").filter({ hasText: "Nhà gái: vẫn còn thông tin mẫu" }).getByRole("button", { name: "Sửa" }).click();
   await expect(page.locator("#phan-families").getByLabel("Cha").first()).toBeInViewport();
 });
@@ -115,7 +115,7 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
   expect(await overflow()).toBeLessThanOrEqual(0);
   for (const name of ["Song Hỷ", "Rượu Vang", "Vườn Sớm"]) {
     await showForm(page);
-    await page.getByRole("radio", { name: new RegExp(name) }).check({ force: true });
+    await page.locator("label", { hasText: name }).click();
     await showInvitation(page);
     expect(await overflow()).toBeLessThanOrEqual(0);
     const cut = await invitation(page).evaluate((a) => {

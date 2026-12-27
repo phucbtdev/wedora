@@ -15,9 +15,9 @@ const real = (): WeddingContent => ({
 
 describe("bắt đầu từ trang chủ", () => {
   it("đổi mẫu giữ nguyên nội dung", () => {
-    const draft = { templateId: "song-hy", content: real() };
+    const draft = { ...newDraft(), content: real() };
     const next = applyStart(draft, { groom: "Quốc Huy", bride: "Tên khác", templateId: "vuon-som" });
-    expect(next).toEqual({ ...draft, templateId: "vuon-som" });
+    expect(next).toEqual({ ...draft, templateId: "vuon-som", changed: true });
   });
   it("tên nhập thử thay tên mẫu", () => {
     const { content } = applyStart(newDraft(), { groom: " Khương ", bride: "" });

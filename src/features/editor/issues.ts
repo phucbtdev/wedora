@@ -2,7 +2,8 @@ import { sampleWedding } from "@/lib/sample-wedding";
 import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding";
 
 export type EditorSection = SectionKey | "couple" | "events" | "invitation";
-export type Issue = { section: EditorSection; text: string };
+/** `required`: phải sửa mới xuất bản được. Còn lại chỉ là lời nhắc. */
+export type Issue = { section: EditorSection; text: string; required: boolean };
 
 /** Ngày hôm nay ở Việt Nam, dạng YYYY-MM-DD. */
 export const todayInVietnam = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
@@ -10,19 +11,19 @@ export const todayInVietnam = (now = new Date()) => new Intl.DateTimeFormat("en-
 /** Những chỗ cần xem lại trước khi gửi: nội dung mẫu còn sót, thông tin thiếu, ngày đã qua. */
 export function findIssues(content: WeddingContent, today: string): Issue[] {
   const issues: Issue[] = [];
-  const add = (section: EditorSection, text: string) => issues.push({ section, text });
+  const add = (section: EditorSection, text: string, required = false) => issues.push({ section, text, required });
   const sample = sampleWedding;
 
   for (const [side, label] of [["groom", "chú rể"], ["bride", "cô dâu"]] as const) {
     const { displayName, fullName } = content[side];
-    if (!displayName.trim()) add("couple", `Chưa có tên ${label}.`);
+    if (!displayName.trim()) add("couple", `Chưa có tên ${label}.`, true);
     else if (displayName === sample[side].displayName || fullName === sample[side].fullName) add("couple", `Tên ${label} vẫn là tên mẫu.`);
   }
-  if (!content.date) add("couple", "Chưa có ngày cưới.");
+  if (!content.date) add("couple", "Chưa có ngày cưới.", true);
   else if (content.date < today) add("couple", "Ngày cưới đã qua.");
   else if (content.date === sample.date) add("couple", "Ngày cưới vẫn là ngày mẫu.");
 
-  if (content.events.length === 0) add("events", "Cần ít nhất một lễ.");
+  if (content.events.length === 0) add("events", "Cần ít nhất một lễ.", true);
   for (const e of content.events) {
     const name = e.name.trim() || "Một lễ chưa có tên";
     const original = sample.events.find((x) => x.id === e.id);

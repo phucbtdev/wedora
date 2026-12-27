@@ -67,8 +67,8 @@ export function InvitationBody({ content, theme }: { content: WeddingContent; th
             // Ảnh đầu tiên, và ảnh lẻ cuối cùng, chiếm trọn hàng để không để lại ô trống.
             const wide = i === 0 || (i === content.photos.length - 1 && content.photos.length % 2 === 0);
             return (
-              // eslint-disable-next-line @next/next/no-img-element -- ảnh là data URL đã nén sẵn, next/image không giúp gì thêm
-              <img key={p.id} src={p.src} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" className={`w-full object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
+              // eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ
+              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" className={`w-full object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
             );
           })}
         </section>

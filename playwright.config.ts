@@ -1,7 +1,12 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
+
+// Khoá Supabase cục bộ, để test tạo được tài khoản thử.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 export default defineConfig({
   testDir: "e2e",
+  fullyParallel: true,
   use: { baseURL: "http://localhost:3100" },
   webServer: { command: "npm run start -- -p 3100", url: "http://localhost:3100", reuseExistingServer: false },
   projects: [

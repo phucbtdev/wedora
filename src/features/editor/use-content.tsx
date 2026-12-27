@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import type { WeddingContent } from "@/lib/wedding";
 import { updateDraft } from "./draft-store";
 
-export const setContent = (change: (c: WeddingContent) => WeddingContent) => updateDraft((d) => ({ ...d, content: change(d.content) }));
+export const setContent = (change: (c: WeddingContent) => WeddingContent) => updateDraft((d) => ({ ...d, changed: true, content: change(d.content) }));
 
 type ListKey = "events" | "story" | "photos" | "gifts";
 type Items = { [K in ListKey]: WeddingContent[K][number] };

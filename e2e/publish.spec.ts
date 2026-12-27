@@ -1,0 +1,198 @@
+import { randomUUID } from "node:crypto";
+import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+
+// Chạy với Supabase cục bộ (xem README). Google không đăng nhập tự động được, nên test tạo phiên
+// bằng mật khẩu thử; mọi thứ sau bước đăng nhập giống hệt người dùng thật.
+const url = process.env.SUPABASE_URL ?? "";
+const publishable = process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
+const secret = process.env.SUPABASE_SECRET_KEY ?? "";
+test.skip(!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url), "Cần Supabase cục bộ; không bao giờ chạy trên dữ liệu thật");
+
+type User = { id: string; email: string; password: string };
+
+async function createUser(): Promise<User> {
+  const user = { email: `${randomUUID()}@example.com`, password: randomUUID() };
+  const { data, error } = await createClient(url, secret).auth.admin.createUser({ ...user, email_confirm: true });
+  if (error) throw error;
+  return { ...user, id: data.user.id };
+}
+
+async function signIn(context: BrowserContext, user: User) {
+  const jar = new Map<string, string>();
+  const client = createServerClient(url, publishable, {
+    cookies: { getAll: () => [...jar].map(([name, value]) => ({ name, value })), setAll: (list) => list.forEach((c) => jar.set(c.name, c.value)) },
+  });
+  const { error } = await client.auth.signInWithPassword(user);
+  if (error) throw error;
+  await context.addCookies([...jar].map(([name, value]) => ({ name, value, url: "http://localhost:3100", httpOnly: true, sameSite: "Lax" as const })));
+}
+
+const newSlug = () => `thu-${randomUUID().slice(0, 13)}`;
+const dialog = (page: Page) => page.getByRole("dialog");
+const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+
+async function openEditor(page: Page, groom?: string) {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  if (groom) await page.getByLabel("Tên chú rể trên bìa").fill(groom);
+}
+
+async function publishAs(page: Page, slug: string) {
+  await page.locator("header").getByRole("button", { name: /^(Xuất bản|Cập nhật) thiệp$/ }).click();
+  await dialog(page).getByLabel("Đường link thiệp").fill(slug);
+  await dialog(page).getByRole("button", { name: /^(Xuất bản|Cập nhật) thiệp$/ }).click();
+}
+const succeeded = (page: Page) => expect(dialog(page).getByText("Thiệp đã lên mạng")).toBeVisible({ timeout: 15_000 });
+
+test("xuất bản có ảnh, khách không đăng nhập xem được; sửa rồi cập nhật; đổi link giữ link cũ", async ({ page, context, browser }) => {
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 2000; c.height = 3000;
+    c.getContext("2d")!.fillRect(0, 0, 2000, 3000);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  await page.getByLabel("Chọn ảnh cưới").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.locator("#phan-photos img")).toHaveCount(1);
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+
+  const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  const response = await guest.goto(`/${slug}`);
+  expect(response?.status()).toBe(200);
+  expect(response?.request().redirectedFrom()).toBeNull();
+  await expect(guest.getByRole("article")).toContainText("Khương & Minh Anh");
+  await expect(guest.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(guest.locator('meta[property="og:title"]')).toHaveAttribute("content", "Thiệp cưới Khương & Minh Anh");
+  const share = await guest.request.get((await guest.locator('meta[property="og:image"]').getAttribute("content"))!);
+  expect([share.status(), share.headers()["content-type"]]).toEqual([200, "image/png"]);
+  const photo = guest.getByRole("img", { name: "Ảnh cưới 1" });
+  await photo.scrollIntoViewIfNeeded();
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.getByLabel("Tên chú rể trên bìa").fill("Khương Mới");
+  await expect(page.getByText("khách chưa thấy thay đổi mới")).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByRole("article")).not.toContainText("Khương Mới");
+  const renamed = newSlug();
+  await publishAs(page, renamed);
+  await succeeded(page);
+  for (const s of [slug, renamed]) {
+    expect((await guest.goto(`/${s}`))?.status()).toBe(200);
+    await expect(guest.getByRole("article")).toContainText("Khương Mới");
+  }
+
+  await dialog(page).getByRole("button", { name: "Tạm ẩn thiệp" }).click();
+  await expect(dialog(page).getByText("Thiệp đang tạm ẩn")).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByRole("heading", { name: "Thiệp đang tạm ẩn" })).toBeVisible();
+  await expect(guest.locator("body")).not.toContainText("Khương");
+});
+
+test("link đã có người dùng thì không chiếm được", async ({ page, context, browser }) => {
+  const slug = newSlug();
+  await signIn(context, await createUser());
+  await openEditor(page, "Cặp Một");
+  await publishAs(page, slug);
+  await succeeded(page);
+  const other = await browser.newContext();
+  await signIn(other, await createUser());
+  const page2 = await other.newPage();
+  await openEditor(page2, "Cặp Hai");
+  await publishAs(page2, slug);
+  await expect(dialog(page2).getByRole("alert")).toContainText("Cặp đôi khác đã dùng đường link này");
+  await page.goto(`/${slug}`);
+  await expect(page.getByRole("article")).toContainText("Cặp Một");
+});
+
+test("sửa từ máy khác không ghi đè khi chưa hỏi", async ({ page, context, browser }) => {
+  const user = await createUser();
+  const slug = newSlug();
+  await signIn(context, user);
+  await openEditor(page, "Bản Một");
+  await publishAs(page, slug);
+  await succeeded(page);
+
+  const other = await browser.newContext();
+  await signIn(other, user);
+  const page2 = await other.newPage();
+  await openEditor(page2);
+  await page2.getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await dialog(page2).getByRole("button", { name: "Sửa tiếp thiệp đã xuất bản" }).click();
+  await expect(page2.getByLabel("Tên chú rể trên bìa")).toHaveValue("Bản Một");
+  await dialog(page2).getByRole("button", { name: "Đóng" }).click();
+  await page2.getByLabel("Tên chú rể trên bìa").fill("Bản Hai");
+  await publishAs(page2, slug);
+  await succeeded(page2);
+
+  // Máy thứ nhất vẫn mở hộp thoại với bản cũ.
+  await dialog(page).getByRole("button", { name: "Cập nhật thiệp" }).click();
+  await expect(dialog(page).getByText("bản mới nhất")).toBeVisible();
+  await page.goto(`/${slug}`);
+  await expect(page.getByRole("article")).toContainText("Bản Hai");
+});
+
+test("mẫu trả phí và thiệp thiếu tên chưa xuất bản được", async ({ page, context }) => {
+  await signIn(context, await createUser());
+  await openEditor(page);
+  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(dialog(page)).toContainText("thuộc gói trả phí");
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.locator("label", { hasText: "Song Hỷ" }).click();
+  await page.getByLabel("Tên chú rể trên bìa").fill(" ");
+  await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(dialog(page).getByRole("button", { name: "Xuất bản thiệp" })).toBeDisabled();
+});
+
+test("chưa đăng nhập thì được đưa sang Google, bản nháp còn nguyên", async ({ page }) => {
+  await openEditor(page, "Tên Của Tôi");
+  // Dừng ngay trước Google: kiểm tra đúng yêu cầu Wedora gửi đi, không cần mạng ngoài.
+  await page.route(/\/auth\/v1\/authorize/, (route) => route.fulfill({ body: "Google" }));
+  await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await dialog(page).getByRole("button", { name: "Tiếp tục với Google" }).click();
+  await page.waitForURL(/\/auth\/v1\/authorize/);
+  const sent = new URL(page.url()).searchParams;
+  expect([sent.get("provider"), sent.get("redirect_to"), sent.get("code_challenge_method")]).toEqual(["google", "http://localhost:3100/auth/callback", "s256"]);
+  await page.goto("/auth/callback?code=sai&next=https://example.com");
+  await expect(page).toHaveURL(/localhost:3100\/dang-nhap\?loi=1$/);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Chưa đăng nhập được");
+  await openEditor(page);
+  await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Tên Của Tôi");
+});
+
+test("gọi thẳng cơ sở dữ liệu không đọc hay ghi được dữ liệu người khác", async () => {
+  const [owner, stranger] = await Promise.all([createUser(), createUser()]);
+  const admin = createClient(url, secret);
+  const { data: wedding, error } = await admin.from("weddings").insert({ owner_id: owner.id }).select("id").single();
+  if (error) throw error;
+  const as = async (user?: User) => {
+    const client = createClient(url, publishable, { auth: { persistSession: false } });
+    if (user) await client.auth.signInWithPassword(user);
+    return client;
+  };
+  const [anon, mine, theirs] = await Promise.all([as(), as(owner), as(stranger)]);
+
+  expect((await mine.from("weddings").select("id")).data).toEqual([{ id: wedding.id }]);
+  expect((await theirs.from("weddings").select("id")).data).toEqual([]);
+  expect((await anon.from("weddings").select("id")).error).not.toBeNull();
+  expect((await anon.from("wedding_slugs").select("slug")).error).not.toBeNull();
+  // Kể cả chủ thiệp cũng phải đi qua máy chủ, để không lách được kiểm tra gói trả phí.
+  expect((await mine.from("weddings").update({ template_id: "ruou-vang" }).eq("id", wedding.id)).error).not.toBeNull();
+  expect((await mine.from("wedding_slugs").insert({ slug: newSlug(), wedding_id: wedding.id })).error).not.toBeNull();
+  const call = { p_owner_id: owner.id, p_base_revision: 0, p_slug: newSlug(), p_template_id: "ruou-vang", p_content: {} };
+  for (const client of [anon, mine, theirs]) {
+    expect((await client.rpc("publish_invitation", call)).error).not.toBeNull();
+    expect((await client.storage.from("photos").upload(`${wedding.id}/x/480.jpg`, new Blob(["x"], { type: "image/jpeg" }))).error).not.toBeNull();
+    expect((await client.storage.from("photos").list(wedding.id)).data ?? []).toEqual([]);
+  }
+});
+
+test("đường link không có thiệp trả về 404", async ({ request }) => {
+  for (const path of ["/khong-co-thiep-nay", "/robots", "/CÓ-DẤU"]) expect((await request.get(path)).status(), path).toBe(404);
+});

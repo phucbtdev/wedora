@@ -6,12 +6,12 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
-import { CheckDialog } from "./check-dialog";
 import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, StoryForm } from "./content-forms";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
 import { findIssues, todayInVietnam, type EditorSection } from "./issues";
 import { PhotosForm } from "./photos-form";
+import { PublishDialog } from "./publish-dialog";
 import { Section } from "./section";
 import { TemplatePicker } from "./template-picker";
 import { UndoContext, type Undo } from "./use-content";
@@ -51,16 +51,16 @@ export function Editor() {
       <header className="sticky top-0 z-20 border-b border-border bg-background">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
           <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
-          <p role="status" className="order-3 basis-full text-sm text-muted-foreground lg:order-none lg:basis-auto">{statusText[status]}</p>
+          <p role="status" className="order-3 basis-full text-sm text-muted-foreground lg:order-none lg:basis-auto">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
           <div className="ml-auto flex items-center gap-3">
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
-            <CheckDialog issues={issues} onGoTo={goTo} />
+            <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
           </div>
         </div>
         {status === "error" && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2 text-destructive lg:px-6">
             <p>Trình duyệt không lưu được, có thể do hết chỗ hoặc đang ở chế độ ẩn danh. Đừng đóng trang này.</p>
-            <Button variant="outline" onClick={flush}>Thử lưu lại</Button>
+            <Button variant="outline" onClick={() => void flush()}>Thử lưu lại</Button>
           </div>
         )}
         {status === "unreadable" && <p role="alert" className="border-t border-border px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
