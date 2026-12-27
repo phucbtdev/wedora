@@ -12,13 +12,13 @@ export default function HomePage() {
         <CoupleNamesProvider>
           <Hero />
           <TemplateGallery />
+          <BothFamilies />
+          <Steps />
+          <RsvpPreview />
+          <Pricing />
+          <Faq />
+          <ContactSection />
         </CoupleNamesProvider>
-        <BothFamilies />
-        <Steps />
-        <RsvpPreview />
-        <Pricing />
-        <Faq />
-        <ContactSection />
       </main>
       <footer className="mx-auto max-w-[1200px] px-6 py-8 text-sm text-muted-foreground">Wedora, thiệp cưới online cho hai gia đình</footer>
     </>

@@ -1,0 +1,43 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import type { WeddingContent } from "@/lib/wedding";
+import { updateDraft } from "./draft-store";
+
+export const setContent = (change: (c: WeddingContent) => WeddingContent) => updateDraft((d) => ({ ...d, content: change(d.content) }));
+
+type ListKey = "events" | "story" | "photos" | "gifts";
+type Items = { [K in ListKey]: WeddingContent[K][number] };
+
+const replaceList = <K extends ListKey>(key: K, change: (items: Items[K][]) => Items[K][]) =>
+  setContent((c) => ({ ...c, [key]: change(c[key] as Items[K][]) }));
+
+// Không dùng crypto.randomUUID vì nó không có khi mở bằng http trong mạng nội bộ.
+export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export const addItem = <K extends ListKey>(key: K, item: Items[K]) => replaceList(key, (items) => [...items, item]);
+
+export const patchItem = <K extends ListKey>(key: K, id: string, patch: Partial<Items[K]>) =>
+  replaceList(key, (items) => items.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+export const moveItem = (key: ListKey, id: string, step: -1 | 1) =>
+  replaceList(key, (items) => {
+    const from = items.findIndex((x) => x.id === id);
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= items.length) return items;
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    return next;
+  });
+
+export type Undo = { label: string; restore: () => void };
+export const UndoContext = createContext<(undo: Undo) => void>(() => {});
+
+/** Xoá một mục và cho hoàn tác. Hoàn tác chỉ chèn lại mục đó, nên không làm mất những gì sửa sau khi xoá. */
+export function useRemoveItem() {
+  const offerUndo = useContext(UndoContext);
+  return <K extends ListKey>(key: K, item: Items[K], index: number, label: string) => {
+    replaceList(key, (items) => items.filter((x) => x.id !== item.id));
+    offerUndo({ label: `Đã xoá ${label}.`, restore: () => replaceList(key, (items) => items.toSpliced(index, 0, item)) });
+  };
+}

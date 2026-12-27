@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { findTemplate } from "@/templates";
+import { Invitation } from "@/templates/invitation";
+import { CheckDialog } from "./check-dialog";
+import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, StoryForm } from "./content-forms";
+import { newDraft } from "./draft";
+import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
+import { findIssues, todayInVietnam, type EditorSection } from "./issues";
+import { PhotosForm } from "./photos-form";
+import { Section } from "./section";
+import { TemplatePicker } from "./template-picker";
+import { UndoContext, type Undo } from "./use-content";
+
+const statusText: Record<SaveStatus, string> = {
+  loading: "Đang mở bản nháp…",
+  saving: "Đang lưu…",
+  saved: "Đã lưu trên máy này",
+  error: "Chưa lưu được",
+  unreadable: "Không mở được bản nháp cũ",
+};
+
+export function Editor() {
+  const { status, draft } = useDraft();
+  const [tab, setTab] = useState<"edit" | "view">("edit");
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const form = useRef<HTMLDivElement>(null);
+  const { content } = draft;
+  const loading = status === "loading";
+  const issues = findIssues(content, todayInVietnam());
+  const section = { issues, hidden: content.hidden };
+
+  function goTo(id: EditorSection) {
+    setTab("edit");
+    // Đợi tab Sửa hiện ra rồi mới cuộn được tới phần cần sửa.
+    requestAnimationFrame(() => {
+      const target = form.current?.querySelector<HTMLDetailsElement>(`#phan-${id}`);
+      if (!target) return;
+      target.open = true;
+      target.scrollIntoView({ block: "start" });
+      target.querySelector("summary")?.focus({ preventScroll: true });
+    });
+  }
+
+  return (
+    <UndoContext value={setUndo}>
+      <header className="sticky top-0 z-20 border-b border-border bg-background">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
+          <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
+          <p role="status" className="order-3 basis-full text-sm text-muted-foreground lg:order-none lg:basis-auto">{statusText[status]}</p>
+          <div className="ml-auto flex items-center gap-3">
+            <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
+            <CheckDialog issues={issues} onGoTo={goTo} />
+          </div>
+        </div>
+        {status === "error" && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2 text-destructive lg:px-6">
+            <p>Trình duyệt không lưu được, có thể do hết chỗ hoặc đang ở chế độ ẩn danh. Đừng đóng trang này.</p>
+            <Button variant="outline" onClick={flush}>Thử lưu lại</Button>
+          </div>
+        )}
+        {status === "unreadable" && <p role="alert" className="border-t border-border px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
+        <div role="group" aria-label="Chế độ" className="grid grid-cols-2 border-t border-border lg:hidden">
+          {(["edit", "view"] as const).map((t) => (
+            <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo({ top: 0, behavior: "instant" }); }} className="min-h-11 border-b-3 border-transparent font-medium aria-pressed:border-primary aria-pressed:font-semibold aria-pressed:text-primary">
+              {t === "edit" ? "Sửa" : "Xem"}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)]">
+        <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
+          <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
+            <h1 className="pt-6 text-title font-semibold">Sửa thiệp</h1>
+            <TemplatePicker templateId={draft.templateId} content={content} />
+            <Section id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
+            <Section id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
+            <Section id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
+            <Section id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
+            <Section id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
+            <Section id="story" title="Câu chuyện" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
+            <Section id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
+            <Button
+              variant="outline"
+              className="mt-8 text-destructive"
+              onClick={() => {
+                if (!window.confirm("Xoá toàn bộ nội dung và ảnh đã nhập, rồi bắt đầu lại từ thiệp mẫu? Không thể hoàn tác.")) return;
+                setUndo(null);
+                updateDraft(newDraft);
+              }}
+            >
+              Xoá bản nháp và làm lại
+            </Button>
+          </fieldset>
+        </div>
+        <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
+          <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
+            <Invitation template={findTemplate(draft.templateId)} content={content} />
+          </div>
+        </section>
+      </main>
+
+      <div role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-32px)]">
+        {undo && (
+          <div className="flex items-center gap-2 rounded-lg bg-foreground py-1 pr-1 pl-4 text-background shadow-lg">
+            <p className="min-w-0 wrap-break-word">{undo.label}</p>
+            <button type="button" className="min-h-11 shrink-0 px-3 font-semibold underline underline-offset-4" onClick={() => { undo.restore(); setUndo(null); }}>Hoàn tác</button>
+            <button type="button" className="min-h-11 shrink-0 px-3" onClick={() => setUndo(null)}>Đóng</button>
+          </div>
+        )}
+      </div>
+    </UndoContext>
+  );
+}

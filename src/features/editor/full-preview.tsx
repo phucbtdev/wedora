@@ -1,0 +1,25 @@
+"use client";
+
+import Link from "next/link";
+import { findTemplate } from "@/templates";
+import { Invitation } from "@/templates/invitation";
+import { useDraft } from "./draft-store";
+
+export function FullPreview() {
+  const { status, draft } = useDraft();
+  return (
+    <>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-1.5">
+        <Link href="/tao-thiep" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Quay lại sửa</Link>
+        <p className="text-sm text-muted-foreground">Bản xem thử, chỉ có trên máy này</p>
+      </header>
+      <main className="min-h-dvh bg-muted">
+        {status === "loading" ? (
+          <p role="status" className="px-4 py-16 text-center">Đang mở thiệp…</p>
+        ) : (
+          <div className="mx-auto max-w-[480px]"><Invitation template={findTemplate(draft.templateId)} content={draft.content} /></div>
+        )}
+      </main>
+    </>
+  );
+}

@@ -1,9 +1,13 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { saveStartChoice } from "@/features/editor/start-choice";
 import { sampleWedding } from "@/lib/sample-wedding";
+import { coverNames } from "@/lib/wedding";
 import { templates } from "@/templates";
 import { CoverScale } from "@/templates/cover-scale";
 
@@ -17,7 +21,7 @@ function useNames() {
 }
 
 export function CoupleNamesProvider({ children }: { children: ReactNode }) {
-  const [names, setNames] = useState<Names>({ groom: sampleWedding.groomName, bride: sampleWedding.brideName });
+  const [names, setNames] = useState<Names>({ groom: sampleWedding.groom.displayName, bride: sampleWedding.bride.displayName });
   const value = useMemo(() => ({ names, setNames }), [names]);
   return <NamesContext value={value}>{children}</NamesContext>;
 }
@@ -43,13 +47,26 @@ export function LiveCover({ templateId, width }: { templateId: string; width: nu
   const { names } = useNames();
   const template = templates.find((t) => t.id === templateId);
   if (!template) return null;
-  const groomName = names.groom.trim() || "Chú rể";
-  const brideName = names.bride.trim() || "Cô dâu";
+  const content = {
+    ...sampleWedding,
+    groom: { ...sampleWedding.groom, displayName: names.groom },
+    bride: { ...sampleWedding.bride, displayName: names.bride },
+  };
   return (
-    <div role="img" aria-label={`Mẫu ${template.name} với tên ${groomName} và ${brideName}`}>
+    <div role="img" aria-label={`Mẫu ${template.name} với tên ${coverNames(content).join(" và ")}`}>
       <CoverScale width={width}>
-        <template.Cover content={{ ...sampleWedding, groomName, brideName }} />
+        <template.Cover content={content} />
       </CoverScale>
     </div>
+  );
+}
+
+/** Nút mở trình sửa, mang theo tên vừa nhập và mẫu được chọn (nếu có). */
+export function StartButton({ templateId, children, ...props }: { templateId?: string; children: ReactNode } & Omit<ComponentProps<typeof Button>, "asChild">) {
+  const { names } = useNames();
+  return (
+    <Button {...props} asChild>
+      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId })}>{children}</Link>
+    </Button>
   );
 }

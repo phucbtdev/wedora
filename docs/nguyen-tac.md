@@ -19,7 +19,7 @@
 | Giao diện | Tailwind CSS; shadcn/ui cho khu quản lý |
 | Dữ liệu, đăng nhập | Supabase (PostgreSQL) |
 | Ảnh | Cloudflare R2 |
-| Form, kiểm tra dữ liệu | React Hook Form, Zod |
+| Form, kiểm tra dữ liệu | Zod; React Hook Form cho form dài có nút gửi. Trình sửa thiệp tự lưu từng thay đổi nên không dùng |
 | Kiểm thử | Vitest, Playwright |
 | Gói phụ thuộc | npm, luôn commit `package-lock.json` |
 

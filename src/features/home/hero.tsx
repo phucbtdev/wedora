@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { ruouVang, songHy, vuonSom } from "@/templates";
-import { CoupleNameInputs, LiveCover } from "./couple-names";
+import { CoupleNameInputs, LiveCover, StartButton } from "./couple-names";
 
 export function Hero() {
   return (
@@ -14,9 +12,7 @@ export function Hero() {
           </p>
           <CoupleNameInputs />
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Button asChild variant="inverse" size="lg">
-              <Link href="/tao-thiep">Tạo thiệp miễn phí</Link>
-            </Button>
+            <StartButton variant="inverse" size="lg">Tạo thiệp miễn phí</StartButton>
             <span className="text-sm">Chưa cần đăng ký</span>
           </div>
         </div>

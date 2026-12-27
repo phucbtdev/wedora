@@ -1,10 +1,9 @@
 import { Check } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { templates } from "@/templates";
-import { SongHyEventItem } from "@/templates/song-hy/event-item";
-import { LiveCover } from "./couple-names";
+import { EventItem } from "@/templates/shared/event-item";
+import { songHyTheme } from "@/templates/song-hy/theme";
+import { LiveCover, StartButton } from "./couple-names";
 
 const container = "mx-auto max-w-[1200px] px-6";
 export const heading = "text-title font-semibold md:text-display";
@@ -20,7 +19,7 @@ export function TemplateGallery() {
         className="-mx-6 mt-9 flex snap-x gap-5 overflow-x-auto scroll-px-6 px-6 pb-3 lg:mx-0 lg:justify-between lg:px-0"
       >
         {templates.map((t) => (
-          <li key={t.id} className="w-[310px] shrink-0 snap-start">
+          <li key={t.id} className="flex w-[310px] shrink-0 snap-start flex-col">
             <div className="overflow-hidden rounded-xl">
               <LiveCover templateId={t.id} width={310} />
             </div>
@@ -28,7 +27,8 @@ export function TemplateGallery() {
               <h3 className="text-xl font-semibold">{t.name}</h3>
               <span className="text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Gói Trọn vẹn"}</span>
             </div>
-            <p className="mt-2 text-muted-foreground">{t.description}</p>
+            <p className="mt-2 mb-4 text-muted-foreground">{t.description}</p>
+            <StartButton templateId={t.id} variant="outline" className="mt-auto" aria-label={`Dùng mẫu ${t.name}`}>Dùng mẫu này</StartButton>
           </li>
         ))}
       </ul>
@@ -47,7 +47,7 @@ export function BothFamilies() {
         </p>
         <ul className="grid gap-x-9 lg:grid-cols-3">
           {sampleWedding.events.map((e) => (
-            <SongHyEventItem key={e.id} event={e} />
+            <EventItem key={e.id} event={e} theme={songHyTheme} />
           ))}
         </ul>
       </div>
@@ -166,9 +166,7 @@ export function Pricing() {
                 </li>
               ))}
             </ul>
-            <Button asChild variant={p.featured ? "inverse" : "outline"} size="lg" className="mt-auto">
-              <Link href="/tao-thiep">{p.cta}</Link>
-            </Button>
+            <StartButton variant={p.featured ? "inverse" : "outline"} size="lg" className="mt-auto">{p.cta}</StartButton>
           </div>
         ))}
       </div>

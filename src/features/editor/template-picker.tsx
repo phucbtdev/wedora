@@ -1,0 +1,27 @@
+"use client";
+
+import type { WeddingContent } from "@/lib/wedding";
+import { templates } from "@/templates";
+import { CoverScale } from "@/templates/cover-scale";
+import { updateDraft } from "./draft-store";
+
+export function TemplatePicker({ templateId, content }: { templateId: string; content: WeddingContent }) {
+  return (
+    <fieldset className="min-w-0 border-b border-border pt-5 pb-6">
+      <legend className="float-left w-full text-xl font-semibold">Mẫu thiệp</legend>
+      <p className="clear-both mb-4 text-muted-foreground">Đổi mẫu, nội dung vẫn giữ nguyên.</p>
+      <div className="flex gap-3 sm:gap-5">
+        {templates.map((t) => (
+          <label key={t.id} className="group w-[100px] min-w-0 cursor-pointer">
+            <input type="radio" name="template" className="sr-only" checked={t.id === templateId} onChange={() => updateDraft((d) => ({ ...d, templateId: t.id }))} />
+            <span aria-hidden="true" className="block w-fit max-w-full overflow-hidden rounded-xl border-3 border-transparent p-0.5 group-has-checked:border-primary group-has-focus-visible:outline-3 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-ring">
+              <span className="block overflow-hidden rounded-lg"><CoverScale width={88}><t.Cover content={content} /></CoverScale></span>
+            </span>
+            <span className="mt-1 block font-medium group-has-checked:font-semibold group-has-checked:text-primary">{t.name}</span>
+            <span className="block text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Trả phí"}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
