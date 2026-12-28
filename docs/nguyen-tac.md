@@ -165,8 +165,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Cả khu Wedora theo phong cách iOS: nền `grouped`, nội dung gom trong khối trắng không viền.
 - Bo góc: nút dạng viên thuốc, ô nhập và khối con 16px, khối trắng 24px, tấm trượt và mảng màu lớn 32px.
 - Chọn một trong hai đến ba mục thì dùng thanh chọn (`segmented`); bật tắt dùng công tắc (`SwitchRow`).
-- Kính (Liquid Glass) chỉ dùng cho lớp nổi và nút, bằng các lớp có sẵn trong `globals.css`: `glass` (thanh tab, menu, tấm trượt, nút trên ảnh), `glass-bar` (đầu trang), `glass-toast` (lời báo), `glass-control` (nút phụ), `glass-tint` (nút chính), `glass-track` và `glass-thumb` (thanh chọn, công tắc). Không tự viết `backdrop-filter` trong component.
-- Khối nội dung và ô nhập luôn trắng đặc, không làm kính. Chữ trên kính phải đạt WCAG AA cả khi thiệp nền rất tối nằm phía sau. Máy bật "giảm trong suốt" thì kính thành nền đặc.
+- Kính (Liquid Glass) chỉ dùng cho lớp nổi và nút, bằng các lớp có sẵn trong `globals.css`: `glass` (thanh tab, menu, nút trên ảnh; tấm trượt thêm `glass-thick`), `glass-lens` (mục đang chọn trên kính), `glass-bar` (đầu trang), `glass-toast` (lời báo), `glass-control` (nút phụ), `glass-tint` (nút chính), `glass-track` và `glass-thumb` (thanh chọn, công tắc). Không tự viết `backdrop-filter` trong component.
+- Khối nội dung và ô nhập luôn trắng đặc, không làm kính. Chữ trên kính dùng `foreground` hoặc `muted-foreground`, và phải đạt WCAG AA cả khi thiệp nền rất tối nằm phía sau. Máy bật "giảm trong suốt" thì kính thành nền đặc.
 - Đổ bóng chỉ dùng cho kính.
 - Không lồng khối trắng trong khối trắng. Mục con trong khối trắng dùng nền `grouped`.
 

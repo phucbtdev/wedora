@@ -12,7 +12,7 @@ export function FullPreview() {
   return (
     <>
       <header className="sticky top-0 z-20 flex items-center justify-between gap-4 glass-bar px-4 py-1.5">
-        <Link href="/tao-thiep" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Quay lại sửa</Link>
+        <Link href="/tao-thiep" className="flex min-h-11 items-center font-medium underline underline-offset-4">Quay lại sửa</Link>
         <p className="text-sm text-muted-foreground">Bản xem thử, chỉ có trên máy này</p>
       </header>
       <main className="flow-root min-h-dvh bg-grouped">

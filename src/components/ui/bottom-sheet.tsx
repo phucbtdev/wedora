@@ -21,14 +21,14 @@ export function BottomSheet({ open, onClose, title, children, onClosed }: Props)
   return (
     <Primitive.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Primitive.Portal>
-        <Primitive.Overlay data-overlay="" className="fixed inset-0 z-40 bg-foreground/30 data-[state=closed]:pointer-events-none motion-safe:data-[state=closed]:animate-fade-out motion-safe:data-[state=open]:animate-fade-in" />
+        <Primitive.Overlay data-overlay="" className="fixed inset-0 z-40 bg-foreground/20 data-[state=closed]:pointer-events-none motion-safe:data-[state=closed]:animate-fade-out motion-safe:data-[state=open]:animate-fade-in" />
         <Primitive.Content
           aria-describedby={undefined}
           onCloseAutoFocus={(e) => { e.preventDefault(); onClosed(); }}
           // Chỉ lớp phủ mới đóng tấm. Nếu không, bấm mở lại khi tấm đang trượt xuống sẽ bị tính là bấm ra ngoài và đóng ngay.
           onPointerDownOutside={(e) => { if (!(e.detail.originalEvent.target as Element).closest("[data-overlay]")) e.preventDefault(); }}
           style={{ translate: pulled ? `0 ${pulled}px` : undefined }}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-4xl glass motion-safe:data-[state=closed]:animate-sheet-down motion-safe:data-[state=open]:animate-sheet-up md:inset-0 md:m-auto md:h-fit md:w-[440px] md:rounded-4xl"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-4xl glass glass-thick motion-safe:data-[state=closed]:animate-sheet-down motion-safe:data-[state=open]:animate-sheet-up md:inset-0 md:m-auto md:h-fit md:w-[440px] md:rounded-4xl"
         >
           {/* Chỉ kéo được ở phần đầu, để phần nội dung dài vẫn cuộn bình thường. */}
           <div className="shrink-0 touch-none px-4 pt-2.5 pb-3 md:pt-4" onTouchStart={(e) => { start.current = e.touches[0]!.clientY; }} onTouchMove={move} onTouchEnd={release} onTouchCancel={release}>

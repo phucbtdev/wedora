@@ -14,7 +14,7 @@ export function TabBar({ label, tabs }: { label: string; tabs: Tab[] }) {
       <ul className="grid auto-cols-fr grid-flow-col">
         {tabs.map(({ href, label: name, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-medium aria-[current]:bg-primary/8 aria-[current]:font-semibold aria-[current]:text-primary">
+            <Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-medium aria-[current]:glass-lens aria-[current]:font-semibold aria-[current]:text-primary">
               <Icon aria-hidden="true" className="size-5.5" />
               {name}
             </Link>

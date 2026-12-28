@@ -75,15 +75,15 @@ export function Editor() {
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
           </div>
-          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
+          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
         </div>
         {status === "error" && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2 text-destructive lg:px-6">
+          <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-2 text-destructive lg:px-6">
             <p>Trình duyệt không lưu được, có thể do hết chỗ hoặc đang ở chế độ ẩn danh. Đừng đóng trang này.</p>
             <Button variant="outline" onClick={() => void flush()}>Thử lưu lại</Button>
           </div>
         )}
-        {status === "unreadable" && <p role="alert" className="border-t border-border px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
+        {status === "unreadable" && <p role="alert" className="border-t border-border bg-background px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
         <div role="group" aria-label="Chế độ" className={`mx-4 lg:hidden ${segmentedTrack}`}>
           {(["edit", "view"] as const).map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo({ top: 0, behavior: "instant" }); }} className={segment}>
