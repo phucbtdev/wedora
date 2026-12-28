@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { UndoToast } from "@/components/undo-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
@@ -48,7 +49,7 @@ export function ResponsesPanel() {
         <Title />
         <div role="alert" className={notice}>
           <p>Không tải được câu trả lời. Hãy kiểm tra mạng rồi thử lại.</p>
-          <Button className="mt-4 rounded-full" onClick={() => { setData("loading"); reload(); }}>Thử lại</Button>
+          <Button className="mt-4" onClick={() => { setData("loading"); reload(); }}>Thử lại</Button>
         </div>
       </>
     );
@@ -60,7 +61,7 @@ export function ResponsesPanel() {
         <Title />
         <div className={notice}>
           <p className="max-w-lg">{text}</p>
-          <Button asChild className="mt-4 rounded-full"><Link href={href}>{action}</Link></Button>
+          <Button asChild className="mt-4"><Link href={href}>{action}</Link></Button>
         </div>
       </>
     );
@@ -104,15 +105,7 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
           <ResponseList events={events} responses={responses} onDelete={(r) => setDeleted(r, true)} />
         )}
       </div>
-      <div role="status" className="fixed inset-x-4 bottom-28 z-30 md:bottom-6 mx-auto w-fit max-w-[calc(100%-32px)]">
-        {removed && (
-          <div className="flex items-center gap-2 rounded-3xl bg-foreground py-1 pr-2 pl-5 text-background shadow-lg">
-            <p className="min-w-0 wrap-break-word">Đã xoá câu trả lời của {removed.guestName}.</p>
-            <button type="button" className="min-h-11 shrink-0 px-3 font-semibold underline underline-offset-4" onClick={() => setDeleted(removed, false)}>Hoàn tác</button>
-            <button type="button" className="min-h-11 shrink-0 px-3" onClick={() => setRemoved(null)}>Đóng</button>
-          </div>
-        )}
-      </div>
+      <UndoToast label={removed ? `Đã xoá câu trả lời của ${removed.guestName}.` : undefined} onUndo={() => removed && setDeleted(removed, false)} onClose={() => setRemoved(null)} />
     </>
   );
 }

@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <SiteHeader />
-      <main className="border-t border-border"><TemplateGallery plan={readPlan(goi)} requestedPage={typeof trang === "string" ? trang : undefined} /></main>
+      <main><TemplateGallery plan={readPlan(goi)} requestedPage={typeof trang === "string" ? trang : undefined} /></main>
     </>
   );
 }

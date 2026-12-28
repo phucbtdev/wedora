@@ -60,7 +60,7 @@ export function CoverPhotoForm({ content, templateId }: { content: WeddingConten
 
   return (
     <div className="flex items-start gap-4">
-      <div aria-hidden="true" className="shrink-0 overflow-hidden rounded-lg"><CoverScale width={132}><Cover content={content} /></CoverScale></div>
+      <div aria-hidden="true" className="shrink-0 overflow-hidden rounded-2xl"><CoverScale width={132}><Cover content={content} /></CoverScale></div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
         <p className="text-muted-foreground">{coverPhoto ? "Đổi mẫu thì ảnh vẫn giữ, chỉ khung thay đổi." : "Thay tranh trên bìa bằng ảnh cưới của hai bạn."}</p>
         {coverPhoto && (
@@ -90,10 +90,10 @@ export function CoverPhotoButton() {
   return (
     <div className="absolute top-2 right-2 z-10 flex max-w-[60%] flex-col items-end gap-2 font-sans">
       {input}
-      <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-background px-2.5 text-sm font-medium text-foreground shadow-lg">
+      <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-1.5 rounded-full bg-background px-3.5 text-sm font-medium text-foreground shadow-lg">
         <ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm…" : "Ảnh bìa"}
       </button>
-      {error && <p role="alert" className="rounded-lg bg-background px-3 py-2 text-left text-sm font-medium wrap-anywhere text-destructive shadow-lg">{error}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-background px-3 py-2 text-left text-sm font-medium wrap-anywhere text-destructive shadow-lg">{error}</p>}
     </div>
   );
 }

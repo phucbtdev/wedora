@@ -140,7 +140,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 
 | Biến | Mã | Dùng cho |
 |---|---|---|
-| `background` | `#FFFFFF` | Nền trang |
+| `background` | `#FFFFFF` | Khối nội dung, ô nhập |
 | `muted` | `#F7F5F6` | Nền vùng phụ |
 | `grouped` | `#F3EFF1` | Nền trang có các khối trắng |
 | `foreground` | `#231A1F` | Chữ chính |
@@ -162,17 +162,18 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Một phông: **Be Vietnam Pro**, độ đậm 400, 500, 600.
 - Cỡ chữ: 14 (phụ), 16 (nội dung), 20 (tiêu đề nhỏ), 28 (tiêu đề trang), 40 (trang chủ). Không nhỏ hơn 14px.
 - Khoảng cách theo bội số của 4px: 4, 8, 12, 16, 24, 32, 48, 64.
-- Khu quản lý của cặp đôi theo phong cách iOS: nền `grouped`, nội dung gom trong khối trắng bo 24px, nút chính dạng viên thuốc, tấm trượt bo 32px. Đang chuyển từng trang; đã xong Khách mời.
-- Trang chưa chuyển, trang chủ và quản trị: bo góc 8px cho nút và ô nhập, 12px cho hộp thoại và thẻ.
+- Cả khu Wedora theo phong cách iOS: nền `grouped`, nội dung gom trong khối trắng không viền.
+- Bo góc: nút dạng viên thuốc, ô nhập và khối con 16px, khối trắng 24px, tấm trượt và mảng màu lớn 32px.
+- Chọn một trong hai đến ba mục thì dùng thanh chọn (`segmented`); bật tắt dùng công tắc (`SwitchRow`).
 - Đổ bóng chỉ dùng cho lớp nổi như menu, hộp thoại.
-- Ngoài trang theo phong cách iOS, chỉ đóng khung thành thẻ khi đó là một vật riêng biệt. Nhóm nội dung thường thì dùng khoảng cách và tiêu đề.
+- Không lồng khối trắng trong khối trắng. Mục con trong khối trắng dùng nền `grouped`.
 
 ### Thành phần
 
 - Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến, chỉnh theo màu, cỡ chữ và vùng bấm ở trên, và bỏ phần chưa dùng.
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
 - Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng.
-- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại. Chỉ thanh tab được trong mờ.
+- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại. Chỉ thanh tab được trong mờ.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
 - Chữ trên thiệp sửa được ngay ở bản xem trước, form là cách thứ hai; cả hai ghi vào cùng một nội dung. Chỗ sửa trên thiệp cao theo dòng chữ nên được miễn mức 44px, vì form luôn có ô đủ lớn.

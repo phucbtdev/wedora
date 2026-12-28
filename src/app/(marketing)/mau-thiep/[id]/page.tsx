@@ -25,7 +25,7 @@ export default async function Page({ params }: Props) {
   const template = await find(params);
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-border bg-background">
+      <header className="sticky top-0 z-20 bg-background">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <Link href="/mau-thiep" className="flex min-h-11 shrink-0 items-center font-medium text-primary underline underline-offset-4">Kho mẫu</Link>
           <div className="min-w-0 text-center">
@@ -35,8 +35,8 @@ export default async function Page({ params }: Props) {
           <StartButton templateId={template.id}>Dùng mẫu</StartButton>
         </div>
       </header>
-      <main className="min-h-dvh bg-muted lg:py-10">
-        <div className="mx-auto max-w-[480px] overflow-clip lg:rounded-xl"><LiveInvitation templateId={template.id} /></div>
+      <main className="min-h-dvh lg:py-10">
+        <div className="mx-auto max-w-[480px] overflow-clip lg:rounded-3xl"><LiveInvitation templateId={template.id} /></div>
       </main>
     </>
   );

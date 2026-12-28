@@ -16,7 +16,7 @@ export function GoogleSignIn({ before }: { before?: () => Promise<string> }) {
     });
   return (
     <>
-      <Button size="lg" onClick={signIn} disabled={pending} className="self-start">{pending ? "Đang mở Google…" : "Tiếp tục với Google"}</Button>
+      <Button size="lg" onClick={signIn} disabled={pending} className="w-full">{pending ? "Đang mở Google…" : "Tiếp tục với Google"}</Button>
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </>
   );

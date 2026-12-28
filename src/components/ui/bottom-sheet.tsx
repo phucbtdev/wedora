@@ -38,7 +38,7 @@ export function BottomSheet({ open, onClose, title, children, onClosed }: Props)
               <Primitive.Close aria-label="Đóng" className="grid size-11 shrink-0 place-items-center rounded-full bg-border"><X aria-hidden="true" className="size-5" /></Primitive.Close>
             </div>
           </div>
-          <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-[calc(24px+env(safe-area-inset-bottom))]">{children}</div>
+          <div className="flex flex-col gap-4 overflow-y-auto px-4 *:shrink-0 pb-[calc(24px+env(safe-area-inset-bottom))]">{children}</div>
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

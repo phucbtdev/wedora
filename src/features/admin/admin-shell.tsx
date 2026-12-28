@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, Heart, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, Heart, House, LayoutDashboard, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
+import { TabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { useAccount } from "@/features/publish/account-store";
@@ -18,42 +19,35 @@ const nav = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const account = useAccount();
-  if (account === "loading") return <div role="status" className="p-6"><span className="sr-only">Đang kiểm tra quyền…</span><Skeleton className="h-11 w-48" /><Skeleton className="mt-6 h-40" /></div>;
+  const path = usePathname();
+  if (account === "loading") return <div role="status" className="min-h-dvh bg-grouped p-4"><span className="sr-only">Đang kiểm tra quyền…</span><Skeleton className="h-11 w-48 rounded-full" /><Skeleton className="mt-6 h-40 rounded-3xl" /></div>;
   // Chỉ để hiển thị. Dữ liệu được bảo vệ ở máy chủ, trong từng server action.
   if (account === "error" || account.state !== "signed-in" || !account.admin) return <Denied state={account === "error" ? "error" : account.state} />;
   return (
     <SidebarProvider>
-      <Sidebar title="Menu quản trị" description="Các trang quản trị Wedora"><Nav /></Sidebar>
+      <Sidebar>
+        <SidebarHeader><Link href="/quan-tri" aria-label="Wedora, về tổng quan" className="flex min-h-11 w-fit items-center px-2"><Logo /></Link></SidebarHeader>
+        <SidebarContent>
+          <nav aria-label="Menu quản trị">
+            <SidebarMenu>
+              {nav.map(({ href, label, icon: Icon }) => (
+                <li key={href}><SidebarMenuButton><Link href={href} aria-current={path === href ? "page" : undefined}><Icon aria-hidden="true" />{label}</Link></SidebarMenuButton></li>
+              ))}
+            </SidebarMenu>
+          </nav>
+        </SidebarContent>
+        <SidebarFooter><SidebarMenuButton><Link href="/"><ArrowLeft aria-hidden="true" />Về trang chủ</Link></SidebarMenuButton></SidebarFooter>
+      </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex min-h-16 items-center gap-2 border-b border-border bg-background px-3 md:px-6">
-          <SidebarTrigger />
-          <p className="font-medium">Quản trị Wedora</p>
+        <header className="flex min-h-16 items-center gap-2 px-4 md:px-6">
+          <SidebarTrigger className="hidden bg-background md:inline-flex" />
+          <p className="font-medium text-muted-foreground max-md:pl-1">Quản trị Wedora</p>
           <div className="ml-auto"><AccountMenu /></div>
         </header>
-        <main className="w-full max-w-[1200px] px-4 py-6 md:px-6 md:py-8">{children}</main>
+        <main className="w-full max-w-[1200px] px-4 pt-2 pb-28 md:px-6 md:pb-12">{children}</main>
       </SidebarInset>
+      <TabBar label="Menu quản trị" tabs={[...nav, { href: "/", label: "Trang chủ", icon: House }]} />
     </SidebarProvider>
-  );
-}
-
-function Nav() {
-  const path = usePathname();
-  const { setOpenMobile } = useSidebar();
-  const close = () => setOpenMobile(false);
-  return (
-    <>
-      <SidebarHeader><Link href="/quan-tri" onClick={close} aria-label="Wedora, về tổng quan" className="flex min-h-11 w-fit items-center px-2"><Logo /></Link></SidebarHeader>
-      <SidebarContent>
-        <nav aria-label="Menu quản trị">
-          <SidebarMenu>
-            {nav.map(({ href, label, icon: Icon }) => (
-              <li key={href}><SidebarMenuButton><Link href={href} onClick={close} aria-current={path === href ? "page" : undefined}><Icon aria-hidden="true" />{label}</Link></SidebarMenuButton></li>
-            ))}
-          </SidebarMenu>
-        </nav>
-      </SidebarContent>
-      <SidebarFooter><SidebarMenuButton><Link href="/"><ArrowLeft aria-hidden="true" />Về trang chủ</Link></SidebarMenuButton></SidebarFooter>
-    </>
   );
 }
 
@@ -67,11 +61,12 @@ const denied = {
 function Denied({ state }: { state: keyof typeof denied }) {
   const { text, href, action } = denied[state];
   return (
-    <main className="grid min-h-dvh place-items-center px-6 text-center">
-      <div>
-        <h1 className="text-title font-semibold">Quản trị Wedora</h1>
-        <p className="mt-3 text-muted-foreground">{text}</p>
-        <Button asChild className="mt-6"><Link href={href}>{action}</Link></Button>
+    <main className="grid min-h-dvh place-items-center bg-grouped px-4 text-center">
+      <div className="flex max-w-md flex-col items-center rounded-3xl bg-background p-8">
+        <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-primary/10 text-primary"><ShieldAlert className="size-8" /></span>
+        <h1 className="mt-4 text-title font-semibold">Quản trị Wedora</h1>
+        <p className="mt-2 text-muted-foreground">{text}</p>
+        <Button asChild size="lg" className="mt-6"><Link href={href}>{action}</Link></Button>
       </div>
     </main>
   );

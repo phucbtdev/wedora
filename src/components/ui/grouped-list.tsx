@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -24,3 +25,16 @@ const tileVariants = cva("grid size-9 shrink-0 place-items-center rounded-xl tex
 });
 
 export const IconTile = ({ color, children }: VariantProps<typeof tileVariants> & { children: ReactNode }) => <span aria-hidden="true" className={tileVariants({ color })}>{children}</span>;
+
+/** Một dòng để bấm: biểu tượng, chữ và mũi tên nếu dẫn sang trang khác. Đặt trong nút hoặc link có lớp `rowAction`. */
+export const ActionRow = ({ color, icon, chevron = false, children }: VariantProps<typeof tileVariants> & { icon: ReactNode; chevron?: boolean; children: ReactNode }) => (
+  <GroupedRow icon={<IconTile color={color}>{icon}</IconTile>}>
+    <span className="min-w-0 flex-1">{children}</span>
+    {chevron && <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-input" />}
+  </GroupedRow>
+);
+
+/** Một dòng chỉ để đọc: nhãn bên trái, nội dung bên phải. */
+export const DetailRow = ({ color, icon, label, children }: VariantProps<typeof tileVariants> & { icon: ReactNode; label: string; children: ReactNode }) => (
+  <li><GroupedRow icon={<IconTile color={color}>{icon}</IconTile>}><span className="shrink-0">{label}</span><span className="ml-auto min-w-0 text-right text-muted-foreground wrap-anywhere">{children}</span></GroupedRow></li>
+);

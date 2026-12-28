@@ -26,10 +26,10 @@ export function AdminData<I, T>({ load, input, loading, children }: Props<I, T>)
   };
 
   if (result === "loading") return <div role="status"><span className="sr-only">Đang tải…</span>{loading}</div>;
-  if (result === "denied") return <p role="alert">Không tìm thấy, hoặc phiên quản trị đã hết. Hãy tải lại trang.</p>;
+  if (result === "denied") return <p role="alert" className="rounded-3xl bg-background p-5">Không tìm thấy, hoặc phiên quản trị đã hết. Hãy tải lại trang.</p>;
   if (result === "error") {
     return (
-      <div role="alert">
+      <div role="alert" className="rounded-3xl bg-background p-5">
         <p>Không tải được dữ liệu. Hãy kiểm tra mạng rồi thử lại.</p>
         <Button variant="outline" className="mt-4" onClick={reload}>Thử lại</Button>
       </div>

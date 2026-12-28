@@ -80,19 +80,17 @@ test("tìm theo tên, email, link cũ; lọc trạng thái; xem chi tiết", asy
   await expect(page.getByText("Thiệp đang mở")).toBeVisible();
   await noSideScroll(page);
 
-  // Trên điện thoại menu nằm trong ngăn kéo, bấm xong thì tự đóng.
   const link = page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Đám cưới" });
-  const phone = page.viewportSize()!.width < 768;
-  if (phone) await page.getByRole("button", { name: "Menu quản trị" }).click();
   await link.click();
   await expect(page.getByRole("heading", { name: "Đám cưới" })).toBeVisible();
-  if (phone) await expect(link).toHaveCount(0);
-  else await expect(link).toHaveAttribute("aria-current", "page");
+  await expect(link).toHaveAttribute("aria-current", "page");
 
   const couple = page.getByRole("button", { name: `${groom} & Minh Anh` });
   for (const q of [groom, owner.email, slug, `http://localhost:3100/${old}`]) {
     await page.getByLabel("Tìm đám cưới").fill(q);
     await page.getByRole("button", { name: "Tìm", exact: true }).click();
+    // Kết quả lần tìm trước giống hệt, nên phải đợi trang đổi xong.
+    await expect(page).toHaveURL((url) => url.searchParams.get("q") === q);
     await expect(page.getByText("1 đám cưới", { exact: true }), q).toBeVisible();
     await expect(couple).toBeVisible();
   }
@@ -105,6 +103,8 @@ test("tìm theo tên, email, link cũ; lọc trạng thái; xem chi tiết", asy
   await expect(sheet(page)).toContainText("Song Hỷ");
   await expect(sheet(page)).toContainText("Tiệc cưới, 18:00 17/10/2027");
   await expect(sheet(page)).not.toContainText("Khách Bí Mật");
+  // Tấm dài hơn màn hình thì cuộn, không được ép các khối lại làm mất dòng cuối.
+  expect(await sheet(page).locator("ul").evaluateAll((lists) => lists.filter((l) => l.scrollHeight > l.clientHeight + 1).length)).toBe(0);
   await page.keyboard.press("Escape");
   await expect(sheet(page)).toHaveCount(0);
   await expect(couple).toBeFocused();

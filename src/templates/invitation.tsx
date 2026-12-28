@@ -25,7 +25,8 @@ export function Invitation({ template, content, rsvp, edit, eventOrder, album, c
       </div>
       <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} />
       {music && (
-        <div className="sticky bottom-0 z-10 flex h-0 items-end justify-end pr-4">
+        // Trình sửa đặt `--bottom-bar` để nút nhạc không nằm sau thanh tab.
+        <div className="sticky bottom-[var(--bottom-bar,0px)] z-10 flex h-0 items-end justify-end pr-4">
           <MusicButton key={music} src={music} className={`-translate-y-4 rounded-full border border-current font-semibold shadow-lg ${theme.alt}`} />
         </div>
       )}

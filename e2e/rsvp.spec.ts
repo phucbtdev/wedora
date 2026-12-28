@@ -230,7 +230,7 @@ test("thanh tab trên điện thoại, kéo tấm chi tiết xuống để đón
     await expect(sheet).toHaveCount(0);
   }
   await tabs.getByRole("link", { name: "Tài khoản" }).click();
-  await expect(page.getByText(`Bạn đang dùng tài khoản ${owner.email}`)).toBeVisible();
+  await expect(page.getByText(owner.email)).toBeVisible();
   await tabs.getByRole("link", { name: "Thiệp", exact: true }).click();
   await expect(page).toHaveURL(/tao-thiep/);
 });

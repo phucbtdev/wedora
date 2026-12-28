@@ -1,48 +1,89 @@
 "use client";
 
+import { ExternalLink, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Users } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { GoogleSignIn } from "@/features/publish/google-sign-in";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { TabBar } from "@/components/tab-bar";
+import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
+import { Skeleton } from "@/components/ui/skeleton";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
+import { Avatar } from "./avatar";
+import { CopyLinkRow } from "./copy-link-row";
+import { GoogleSignIn } from "./google-sign-in";
+
+const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
+
+const Page = ({ title, children }: { title: string; children: ReactNode }) => (
+  <>
+    <h1 className="mb-4 flex min-h-11 items-center pl-1 text-title font-semibold">{title}</h1>
+    <div className="flex flex-col gap-5">{children}</div>
+  </>
+);
+
+const Discover = () => (
+  <GroupedList>
+    <li><Link href="/mau-thiep" className={rowAction}><ActionRow color="rose" icon={<LayoutTemplate />} chevron>Kho mẫu thiệp</ActionRow></Link></li>
+    <li><Link href="/" className={rowAction}><ActionRow color="gray" icon={<House />} chevron>Trang chủ Wedora</ActionRow></Link></li>
+  </GroupedList>
+);
 
 export function AccountPanel({ failed }: { failed: boolean }) {
   const account = useAccount();
   const [error, setError] = useState(false);
 
-  if (account === "loading") return <p role="status">Đang kiểm tra tài khoản…</p>;
-  if (account === "error") return <p role="alert">Không kết nối được máy chủ. Hãy kiểm tra mạng rồi tải lại trang.</p>;
+  if (account === "loading") {
+    return <Page title="Tài khoản"><div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><Skeleton className="h-26 rounded-3xl" /></div></Page>;
+  }
+  if (account === "error") {
+    return <Page title="Tài khoản"><p role="alert" className={block}>Không kết nối được máy chủ. Hãy kiểm tra mạng rồi tải lại trang.</p></Page>;
+  }
   if (account.state === "unavailable") {
     return (
-      <>
-        <p>Wedora chưa mở đăng nhập. Bạn vẫn tạo và xem thử thiệp được, bản nháp lưu trên trình duyệt này.</p>
-        <Button asChild className="self-start"><Link href="/tao-thiep">Tạo thiệp</Link></Button>
-      </>
+      <Page title="Đăng nhập">
+        <div className={block}>
+          <p>Wedora chưa mở đăng nhập. Bạn vẫn tạo và xem thử thiệp được, bản nháp lưu trên trình duyệt này.</p>
+          <Button asChild size="lg"><Link href="/tao-thiep">Tạo thiệp</Link></Button>
+        </div>
+        <Discover />
+      </Page>
     );
   }
   if (account.state === "signed-out") {
     return (
-      <>
-        {failed && <p role="alert" className="font-medium text-destructive">Chưa đăng nhập được. Hãy thử lại.</p>}
-        <p>Chỉ cặp đôi cần đăng nhập. Khách mời mở link là xem được thiệp ngay.</p>
-        <GoogleSignIn />
-      </>
+      <Page title="Đăng nhập">
+        <div className={block}>
+          <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Heart className="size-8" /></span>
+          {failed && <p role="alert" className="font-medium text-destructive">Chưa đăng nhập được. Hãy thử lại.</p>}
+          <p>Đăng nhập để xuất bản thiệp và xem khách nào sẽ đến. Khách mời mở link là xem được thiệp ngay, không cần đăng nhập.</p>
+          <GoogleSignIn />
+        </div>
+        <Discover />
+      </Page>
     );
   }
+  const { published } = account;
   return (
-    <>
-      <p>Bạn đang dùng tài khoản {account.email}.</p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild><Link href="/tao-thiep">Mở trình sửa thiệp</Link></Button>
-        {account.published && <Button asChild variant="outline"><Link href="/khach-moi">Khách mời</Link></Button>}
-        {account.published?.visible && <Button asChild variant="outline"><Link href={`/${account.published.slug}`}>Xem thiệp</Link></Button>}
-        <Button variant="outline" onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}>Đăng xuất</Button>
+    <Page title="Tài khoản">
+      <div className="flex items-center gap-4 rounded-3xl bg-background p-5">
+        <Avatar key={account.photo} account={account} large />
+        <div className="min-w-0 wrap-anywhere">
+          {account.name && <p className="text-xl font-semibold">{account.name}</p>}
+          <p className="text-muted-foreground">{account.email}</p>
+        </div>
       </div>
-      {error && <p role="alert" className="text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
-      <div aria-hidden="true" className="h-12 md:hidden" />
-      <TabBar />
-    </>
+      <GroupedList>
+        <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
+        {published && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
+        {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
+        {published?.visible && <CopyLinkRow slug={published.slug} />}
+      </GroupedList>
+      <Discover />
+      {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
+      <GroupedList>
+        <li><button type="button" className={rowAction} onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}><ActionRow color="red" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
+      </GroupedList>
+      {error && <p role="alert" className="px-4 text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
+    </Page>
   );
 }

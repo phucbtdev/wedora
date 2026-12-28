@@ -4,12 +4,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg text-base whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-full text-base whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
         default: "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
-        outline: "border border-input bg-background font-medium text-foreground hover:bg-muted",
+        outline: "bg-border font-medium text-foreground hover:bg-input/40",
         ghost: "font-medium text-foreground hover:bg-muted",
         /** Nút chính khi nằm trên nền đỏ mận */
         inverse: "bg-background font-semibold text-primary hover:bg-muted",

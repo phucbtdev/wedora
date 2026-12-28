@@ -78,9 +78,9 @@ export function EventsForm({ content }: Props) {
   return (
     <>
       <p className="text-muted-foreground">Mọi khách đều thấy các lễ này. Lễ chỉ dành cho người nhà thì không cần ghi.</p>
-      <ul className="divide-y divide-border border-y border-border">
+      <ul className="flex flex-col gap-3">
         {content.events.map((e, i) => (
-          <li key={e.id}>
+          <li key={e.id} className="rounded-2xl bg-grouped px-4">
             <details open={e.id === added || undefined}>
               <summary className="flex min-h-16 list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0">
@@ -137,9 +137,9 @@ export function StoryForm({ content }: Props) {
   const removeItem = useRemoveItem();
   return (
     <>
-      <ul className="flex flex-col gap-8">
+      <ul className="flex flex-col gap-3">
         {content.story.map((s, i) => (
-          <li key={s.id} className="flex flex-col gap-4 border-b border-border pb-6">
+          <li key={s.id} className="flex flex-col gap-4 rounded-2xl bg-grouped p-4">
             <TextField label="Thời gian" placeholder="Ví dụ: Mùa thu 2021" value={s.when} onValue={(when) => patchItem("story", s.id, { when })} />
             <TextField label="Tiêu đề" value={s.title} onValue={(title) => patchItem("story", s.id, { title })} />
             <TextAreaField label="Nội dung" value={s.text} onValue={(text) => patchItem("story", s.id, { text })} />
@@ -157,9 +157,9 @@ export function GiftsForm({ content }: Props) {
   return (
     <>
       <p className="text-muted-foreground">Khách bấm mới thấy số tài khoản. Hãy kiểm tra kỹ từng số.</p>
-      <ul className="flex flex-col gap-8">
+      <ul className="flex flex-col gap-3">
         {content.gifts.map((g, i) => (
-          <li key={g.id} className="flex flex-col gap-4 border-b border-border pb-6">
+          <li key={g.id} className="flex flex-col gap-4 rounded-2xl bg-grouped p-4">
             <TextField label="Chủ tài khoản" value={g.owner} onValue={(owner) => patchItem("gifts", g.id, { owner })} />
             <TextField label="Ngân hàng" value={g.bank} onValue={(bank) => patchItem("gifts", g.id, { bank })} />
             <TextField label="Số tài khoản" inputMode="numeric" maxLength={30} value={g.account} onValue={(account) => patchItem("gifts", g.id, { account })} />

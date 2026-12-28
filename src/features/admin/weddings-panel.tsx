@@ -30,11 +30,11 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
       <nav aria-label="Lọc theo trạng thái" className="my-5">
         <ul className="flex flex-wrap gap-2">
           {(Object.keys(statuses) as Status[]).map((s) => (
-            <li key={s}><Link href={weddingsHref({ q, status: s, page: 1 })} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-lg border border-input px-4 font-medium hover:bg-muted aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-primary aria-[current]:ring-1 aria-[current]:ring-primary">{statuses[s]}</Link></li>
+            <li key={s}><Link href={weddingsHref({ q, status: s, page: 1 })} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-full bg-background px-4 font-medium hover:bg-muted aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">{statuses[s]}</Link></li>
           ))}
         </ul>
       </nav>
-      <AdminData key={weddingsHref(filters)} load={listWeddings} input={filters} loading={<div className="flex flex-col gap-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-14" />)}</div>}>
+      <AdminData key={weddingsHref(filters)} load={listWeddings} input={filters} loading={<div className="flex flex-col gap-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
         {({ items, total, page, pages }) =>
           total === 0 ? (
             <Empty>

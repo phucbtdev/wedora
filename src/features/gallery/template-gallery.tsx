@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CoupleNameInputs, LiveCover, StartButton } from "@/components/couple-names";
 import { Pagination } from "@/components/pagination";
+import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { paginate } from "@/lib/paginate";
 import { templates } from "@/templates";
 import { galleryHref, PAGE_SIZE, planName, plans, type Plan } from "./filters";
@@ -17,14 +18,14 @@ export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requested
         <p className="mt-3 max-w-xl text-muted-foreground">Nhập tên hai bạn để thấy ngay trên từng mẫu. Đổi mẫu lúc nào cũng được, nội dung vẫn giữ nguyên.</p>
         <div className="mt-6"><CoupleNameInputs /></div>
         <nav aria-label="Lọc theo gói" className="mt-6 lg:mt-8">
-          <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+          <ul className={segmentedTrack}>
             {(Object.keys(plans) as Plan[]).map((p) => (
               <li key={p}>
                 <Link
                   href={galleryHref(p)}
                   scroll={false}
                   aria-current={p === plan ? "page" : undefined}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border px-3.5 font-medium hover:bg-muted aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground lg:border-transparent"
+                  className={`${segment} whitespace-nowrap`}
                 >
                   {plans[p].label}
                   <span className="text-sm">{templates.filter(plans[p].test).length}<span className="sr-only"> mẫu</span></span>
@@ -42,8 +43,8 @@ export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requested
           <ul className="grid grid-cols-[repeat(2,calc(var(--cover-w)*1px))] justify-between gap-y-10 sm:grid-cols-[repeat(3,calc(var(--cover-w)*1px))] lg:gap-y-14">
             {items.map((t) => (
               <li key={t.id} className="flex min-w-0 flex-col">
-                <Link href={`/mau-thiep/${t.id}`} aria-label={`Xem thử mẫu ${t.name}`} className="group block rounded-xl">
-                  <span className="block overflow-hidden rounded-xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_14px_28px_-12px_rgb(35_26_31/0.35)] transition-transform duration-200 motion-safe:group-hover:-translate-y-1.5">
+                <Link href={`/mau-thiep/${t.id}`} aria-label={`Xem thử mẫu ${t.name}`} className="group block rounded-3xl">
+                  <span className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_14px_28px_-12px_rgb(35_26_31/0.35)] transition-transform duration-200 motion-safe:group-hover:-translate-y-1.5">
                     <LiveCover templateId={t.id} />
                   </span>
                 </Link>

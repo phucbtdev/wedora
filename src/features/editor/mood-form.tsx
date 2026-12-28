@@ -1,5 +1,6 @@
 "use client";
 
+import { SwitchRow } from "@/components/ui/switch";
 import { musicTracks, type MusicChoice, type WeddingContent } from "@/lib/wedding-view";
 import { findTemplate, musicSrc } from "@/templates";
 import { MusicButton } from "@/templates/shared/music-button";
@@ -27,12 +28,9 @@ export function MoodForm({ content, templateId }: { content: WeddingContent; tem
           </label>
         ))}
       </fieldset>
-      {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-lg border border-input font-medium" /></div>}
+      {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-full bg-border font-medium" /></div>}
       <p className="text-sm text-muted-foreground">Nhạc chỉ phát khi khách bấm Bật nhạc. Các bản nhạc do Wedora tự soạn, bạn dùng thoải mái.</p>
-      <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }} />
-        Hiệu ứng chuyển động trên thiệp
-      </label>
+      <SwitchRow checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }}>Hiệu ứng chuyển động trên thiệp</SwitchRow>
     </>
   );
 }

@@ -21,13 +21,13 @@ export function ContactForm() {
   });
   const error = (name: ContactField) =>
     state.errors[name] && (
-      <p id={`contact-${name}-error`} className="text-sm font-medium">
+      <p id={`contact-${name}-error`} className="text-sm font-medium text-destructive">
         {state.errors[name][0]}
       </p>
     );
 
   return (
-    <form action={action} noValidate className="flex min-w-0 flex-col gap-4">
+    <form action={action} noValidate className="flex min-w-0 flex-col gap-4 rounded-3xl bg-background p-5 text-foreground">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="contact-name">Tên của bạn</Label>
         <Input {...field("name")} autoComplete="name" />
@@ -43,7 +43,7 @@ export function ContactForm() {
         <Textarea {...field("message")} />
         {error("message")}
       </div>
-      <Button variant="inverse" size="lg" disabled={pending} className="self-start">
+      <Button size="lg" disabled={pending} className="self-start">
         {pending ? "Đang gửi…" : "Gửi câu hỏi"}
       </Button>
       <p role="status" className="font-medium empty:hidden">{state.message}</p>

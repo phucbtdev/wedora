@@ -3,6 +3,7 @@
 import { ChevronRight, UserCheck, Users, UserX } from "lucide-react";
 import { useRef, useState } from "react";
 import { GroupedList, GroupedRow, rowAction } from "@/components/ui/grouped-list";
+import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { eventHosts } from "@/lib/wedding-view";
 import { ResponseSheet } from "./response-sheet";
 import type { RsvpResponse } from "./schema";
@@ -36,10 +37,10 @@ export function ResponseList({ events, responses, onDelete }: Props) {
           <option value="bride">{eventHosts.bride}</option>
         </select>
       </div>
-      <div role="group" aria-label="Lọc câu trả lời" className="mb-3 grid grid-cols-3 rounded-full bg-border p-1">
+      <div role="group" aria-label="Lọc câu trả lời" className={`mb-3 ${segmentedTrack}`}>
         {(Object.keys(answers) as Answer[]).map((key) => {
           const { label, icon: Icon } = answers[key];
-          return <button key={key} type="button" aria-pressed={key === answer} onClick={() => setAnswer(key)} className="flex min-h-11 items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap aria-pressed:bg-background aria-pressed:font-semibold"><Icon aria-hidden="true" className="size-4.5 shrink-0" />{label}</button>;
+          return <button key={key} type="button" aria-pressed={key === answer} onClick={() => setAnswer(key)} className={`${segment} whitespace-nowrap`}><Icon aria-hidden="true" className="size-4.5 shrink-0" />{label}</button>;
         })}
       </div>
       {shown.length === 0 ? (

@@ -2,9 +2,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-medium whitespace-nowrap [&>svg]:size-4", {
+const badgeVariants = cva("inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap [&>svg]:size-4", {
   variants: {
-    variant: { success: "border-success text-success", warning: "border-warning text-warning", outline: "border-border text-muted-foreground" },
+    variant: { success: "bg-success/10 text-success", warning: "bg-warning/10 text-warning", outline: "bg-grouped text-muted-foreground" },
   },
   defaultVariants: { variant: "outline" },
 });

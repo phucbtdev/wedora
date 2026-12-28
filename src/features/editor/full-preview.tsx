@@ -15,7 +15,7 @@ export function FullPreview() {
         <Link href="/tao-thiep" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Quay lại sửa</Link>
         <p className="text-sm text-muted-foreground">Bản xem thử, chỉ có trên máy này</p>
       </header>
-      <main className="min-h-dvh bg-muted">
+      <main className="min-h-dvh bg-grouped">
         {status === "loading" ? (
           <p role="status" className="px-4 py-16 text-center">Đang mở thiệp…</p>
         ) : (

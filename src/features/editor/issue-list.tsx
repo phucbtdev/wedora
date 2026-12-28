@@ -2,7 +2,7 @@ import type { EditorSection, Issue } from "./issues";
 
 export function IssueList({ issues, onGoTo }: { issues: Issue[]; onGoTo: (section: EditorSection) => void }) {
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="divide-y divide-border">
       {issues.map((i, n) => (
         <li key={n} className="flex items-center justify-between gap-4 py-1">
           <span className="min-w-0 wrap-break-word">

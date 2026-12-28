@@ -47,7 +47,7 @@ export function ShareLink({ slug }: { slug: string }) {
   const { state, copy } = useCopyLink(slug);
   const { canShare, failed: shareFailed, share } = useShare(slug);
   return (
-    <div className="rounded-xl bg-muted p-4">
+    <div className="rounded-3xl bg-background p-4">
       <p className="text-sm text-muted-foreground">Link gửi cho khách</p>
       <p className="font-semibold break-all select-all">{window.location.origin}/{slug}</p>
       <div className="mt-3 flex flex-wrap gap-3">

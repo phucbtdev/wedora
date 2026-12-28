@@ -1,9 +1,13 @@
 "use client";
 
+import { BookHeart, CalendarHeart, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { CoupleTabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
+import { segment, segmentedTrack } from "@/components/ui/segmented";
+import { UndoToast } from "@/components/undo-toast";
 import { MyShareLink } from "@/features/publish/share-link";
 import { shortDate, todayInVietnam } from "@/lib/dates";
 import { musicTracks } from "@/lib/wedding-view";
@@ -22,7 +26,7 @@ import { findIssues, type EditorSection } from "./issues";
 import { MoodForm } from "./mood-form";
 import { PhotosForm } from "./photos-form";
 import { PublishDialog } from "./publish-dialog";
-import { Section } from "./section";
+import { Section, SectionGroup } from "./section";
 import { TemplatePicker } from "./template-picker";
 import { UndoContext, type Undo } from "./use-content";
 
@@ -61,7 +65,7 @@ export function Editor() {
 
   return (
     <UndoContext value={setUndo}>
-      <header className="sticky top-0 z-20 border-b border-border bg-background">
+      <header className="sticky top-0 z-20 bg-background max-lg:pb-2 lg:border-b lg:border-border">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
           <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
           {/* Ngắt dòng: trên điện thoại, trạng thái lưu và tài khoản nằm ở dòng thứ hai. */}
@@ -80,61 +84,61 @@ export function Editor() {
           </div>
         )}
         {status === "unreadable" && <p role="alert" className="border-t border-border px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
-        <div role="group" aria-label="Chế độ" className="grid grid-cols-2 border-t border-border lg:hidden">
+        <div role="group" aria-label="Chế độ" className={`mx-4 lg:hidden ${segmentedTrack}`}>
           {(["edit", "view"] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo({ top: 0, behavior: "instant" }); }} className="min-h-11 border-b-3 border-transparent font-medium aria-pressed:border-primary aria-pressed:font-semibold aria-pressed:text-primary">
+            <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo({ top: 0, behavior: "instant" }); }} className={segment}>
+              {t === "edit" ? <Pencil aria-hidden="true" className="size-4.5" /> : <Eye aria-hidden="true" className="size-4.5" />}
               {t === "edit" ? "Sửa" : "Xem"}
             </button>
           ))}
         </div>
       </header>
 
-      <main className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)]">
+      <main className="min-h-dvh bg-grouped lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)]">
         <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
-            <h1 className="pt-6 text-title font-semibold">Sửa thiệp</h1>
+            <h1 className="pt-5 pl-1 text-title font-semibold">Sửa thiệp</h1>
             <MyShareLink />
             <TemplatePicker templateId={draft.templateId} content={content} />
-            <Section id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
-            <Section id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
-            <Section id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
-            <Section id="rsvp" title="Xác nhận tham dự" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
-            <Section id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
-            <Section id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
-            <Section id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
-            <Section id="story" title="Câu chuyện" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
-            <Section id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
-            <Section id="mood" title="Nhạc và hiệu ứng" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
+            <SectionGroup>
+              <Section icon={<ImageIcon />} color="rose" id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
+              <Section icon={<Heart />} color="plum" id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
+              <Section icon={<CalendarHeart />} color="gold" id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
+              <Section icon={<UserCheck />} color="green" id="rsvp" title="Xác nhận tham dự" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
+              <Section icon={<HouseHeart />} color="blue" id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
+              <Section icon={<MailOpen />} color="rose" id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
+            </SectionGroup>
+            <SectionGroup>
+              <Section icon={<Images />} color="blue" id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
+              <Section icon={<BookHeart />} color="rose" id="story" title="Câu chuyện" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
+              <Section icon={<Gift />} color="gold" id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
+            </SectionGroup>
+            <SectionGroup>
+              <Section icon={<Music />} color="plum" id="mood" title="Nhạc và hiệu ứng" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
+            </SectionGroup>
             <Button
               variant="outline"
-              className="mt-8 text-destructive"
+              className="mt-5 min-h-14 w-full bg-background text-destructive"
               onClick={() => {
                 if (!window.confirm("Xoá toàn bộ nội dung và ảnh đã nhập, rồi bắt đầu lại từ thiệp mẫu? Không thể hoàn tác.")) return;
                 setUndo(null);
                 updateDraft(newDraft);
               }}
             >
-              Xoá bản nháp và làm lại
+              <Trash2 aria-hidden="true" className="size-5" />Xoá bản nháp và làm lại
             </Button>
           </fieldset>
         </div>
-        <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
+        <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Bấm vào ảnh trong album để đổi chỗ hoặc xoá. Thêm lễ thì vào phần Sửa.</p>
-          <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
+          <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
             <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>
 
-      <div role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-32px)]">
-        {undo && (
-          <div className="flex items-center gap-2 rounded-lg bg-foreground py-1 pr-1 pl-4 text-background shadow-lg">
-            <p className="min-w-0 wrap-break-word">{undo.label}</p>
-            <button type="button" className="min-h-11 shrink-0 px-3 font-semibold underline underline-offset-4" onClick={() => { undo.restore(); setUndo(null); }}>Hoàn tác</button>
-            <button type="button" className="min-h-11 shrink-0 px-3" onClick={() => setUndo(null)}>Đóng</button>
-          </div>
-        )}
-      </div>
+      <UndoToast label={undo?.label} onUndo={() => { undo?.restore(); setUndo(null); }} onClose={() => setUndo(null)} />
+      <CoupleTabBar />
     </UndoContext>
   );
 }

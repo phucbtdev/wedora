@@ -3,6 +3,7 @@
 import { useId, type ComponentProps } from "react";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { segment } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 
 type Base = { label: string; value: string; onValue: (value: string) => void; hint?: string; className?: string };
@@ -34,9 +35,9 @@ export function ChoiceField<T extends string>({ label, value, options, onValue }
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 text-sm font-medium">{label}</legend>
-      <div className="flex rounded-lg border border-input p-0.5">
+      <div className="flex rounded-full bg-border p-1">
         {(Object.keys(options) as T[]).map((key) => (
-          <label key={key} className="relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center has-checked:bg-primary has-checked:font-semibold has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+          <label key={key} className={`${segment} relative flex-1 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring`}>
             <input type="radio" name={name} checked={value === key} onChange={() => onValue(key)} className="sr-only" />
             {options[key]}
           </label>

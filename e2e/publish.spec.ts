@@ -18,7 +18,7 @@ async function publishAs(page: Page, slug: string) {
   await dialog(page).getByLabel("Đường link thiệp").fill(slug);
   await dialog(page).getByRole("button", { name: /^(Xuất bản|Cập nhật) thiệp$/ }).click();
 }
-const succeeded = (page: Page) => expect(dialog(page).getByText("Thiệp đã lên mạng")).toBeVisible({ timeout: 15_000 });
+const succeeded = (page: Page) => expect(dialog(page).getByText("Thiệp đã lên mạng")).toBeInViewport({ timeout: 15_000 });
 
 test("xuất bản có ảnh, khách không đăng nhập xem được; sửa rồi cập nhật; đổi link giữ link cũ", async ({ page, context, browser }) => {
   await signIn(context, await createUser());
@@ -293,6 +293,7 @@ test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách
   await publishAs(page, slug);
   await succeeded(page);
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await expect(dialog(page)).toHaveCount(0);
   const link = `http://localhost:3100/${slug}`;
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   const clear = () => page.evaluate(() => navigator.clipboard.writeText(""));

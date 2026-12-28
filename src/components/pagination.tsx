@@ -5,7 +5,7 @@ import { pageNumbers } from "@/lib/paginate";
 
 type Props = { page: number; pages: number; href: (page: number) => string; label: string };
 
-const cell = "grid h-11 min-w-9 place-items-center rounded-lg font-medium sm:min-w-11";
+const cell = "grid h-11 min-w-9 place-items-center rounded-full font-medium sm:min-w-11";
 
 /** Không hiện gì khi chỉ có một trang. */
 export function Pagination({ page, pages, href, label }: Props) {
