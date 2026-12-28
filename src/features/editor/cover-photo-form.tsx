@@ -90,7 +90,7 @@ export function CoverPhotoButton() {
   return (
     <div className="absolute top-2 right-2 z-10 flex max-w-[60%] flex-col items-end gap-2 font-sans">
       {input}
-      <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-1.5 rounded-full bg-background px-3.5 text-sm font-medium text-foreground shadow-lg">
+      <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-1.5 rounded-full glass px-3.5 text-sm font-medium text-foreground">
         <ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm…" : "Ảnh bìa"}
       </button>
       {error && <p role="alert" className="rounded-2xl bg-background px-3 py-2 text-left text-sm font-medium wrap-anywhere text-destructive shadow-lg">{error}</p>}

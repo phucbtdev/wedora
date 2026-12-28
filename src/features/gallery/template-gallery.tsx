@@ -13,7 +13,7 @@ export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requested
   const { page, pages, items } = paginate(templates.filter(plans[plan].test), requestedPage, PAGE_SIZE);
   return (
     <div className="mx-auto max-w-[1200px] px-6 pt-8 pb-16 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:pt-14 lg:pb-24 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-12">
-      <div className="lg:sticky lg:top-10 lg:self-start">
+      <div className="lg:sticky lg:top-28 lg:self-start">
         <h1 className="text-title font-semibold md:text-display">Mẫu thiệp cưới</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">Nhập tên hai bạn để thấy ngay trên từng mẫu. Đổi mẫu lúc nào cũng được, nội dung vẫn giữ nguyên.</p>
         <div className="mt-6"><CoupleNameInputs /></div>

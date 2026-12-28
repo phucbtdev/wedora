@@ -65,7 +65,7 @@ export function Editor() {
 
   return (
     <UndoContext value={setUndo}>
-      <header className="sticky top-0 z-20 bg-background max-lg:pb-2 lg:border-b lg:border-border">
+      <header className="sticky top-0 z-20 glass-bar max-lg:pb-2">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
           <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
           {/* Ngắt dòng: trên điện thoại, trạng thái lưu và tài khoản nằm ở dòng thứ hai. */}

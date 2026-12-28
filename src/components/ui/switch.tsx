@@ -7,7 +7,7 @@ export function SwitchRow({ children, ...props }: { children: ReactNode } & Omit
       {children}
       <input
         type="checkbox"
-        className="relative h-8 w-13 shrink-0 cursor-pointer appearance-none rounded-full bg-input transition-colors before:absolute before:top-1 before:left-1 before:size-6 before:rounded-full before:bg-background before:shadow-sm before:transition-transform checked:bg-success checked:before:translate-x-5 motion-reduce:before:transition-none"
+        className="relative h-8 w-13 shrink-0 cursor-pointer appearance-none rounded-full bg-input shadow-[inset_0_1px_3px_rgb(35_26_31/0.25)] transition-colors before:absolute before:top-1 before:left-1 before:h-6 before:w-7 before:rounded-full before:glass-thumb before:transition-transform checked:bg-success checked:before:translate-x-4 motion-reduce:before:transition-none"
         {...props}
       />
     </label>

@@ -10,11 +10,11 @@ export type Tab = { href: string; label: string; icon: LucideIcon };
 export function TabBar({ label, tabs }: { label: string; tabs: Tab[] }) {
   const path = usePathname();
   return (
-    <nav aria-label={label} className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-full bg-background/90 p-1.5 shadow-lg backdrop-blur-lg md:hidden">
+    <nav aria-label={label} className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-full glass p-1.5 md:hidden">
       <ul className="grid auto-cols-fr grid-flow-col">
         {tabs.map(({ href, label: name, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-medium aria-[current]:bg-primary/10 aria-[current]:font-semibold aria-[current]:text-primary">
+            <Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-medium aria-[current]:bg-primary/8 aria-[current]:font-semibold aria-[current]:text-primary">
               <Icon aria-hidden="true" className="size-5.5" />
               {name}
             </Link>

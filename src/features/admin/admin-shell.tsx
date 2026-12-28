@@ -40,7 +40,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex min-h-16 items-center gap-2 px-4 md:px-6">
-          <SidebarTrigger className="hidden bg-background md:inline-flex" />
+          <SidebarTrigger variant="outline" className="hidden md:inline-flex" />
           <p className="font-medium text-muted-foreground max-md:pl-1">Quản trị Wedora</p>
           <div className="ml-auto"><AccountMenu /></div>
         </header>

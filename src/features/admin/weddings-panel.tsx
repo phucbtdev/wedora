@@ -30,7 +30,7 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
       <nav aria-label="Lọc theo trạng thái" className="my-5">
         <ul className="flex flex-wrap gap-2">
           {(Object.keys(statuses) as Status[]).map((s) => (
-            <li key={s}><Link href={weddingsHref({ q, status: s, page: 1 })} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-full bg-background px-4 font-medium hover:bg-muted aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">{statuses[s]}</Link></li>
+            <li key={s}><Link href={weddingsHref({ q, status: s, page: 1 })} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-full glass-control px-4 font-medium hover:brightness-95 aria-[current]:bg-none aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">{statuses[s]}</Link></li>
           ))}
         </ul>
       </nav>

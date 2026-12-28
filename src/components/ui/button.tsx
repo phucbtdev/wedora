@@ -4,15 +4,15 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full text-base whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-full text-base whitespace-nowrap transition motion-safe:active:scale-97 disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
-        default: "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
-        outline: "bg-border font-medium text-foreground hover:bg-input/40",
-        ghost: "font-medium text-foreground hover:bg-muted",
+        default: "glass-tint bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
+        outline: "glass-control font-medium text-foreground hover:brightness-95",
+        ghost: "font-medium text-foreground hover:bg-foreground/5",
         /** Nút chính khi nằm trên nền đỏ mận */
-        inverse: "bg-background font-semibold text-primary hover:bg-muted",
+        inverse: "glass-thumb font-semibold text-primary hover:brightness-95",
       },
       size: { default: "min-h-11 px-4", lg: "min-h-12 px-6", icon: "size-11" },
     },

@@ -28,7 +28,7 @@ export function MoodForm({ content, templateId }: { content: WeddingContent; tem
           </label>
         ))}
       </fieldset>
-      {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-full bg-border font-medium" /></div>}
+      {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-full glass-control font-medium" /></div>}
       <p className="text-sm text-muted-foreground">Nhạc chỉ phát khi khách bấm Bật nhạc. Các bản nhạc do Wedora tự soạn, bạn dùng thoải mái.</p>
       <SwitchRow checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }}>Hiệu ứng chuyển động trên thiệp</SwitchRow>
     </>

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="min-h-dvh bg-grouped">
+    <div className="flow-root min-h-dvh bg-grouped">
       <SiteHeader />
       <main className="mx-auto mt-6 flex w-[calc(100%-32px)] max-w-[560px] flex-col items-start gap-4 rounded-3xl bg-background p-6">
         <h1 className="text-title font-semibold">Không tìm thấy trang này</h1>

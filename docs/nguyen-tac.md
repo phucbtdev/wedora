@@ -165,7 +165,9 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Cả khu Wedora theo phong cách iOS: nền `grouped`, nội dung gom trong khối trắng không viền.
 - Bo góc: nút dạng viên thuốc, ô nhập và khối con 16px, khối trắng 24px, tấm trượt và mảng màu lớn 32px.
 - Chọn một trong hai đến ba mục thì dùng thanh chọn (`segmented`); bật tắt dùng công tắc (`SwitchRow`).
-- Đổ bóng chỉ dùng cho lớp nổi như menu, hộp thoại.
+- Kính (Liquid Glass) chỉ dùng cho lớp nổi và nút, bằng các lớp có sẵn trong `globals.css`: `glass` (thanh tab, menu, tấm trượt, nút trên ảnh), `glass-bar` (đầu trang), `glass-toast` (lời báo), `glass-control` (nút phụ), `glass-tint` (nút chính), `glass-track` và `glass-thumb` (thanh chọn, công tắc). Không tự viết `backdrop-filter` trong component.
+- Khối nội dung và ô nhập luôn trắng đặc, không làm kính. Chữ trên kính phải đạt WCAG AA cả khi thiệp nền rất tối nằm phía sau. Máy bật "giảm trong suốt" thì kính thành nền đặc.
+- Đổ bóng chỉ dùng cho kính.
 - Không lồng khối trắng trong khối trắng. Mục con trong khối trắng dùng nền `grouped`.
 
 ### Thành phần
@@ -173,7 +175,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến, chỉnh theo màu, cỡ chữ và vùng bấm ở trên, và bỏ phần chưa dùng.
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
 - Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng.
-- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại. Chỉ thanh tab được trong mờ.
+- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
 - Chữ trên thiệp sửa được ngay ở bản xem trước, form là cách thứ hai; cả hai ghi vào cùng một nội dung. Chỗ sửa trên thiệp cao theo dòng chữ nên được miễn mức 44px, vì form luôn có ô đủ lớn.

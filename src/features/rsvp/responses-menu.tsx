@@ -20,7 +20,7 @@ export function ResponsesMenu({ onReload, onDownload }: { onReload: () => void; 
   };
   return (
     <>
-      <button ref={trigger} type="button" aria-label="Việc khác" aria-haspopup="dialog" onClick={() => setOpen(true)} className="grid size-11 shrink-0 place-items-center rounded-full bg-background hover:bg-muted"><Ellipsis aria-hidden="true" className="size-6" /></button>
+      <button ref={trigger} type="button" aria-label="Việc khác" aria-haspopup="dialog" onClick={() => setOpen(true)} className="grid size-11 shrink-0 place-items-center rounded-full glass-control hover:brightness-95"><Ellipsis aria-hidden="true" className="size-6" /></button>
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Việc khác" onClosed={() => trigger.current?.focus({ preventScroll: true })}>
         <GroupedList>
           <li><button type="button" className={rowAction} onClick={closeThen(onReload)}><ActionRow color="blue" icon={<RefreshCw />}>Tải câu trả lời mới</ActionRow></button></li>

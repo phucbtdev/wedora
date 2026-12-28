@@ -32,11 +32,11 @@ function PhotoTools({ photo, index, count, selected, onSelect }: PhotoProps) {
         onClick={() => onSelect(selected ? null : photo.id)}
         className={`absolute inset-0 size-full -outline-offset-4 focus-visible:outline-4 focus-visible:outline-primary ${selected ? "outline-4 outline-primary" : ""}`}
       >
-        {!selected && <span className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-background shadow-lg"><Pencil aria-hidden="true" className="size-4" /></span>}
+        {!selected && <span className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-full glass"><Pencil aria-hidden="true" className="size-4" /></span>}
       </button>
       {selected && (
         // Không dùng `disabled` ở hai đầu, vì nút đang bấm mà bị khoá thì bàn phím mất vị trí.
-        <div ref={tools} role="group" aria-label={`Sửa ${name}`} className="absolute bottom-2 left-1/2 flex -translate-x-1/2 scroll-mt-40 scroll-mb-32 rounded-full bg-background shadow-lg">
+        <div ref={tools} role="group" aria-label={`Sửa ${name}`} className="absolute bottom-2 left-1/2 flex -translate-x-1/2 scroll-mt-40 scroll-mb-32 rounded-full glass">
           <button type="button" className={toolButton} aria-disabled={index === 0} onClick={() => moveItem("photos", photo.id, -1)} aria-label={`Đưa ${name} lên trước, trên thiệp`}><ArrowLeft aria-hidden="true" className="size-5" /></button>
           <button type="button" className={toolButton} onClick={() => { onSelect(null); removeItem("photos", photo, index, "một ảnh"); }} aria-label={`Xoá ${name} trên thiệp`}><Trash2 aria-hidden="true" className="size-5" /></button>
           <button type="button" className={toolButton} aria-disabled={index === count - 1} onClick={() => moveItem("photos", photo.id, 1)} aria-label={`Đưa ${name} ra sau, trên thiệp`}><ArrowRight aria-hidden="true" className="size-5" /></button>
@@ -52,7 +52,7 @@ function AddPhotos({ count }: { count: number }) {
     <div className="flex flex-col items-center gap-3 px-6 py-6 text-center text-base">
       {input}
       {room > 0 ? (
-        <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-2 rounded-full bg-background px-4 font-sans font-medium text-foreground shadow-lg">
+        <button type="button" disabled={busy} onClick={open} className="flex min-h-11 items-center gap-2 rounded-full glass px-4 font-sans font-medium text-foreground">
           <ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm ảnh…" : "Thêm ảnh vào album"}
         </button>
       ) : <p>Album đã đủ {MAX_PHOTOS} ảnh.</p>}

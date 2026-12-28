@@ -17,7 +17,7 @@ export function AccountMenu({ children }: { children?: ReactNode }) {
   return <Menu account={account} />;
 }
 
-const item = "flex min-h-11 w-full items-center px-4 text-left font-medium hover:bg-muted";
+const item = "flex min-h-11 w-full items-center px-4 text-left font-medium hover:bg-foreground/5";
 
 function Menu({ account }: { account: SignedInAccount }) {
   const id = useId();
@@ -64,7 +64,7 @@ function Menu({ account }: { account: SignedInAccount }) {
         <Avatar key={account.photo} account={account} />
       </button>
       {open && (
-        <div id={id} className="absolute top-full right-0 z-30 mt-2 w-72 max-w-[calc(100vw-32px)] rounded-3xl bg-background py-2 shadow-lg">
+        <div id={id} className="absolute top-full right-0 z-30 mt-2 w-72 max-w-[calc(100vw-32px)] rounded-3xl glass py-2">
           <div className="border-b border-border px-4 pt-1 pb-3 wrap-break-word">
             {account.name && <p className="font-semibold">{account.name}</p>}
             <p className="text-sm text-muted-foreground">{account.email}</p>

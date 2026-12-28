@@ -27,7 +27,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
 
 export function Sidebar({ children }: { children: ReactNode }) {
   if (!useSidebar().open) return null;
-  return <div data-slot="sidebar" className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col overflow-y-auto rounded-3xl bg-background md:flex">{children}</div>;
+  return <div data-slot="sidebar" className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-24px)] w-60 shrink-0 flex-col overflow-y-auto rounded-3xl glass md:flex">{children}</div>;
 }
 
 export function SidebarTrigger(props: ComponentProps<typeof Button>) {
