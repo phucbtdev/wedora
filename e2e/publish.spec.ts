@@ -166,13 +166,37 @@ test("đường link không có thiệp trả về 404", async ({ request }) => 
   for (const path of ["/khong-co-thiep-nay", "/robots", "/CÓ-DẤU"]) expect((await request.get(path)).status(), path).toBe(404);
 });
 
+/** Màu hai bên của ảnh mà Zalo, Messenger tải về khi nhận link. */
+async function sharedImage(guest: Page) {
+  const url = (await guest.locator('meta[property="og:image"]').getAttribute("content"))!;
+  const response = await guest.request.get(url);
+  expect(response.status()).toBe(200);
+  const base64 = (await response.body()).toString("base64");
+  const colors = await guest.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const c = document.createElement("canvas");
+    c.width = image.width; c.height = image.height;
+    const g = c.getContext("2d")!;
+    g.drawImage(image, 0, 0);
+    return { size: [c.width, c.height], left: [...g.getImageData(20, 20, 1, 1).data.slice(0, 3)], right: [...g.getImageData(1180, 20, 1, 1).data.slice(0, 3)] };
+  }, base64);
+  expect(colors.size).toEqual([1200, 630]);
+  // Ảnh đi qua JPEG nên xanh có thể lệch vài đơn vị.
+  const near = (rgb: number[]) => (rgb[2]! > 245 && rgb[0]! < 10 && rgb[1]! < 10 ? [0, 0, 255] : rgb);
+  return { url, left: near(colors.left), right: colors.right };
+}
+
 test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không mất, bỏ ảnh thì về tranh", async ({ page, context, browser }) => {
   await signIn(context, await createUser());
   await openEditor(page, "Khương");
   const png = await page.evaluate(() => {
     const c = document.createElement("canvas");
     c.width = 1200; c.height = 1800;
-    c.getContext("2d")!.fillRect(0, 0, 1200, 1800);
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#0000ff";
+    g.fillRect(0, 0, 1200, 1800);
     return c.toDataURL("image/png").split(",")[1]!;
   });
   await page.locator("#phan-cover").getByLabel("Chọn ảnh bìa").setInputFiles({ name: "bia.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
@@ -188,6 +212,9 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
   await loaded();
   await expect(cover).toHaveAttribute("loading", "eager");
   await expect(cover).toHaveAttribute("srcset", /320w.*640w/);
+  const first = await sharedImage(guest);
+  expect(first.left, "nửa trái là ảnh cưới").toEqual([0, 0, 255]);
+  expect(first.right, "nửa phải là màu của mẫu").toEqual([165, 22, 29]);
 
   // Cập nhật lần hai không được dọn mất ảnh bìa đang dùng.
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
@@ -196,6 +223,7 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
   await succeeded(page);
   await guest.reload();
   await loaded();
+  expect((await sharedImage(guest)).url, "địa chỉ mới để Zalo không giữ ảnh cũ").not.toBe(first.url);
 
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
   await page.locator("#phan-cover summary").click();
@@ -205,6 +233,11 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
   await guest.reload();
   await expect(guest.getByRole("article")).toContainText("Khương");
   await expect(cover).toHaveCount(0);
+  expect((await sharedImage(guest)).left).toEqual([165, 22, 29]);
+
+  await dialog(page).getByRole("button", { name: "Tạm ẩn thiệp" }).click();
+  await expect(dialog(page).getByText("Thiệp đang tạm ẩn")).toBeVisible();
+  expect((await guest.request.get(first.url)).status(), "ẩn thiệp thì ảnh chia sẻ cũng ẩn").toBe(404);
 });
 
 test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ mất, hoàn tác được và cập nhật có ảnh", async ({ page, context, browser }) => {

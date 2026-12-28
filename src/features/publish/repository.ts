@@ -54,7 +54,7 @@ export function withPhotoUrls(weddingId: string, content: PublishedContent): Wed
   };
 }
 
-export type PublicInvitation = { weddingId: string; slug: string; templateId: string; content: WeddingContent } | "hidden" | null;
+export type PublicInvitation = { weddingId: string; slug: string; revision: number; templateId: string; content: WeddingContent } | "hidden" | null;
 
 export async function findInvitation(rawSlug: string): Promise<PublicInvitation> {
   const slug = slugSchema.safeParse(rawSlug);
@@ -65,7 +65,7 @@ export async function findInvitation(rawSlug: string): Promise<PublicInvitation>
   const wedding = rowSchema.parse(data.weddings);
   if (wedding.revision === 0 || !wedding.slug || !wedding.template_id) return null;
   if (!wedding.is_visible) return "hidden";
-  return { weddingId: wedding.id, slug: wedding.slug, templateId: wedding.template_id, content: withPhotoUrls(wedding.id, publishedContentSchema.parse(wedding.content)) };
+  return { weddingId: wedding.id, slug: wedding.slug, revision: wedding.revision, templateId: wedding.template_id, content: withPhotoUrls(wedding.id, publishedContentSchema.parse(wedding.content)) };
 }
 
 export async function listPhotoKeys(weddingId: string): Promise<Set<string>> {

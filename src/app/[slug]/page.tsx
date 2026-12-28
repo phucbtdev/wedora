@@ -5,6 +5,7 @@ import { fullDate } from "@/lib/dates";
 import { coverNames, sortedEvents } from "@/lib/wedding";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
+import { shareSize } from "@/templates/share-image";
 import { getInvitation } from "./data";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `Thiệp cưới ${coverNames(content).join(" & ")}`;
   const venue = sortedEvents(content.events).at(-1)?.venue;
   const description = [fullDate(content.date), venue].filter(Boolean).join(" · ");
-  return { title: { absolute: title }, description, robots, openGraph: { title, description, type: "website", locale: "vi_VN", url: `/${invitation.slug}` } };
+  // Zalo và Messenger nhớ ảnh theo địa chỉ, nên mỗi lần cập nhật thiệp phải ra một địa chỉ mới.
+  const image = { url: `/${invitation.slug}/anh-chia-se?v=${invitation.revision}`, ...shareSize, type: "image/png", alt: title };
+  return { title: { absolute: title }, description, robots, openGraph: { title, description, type: "website", locale: "vi_VN", url: `/${invitation.slug}`, images: [image] }, twitter: { card: "summary_large_image", images: [image] } };
 }
 
 export default async function Page({ params }: Props) {

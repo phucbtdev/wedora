@@ -213,7 +213,7 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 - Trang chủ, kho mẫu và mẫu thiệp lấy hàm từ `lib/wedding-view`, không từ `lib/wedding`, để không tải Zod về trình duyệt.
 - Phần nặng chỉ dùng sau khi bấm (như hộp xuất bản) thì tải lúc bấm, có trạng thái chờ và báo lỗi khi mất mạng.
 - Tối đa hai họ phông mỗi mẫu, tự lưu trên hệ thống của mình.
-- Link chia sẻ trả về trực tiếp mã 200, không chuyển hướng; có đủ `og:title`, `og:description`, `og:image`.
+- Link chia sẻ trả về trực tiếp mã 200, không chuyển hướng; có đủ `og:title`, `og:description`, `og:image`. Địa chỉ `og:image` đổi theo mỗi lần cập nhật thiệp, vì Zalo và Messenger nhớ ảnh theo địa chỉ.
 
 ## 9. Git và hoàn thành công việc
 
