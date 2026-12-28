@@ -91,6 +91,7 @@ Từ dùng thống nhất:
 - Mọi dữ liệu từ bên ngoài (form, URL, webhook) **phải** được kiểm tra bằng Zod **ở máy chủ**. Kiểm tra ở trình duyệt chỉ để báo lỗi sớm.
 - Trình duyệt không gọi thẳng Supabase. Đọc và ghi đi qua máy chủ Wedora; riêng ảnh tải lên bằng link ký sẵn do máy chủ cấp.
 - Mỗi thao tác ghi **phải** tự kiểm tra quyền ở máy chủ. Ẩn nút không phải là phân quyền.
+- Khu quản trị: **mọi** server action, kể cả chỉ đọc, phải tự kiểm tra `isAdmin`. Quyền nằm trong `app_metadata`, không bao giờ trong `user_metadata` vì người dùng tự sửa được.
 - Khoá bí mật chỉ ở biến môi trường của máy chủ. Không đặt trong biến `NEXT_PUBLIC_*`, không commit `.env`.
 - Mã trong link khách mời phải ngẫu nhiên, không đoán được; không dùng số thứ tự hay số điện thoại.
 - Dữ liệu riêng của một khách không được nằm trong phần trang lưu cache dùng chung.
@@ -164,7 +165,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 
 ### Thành phần
 
-- Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến.
+- Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến, chỉnh theo màu, cỡ chữ và vùng bấm ở trên, và bỏ phần chưa dùng.
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.

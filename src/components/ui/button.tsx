@@ -10,10 +10,11 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
         outline: "border border-input bg-background font-medium text-foreground hover:bg-muted",
+        ghost: "font-medium text-foreground hover:bg-muted",
         /** Nút chính khi nằm trên nền đỏ mận */
         inverse: "bg-background font-semibold text-primary hover:bg-muted",
       },
-      size: { default: "min-h-11 px-4", lg: "min-h-12 px-6" },
+      size: { default: "min-h-11 px-4", lg: "min-h-12 px-6", icon: "size-11" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

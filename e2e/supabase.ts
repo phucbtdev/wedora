@@ -13,9 +13,9 @@ export const needSupabase = "Cần Supabase cục bộ; không bao giờ chạy 
 
 export type User = { id: string; email: string; password: string };
 
-export async function createUser(metadata: Record<string, string> = {}): Promise<User> {
+export async function createUser(metadata: Record<string, string> = {}, admin = false): Promise<User> {
   const user = { email: `${randomUUID()}@example.com`, password: randomUUID() };
-  const { data, error } = await createClient(url, secret).auth.admin.createUser({ ...user, email_confirm: true, user_metadata: metadata });
+  const { data, error } = await createClient(url, secret).auth.admin.createUser({ ...user, email_confirm: true, user_metadata: metadata, app_metadata: admin ? { role: "admin" } : {} });
   if (error) throw error;
   return { ...user, id: data.user.id };
 }
