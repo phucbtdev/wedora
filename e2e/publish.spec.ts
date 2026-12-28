@@ -206,3 +206,39 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
   await expect(guest.getByRole("article")).toContainText("Khương");
   await expect(cover).toHaveCount(0);
 });
+
+test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ mất, hoàn tác được và cập nhật có ảnh", async ({ page, context, browser }) => {
+  const user = await createUser();
+  await signIn(context, user);
+  await openEditor(page, "Bản Đầu");
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+
+  const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await signIn(other, user);
+  const page2 = await other.newPage();
+  await openEditor(page2);
+  const png = await page2.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 600; c.height = 900;
+    c.getContext("2d")!.fillRect(0, 0, 600, 900);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  await page2.locator("#phan-cover").getByLabel("Chọn ảnh bìa").setInputFiles({ name: "bia.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  const mine = page2.locator("#phan-cover").getByText("Ảnh của bạn");
+  await expect(mine).toBeVisible();
+  await page2.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(dialog(page2)).toContainText("ảnh bìa bạn đã chọn");
+  await dialog(page2).getByRole("button", { name: "Sửa tiếp thiệp đã xuất bản" }).click();
+  await expect(dialog(page2)).toBeHidden();
+  await expect(page2.getByLabel("Tên chú rể trên bìa")).toHaveValue("Bản Đầu");
+  await expect(mine).toHaveCount(0);
+
+  await page2.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(mine).toBeVisible();
+  await publishAs(page2, slug);
+  await succeeded(page2);
+  await page.goto(`/${slug}`);
+  await expect(page.locator("img[alt^='Ảnh cưới của']")).toBeVisible();
+});

@@ -103,7 +103,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, câu chuyện, tài khoản mừng cưới. Ngày, giờ, ảnh, thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link vẫn chỉ có tên và ngày.
 - **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách trả lời, đăng xuất.
-- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
+- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
 - **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
 - Sửa thiệp đã xuất bản: thay đổi nằm ở bản nháp, chỉ hiện với khách khi bấm **Cập nhật thiệp**.

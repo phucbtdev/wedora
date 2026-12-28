@@ -44,6 +44,7 @@ export function PublishDialog({ draft, issues, onGoTo }: Props) {
           <Panel
             draft={draft}
             issues={issues}
+            onClose={() => dialog.current?.close()}
             onGoTo={(section) => {
               dialog.current?.close();
               onGoTo(section);
