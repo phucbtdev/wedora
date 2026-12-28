@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { readProfile } from "@/lib/supabase/profile";
 import { createSessionClient } from "@/lib/supabase/session";
 import { currentUser } from "@/lib/supabase/user";
 import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
@@ -17,7 +18,7 @@ import {
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; published: { weddingId: string; revision: number; slug: string; visible: boolean } | null };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; published: { weddingId: string; revision: number; slug: string; visible: boolean } | null };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -27,6 +28,7 @@ export async function getAccount(): Promise<Account> {
   return {
     state: "signed-in",
     email: user.email ?? "",
+    ...readProfile(user.user_metadata),
     published: w && w.revision > 0 && w.slug ? { weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible } : null,
   };
 }

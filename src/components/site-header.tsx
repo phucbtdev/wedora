@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { AccountMenu } from "@/features/publish/account-menu";
 import { Logo } from "./logo";
 
 const links = [
@@ -21,9 +22,12 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <Button asChild variant="outline" className="order-2 ml-auto md:order-3 md:ml-0">
-        <Link href="/dang-nhap">Đăng nhập</Link>
-      </Button>
+      {/* Bề rộng tối thiểu bằng nút Đăng nhập, để menu không xê dịch khi đổi sang ảnh đại diện. */}
+      <div className="order-2 ml-auto flex min-w-[120px] justify-end md:order-3 md:ml-0">
+        <AccountMenu>
+          <Button asChild variant="outline"><Link href="/dang-nhap">Đăng nhập</Link></Button>
+        </AccountMenu>
+      </div>
     </header>
   );
 }

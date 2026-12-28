@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { shortDate, todayInVietnam } from "@/lib/dates";
+import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
@@ -54,12 +55,14 @@ export function Editor() {
       <header className="sticky top-0 z-20 border-b border-border bg-background">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
           <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
-          <p role="status" className="order-3 basis-full text-sm text-muted-foreground lg:order-none lg:basis-auto">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
-          {draft.published && <Link href="/khach-moi" className="order-3 flex min-h-11 items-center font-medium text-primary underline underline-offset-4 lg:order-none">Khách trả lời</Link>}
+          {/* Ngắt dòng: trên điện thoại, trạng thái lưu và tài khoản nằm ở dòng thứ hai. */}
+          <div aria-hidden="true" className="order-2 basis-full lg:hidden" />
+          <p role="status" className="order-3 min-w-0 flex-1 text-sm text-muted-foreground lg:order-none lg:flex-none">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
           <div className="ml-auto flex items-center gap-3">
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
           </div>
+          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Khách trả lời</Link>}</AccountMenu></div>
         </div>
         {status === "error" && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2 text-destructive lg:px-6">

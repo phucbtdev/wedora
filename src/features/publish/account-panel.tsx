@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
-import { getAccount, signOut, type Account } from "./actions";
+import { setAccount, useAccount } from "./account-store";
+import { signOut } from "./actions";
 
 export function AccountPanel({ failed }: { failed: boolean }) {
-  const [account, setAccount] = useState<Account | "loading" | "error">("loading");
-  useEffect(() => {
-    getAccount().then(setAccount, () => setAccount("error"));
-  }, []);
+  const account = useAccount();
+  const [error, setError] = useState(false);
 
   if (account === "loading") return <p role="status">Đang kiểm tra tài khoản…</p>;
   if (account === "error") return <p role="alert">Không kết nối được máy chủ. Hãy kiểm tra mạng rồi tải lại trang.</p>;
@@ -38,8 +37,9 @@ export function AccountPanel({ failed }: { failed: boolean }) {
         <Button asChild><Link href="/tao-thiep">Mở trình sửa thiệp</Link></Button>
         {account.published && <Button asChild variant="outline"><Link href="/khach-moi">Khách trả lời</Link></Button>}
         {account.published?.visible && <Button asChild variant="outline"><Link href={`/${account.published.slug}`}>Xem thiệp</Link></Button>}
-        <Button variant="outline" onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setAccount("error"))}>Đăng xuất</Button>
+        <Button variant="outline" onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}>Đăng xuất</Button>
       </div>
+      {error && <p role="alert" className="text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
     </>
   );
 }

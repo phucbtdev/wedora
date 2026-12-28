@@ -5,7 +5,8 @@ import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { changeVisibility, getAccount, loadPublished, signOut, type Account } from "@/features/publish/actions";
+import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
+import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
 import type { Draft } from "./draft";
@@ -26,9 +27,12 @@ export function PublishPanel({ draft, issues, onGoTo }: Props) {
 
   useEffect(() => {
     let active = true;
-    getAccount().then((a) => active && setAccount(a), () => active && setAccount("error"));
+    refreshAccount().then((a) => active && setAccount(a), () => active && setAccount("error"));
     return () => { active = false; };
   }, [attempt]);
+
+  // Header cũng phải biết thay đổi vừa xảy ra trong hộp này.
+  const update = (next: Account) => { setAccount(next); shareAccount(next); };
 
   if (account === "loading") return <p role="status" className="mt-4">Đang kiểm tra tài khoản…</p>;
   if (account === "error") {
@@ -63,9 +67,9 @@ export function PublishPanel({ draft, issues, onGoTo }: Props) {
       draft={draft}
       issues={issues}
       onGoTo={onGoTo}
-      onPublished={(published) => setAccount({ ...account, published })}
+      onPublished={(published) => update({ ...account, published })}
       onReload={() => setAttempt((n) => n + 1)}
-      onSignOut={async () => { await signOut(); setAccount({ state: "signed-out" }); }}
+      onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
     />
   );
 }
