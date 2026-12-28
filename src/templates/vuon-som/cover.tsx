@@ -3,13 +3,17 @@ import { fullDate } from "@/lib/dates";
 import { coverNames } from "@/lib/wedding-view";
 import { fitText } from "../fit-text";
 import { coverNameTexts, type CoverProps } from "../shared/cover";
+import { CoverPhoto } from "../shared/cover-photo";
 import art from "./art.svg";
+import frame from "./frame.svg";
 
 export function VuonSomCover({ content, eager, edit }: CoverProps) {
   const names = coverNames(content);
+  const { coverPhoto } = content;
   return (
     <div className="relative aspect-[390/700] w-full bg-[#DDE9CB] text-center font-lora text-[#1F3D29]">
-      <Image src={art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="absolute inset-x-0 top-0 h-auto w-full" />
+      {coverPhoto && <CoverPhoto photo={coverPhoto} content={content} eager={eager} className="top-[10.3%] left-[15.9%] h-[49.7%] w-[68.2%] rounded-t-full" />}
+      <Image src={coverPhoto ? frame : art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="absolute inset-x-0 top-0 h-auto w-full" />
       {/* Phần đệm theo % bề rộng, để chữ luôn nằm ngay dưới tranh ở mọi cỡ màn hình */}
       <div className="relative px-5 pt-[118.5%] pb-6">
         <p className="leading-[1.14] font-medium italic" style={{ fontSize: fitText(names, 46, 310) }}>

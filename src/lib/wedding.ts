@@ -39,6 +39,12 @@ const photoSchema = z.object({
   height: z.int().min(1).max(4000),
 });
 
+/** Ảnh thật thay cho tranh trên bìa. Mẫu nào cũng dùng chung ảnh này, chỉ khác khung. */
+const coverPhotoSchema = photoSchema.extend({
+  /** Phần ảnh được giữ lại khi khung cắt bớt: 0 là mép trên hoặc trái, 100 là mép dưới hoặc phải */
+  focus: z.int().min(0).max(100),
+});
+
 /** Nội dung đám cưới, tách khỏi mẫu thiệp: đổi mẫu không bao giờ sửa dữ liệu này. */
 export const weddingContentSchema = z.object({
   groom: personSchema,
@@ -48,6 +54,8 @@ export const weddingContentSchema = z.object({
   invitation: paragraph,
   events: z.array(eventSchema).max(MAX_EVENTS),
   story: z.array(z.object({ id, when: line, title: line, text: paragraph })).max(MAX_STORY),
+  /** Để trống thì bìa dùng tranh của mẫu. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
+  coverPhoto: coverPhotoSchema.nullable().default(null),
   photos: z.array(photoSchema).max(MAX_PHOTOS),
   gifts: z.array(z.object({ id, owner: line, bank: line, account: line })).max(MAX_GIFTS),
   /** Hạn trả lời; để trống thì nhận đến hết ngày cưới. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
@@ -57,6 +65,7 @@ export const weddingContentSchema = z.object({
 
 /** Nội dung lưu trên máy chủ: ảnh chỉ còn mã, địa chỉ được ghép khi đọc để sau này đổi nơi lưu ảnh dễ dàng. */
 export const publishedContentSchema = weddingContentSchema.extend({
+  coverPhoto: coverPhotoSchema.pick({ id: true, width: true, height: true, focus: true }).extend({ key: z.uuid() }).nullable().default(null),
   photos: z.array(photoSchema.pick({ id: true, width: true, height: true }).extend({ key: z.uuid() })).max(MAX_PHOTOS),
 });
 
@@ -66,5 +75,6 @@ export type Person = WeddingContent["groom"];
 export type WeddingEvent = WeddingContent["events"][number];
 export type StoryItem = WeddingContent["story"][number];
 export type Photo = WeddingContent["photos"][number];
+export type CoverPhoto = NonNullable<WeddingContent["coverPhoto"]>;
 export type Gift = WeddingContent["gifts"][number];
 export type SectionKey = keyof typeof sectionNames;

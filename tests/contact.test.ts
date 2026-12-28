@@ -15,4 +15,6 @@ it("nhận email và số điện thoại, từ chối thứ khác", () => {
 
 it("đám cưới mẫu đúng cấu trúc dữ liệu", () => {
   expect(weddingContentSchema.safeParse(sampleWedding).success).toBe(true);
+  // Nội dung lưu trước khi có ảnh bìa vẫn phải đọc được.
+  expect(weddingContentSchema.parse({ ...sampleWedding, coverPhoto: undefined }).coverPhoto).toBeNull();
 });
