@@ -100,6 +100,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 - Âm lịch tự tính theo ngày dương; cặp đôi sửa lại được.
 - **Đã làm (bản dùng thử):** mọi phần ở trên, trừ ảnh bìa, ảnh QR, sửa tay âm lịch, bộ màu, phông, nhạc và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
+- **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, câu chuyện, tài khoản mừng cưới. Ngày, giờ, ảnh, thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách trả lời, đăng xuất.
 - **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
 - **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.

@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { ruouVangTheme } from "./ruou-vang/theme";
-import type { CoverProps, TemplateTheme } from "./shared/theme";
+import type { CoverProps } from "./shared/cover";
+import type { TemplateTheme } from "./shared/theme";
 import { SongHyCover } from "./song-hy/cover";
 import { songHyTheme } from "./song-hy/theme";
 import { VuonSomCover } from "./vuon-som/cover";

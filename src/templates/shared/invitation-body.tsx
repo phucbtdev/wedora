@@ -1,40 +1,47 @@
 import type { ReactNode } from "react";
-import { coverNames, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
+import { coverNames, eventHosts, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 import { CopyButton } from "./copy-button";
+import { plainText, type EditText } from "./edit-text";
 import { EventItem } from "./event-item";
 import type { TemplateTheme } from "./theme";
 
 const title = "text-[34px] leading-[1.15]";
 
-function Family({ label, person, theme }: { label: string; person: Person; theme: TemplateTheme }) {
+function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person: Person; theme: TemplateTheme; edit?: EditText }) {
+  const text = edit ?? plainText;
+  const lines = (["father", "mother", "hometown"] as const).filter((field) => edit || person[field].trim());
   return (
     <div className="flex min-w-0 flex-col gap-1 text-base wrap-break-word">
-      <h3 className={`text-[22px] ${theme.heading} ${theme.altAccent}`}>{label}</h3>
-      {[person.father, person.mother, person.hometown].filter((s) => s.trim()).map((s, i) => <p key={i}>{s}</p>)}
-      <p className={`mt-auto pt-3.5 text-[22px] leading-tight ${theme.heading}`}>{person.fullName || person.displayName}</p>
-      <p>{person.rank}</p>
+      <h3 className={`text-[22px] ${theme.heading} ${theme.altAccent}`}>{eventHosts[side]}</h3>
+      {lines.map((field) => <p key={field}>{text({ item: side, field }, person[field])}</p>)}
+      <p className={`mt-auto pt-3.5 text-[22px] leading-tight ${theme.heading}`}>{text({ item: side, field: "fullName" }, person.fullName || (edit ? "" : person.displayName))}</p>
+      <p>{text({ item: side, field: "rank" }, person.rank)}</p>
     </div>
   );
 }
 
-/** Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn. */
-export function InvitationBody({ content, theme, rsvp }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode }) {
+/**
+ * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
+ * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
+ */
+export function InvitationBody({ content, theme, rsvp, edit }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText }) {
+  const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
   const events = sortedEvents(content.events);
-  const story = content.story.filter((s) => `${s.title}${s.text}`.trim());
-  const gifts = content.gifts.filter((g) => g.account.trim());
+  const story = content.story.filter((s) => edit || `${s.title}${s.text}`.trim());
+  const gifts = content.gifts.filter((g) => edit || g.account.trim());
   const families = [
-    <Family key="groom" label="Nhà trai" person={content.groom} theme={theme} />,
-    <Family key="bride" label="Nhà gái" person={content.bride} theme={theme} />,
+    <Family key="groom" side="groom" person={content.groom} theme={theme} edit={edit} />,
+    <Family key="bride" side="bride" person={content.bride} theme={theme} edit={edit} />,
   ];
   if (content.firstFamily === "bride") families.reverse();
 
   return (
     <div className="text-[17px] leading-normal">
-      {content.invitation.trim() && (
+      {(edit || content.invitation.trim()) && (
         <section className={`px-6 py-11 text-center ${theme.page}`}>
-          <p className="whitespace-pre-line wrap-break-word">{content.invitation}</p>
+          <p className="whitespace-pre-line wrap-break-word">{text({ item: "invitation" }, content.invitation)}</p>
         </section>
       )}
       {shown("families") && <section className={`grid grid-cols-2 gap-3 px-[18px] py-11 ${theme.alt}`}>{families}</section>}
@@ -43,7 +50,7 @@ export function InvitationBody({ content, theme, rsvp }: { content: WeddingConte
           <h2 className={`mb-5 ${title} ${theme.heading}`}>Lễ và tiệc</h2>
           <ul>
             {events.map((e) => (
-              <EventItem key={e.id} event={e} theme={theme} couple={couple} showHost={events.some((x) => x.host !== "both")} />
+              <EventItem key={e.id} event={e} theme={theme} couple={couple} showHost={events.some((x) => x.host !== "both")} edit={edit} />
             ))}
           </ul>
         </section>
@@ -60,9 +67,9 @@ export function InvitationBody({ content, theme, rsvp }: { content: WeddingConte
           <ol className="flex flex-col gap-7 wrap-break-word">
             {story.map((s) => (
               <li key={s.id}>
-                <p className="text-base font-semibold">{s.when}</p>
-                <h3 className={`text-2xl leading-tight ${theme.heading}`}>{s.title}</h3>
-                <p className="mt-1.5 whitespace-pre-line">{s.text}</p>
+                <p className="text-base font-semibold">{text({ item: "story", id: s.id, field: "when" }, s.when)}</p>
+                <h3 className={`text-2xl leading-tight ${theme.heading}`}>{text({ item: "story", id: s.id, field: "title" }, s.title)}</h3>
+                <p className="mt-1.5 whitespace-pre-line">{text({ item: "story", id: s.id, field: "text" }, s.text)}</p>
               </li>
             ))}
           </ol>
@@ -89,9 +96,9 @@ export function InvitationBody({ content, theme, rsvp }: { content: WeddingConte
             <ul className="mt-6 flex flex-col gap-7">
               {gifts.map((g) => (
                 <li key={g.id} className="flex flex-col items-center gap-1 wrap-break-word">
-                  <p className="font-semibold">{g.owner}</p>
-                  <p>{g.bank}</p>
-                  <p className="mb-2 text-2xl font-semibold break-all select-all">{g.account}</p>
+                  <p className="font-semibold">{text({ item: "gifts", id: g.id, field: "owner" }, g.owner)}</p>
+                  <p>{text({ item: "gifts", id: g.id, field: "bank" }, g.bank)}</p>
+                  <p className={`mb-2 text-2xl font-semibold break-all ${edit ? "" : "select-all"}`}>{text({ item: "gifts", id: g.id, field: "account" }, g.account)}</p>
                   <CopyButton text={g.account.replace(/\s/g, "")} label={`số tài khoản của ${g.owner}`} />
                 </li>
               ))}

@@ -2,10 +2,10 @@ import Image from "next/image";
 import { fullDate } from "@/lib/dates";
 import { coverNames } from "@/lib/wedding-view";
 import { fitText } from "../fit-text";
-import type { CoverProps } from "../shared/theme";
+import { coverNameTexts, type CoverProps } from "../shared/cover";
 import art from "./art.svg";
 
-export function VuonSomCover({ content, eager }: CoverProps) {
+export function VuonSomCover({ content, eager, edit }: CoverProps) {
   const names = coverNames(content);
   return (
     <div className="relative aspect-[390/700] w-full bg-[#DDE9CB] text-center font-lora text-[#1F3D29]">
@@ -13,7 +13,7 @@ export function VuonSomCover({ content, eager }: CoverProps) {
       {/* Phần đệm theo % bề rộng, để chữ luôn nằm ngay dưới tranh ở mọi cỡ màn hình */}
       <div className="relative px-5 pt-[118.5%] pb-6">
         <p className="leading-[1.14] font-medium italic" style={{ fontSize: fitText(names, 46, 310) }}>
-          {names.map((n, i) => <span key={i} className="block">{n}</span>)}
+          {coverNameTexts(content, edit).map((n, i) => <span key={i} className="block">{n}</span>)}
         </p>
         <p className="mt-4 text-[20px] leading-[30px]">{fullDate(content.date)}</p>
       </div>

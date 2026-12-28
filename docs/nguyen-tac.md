@@ -167,6 +167,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
+- Chữ trên thiệp sửa được ngay ở bản xem trước, form là cách thứ hai; cả hai ghi vào cùng một nội dung. Chỗ sửa trên thiệp cao theo dòng chữ nên được miễn mức 44px, vì form luôn có ô đủ lớn.
+- Ô sửa trên thiệp không được ghi đè chữ khi con trỏ đang ở trong ô, để bộ gõ tiếng Việt không mất dấu.
 - Hành động xoá: cho hoàn tác nếu được; nếu không thì hỏi xác nhận và nói rõ mất gì.
 - Mỗi màn hình có dữ liệu phải thiết kế đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống phải chỉ ra việc nên làm tiếp.
 
@@ -184,9 +186,10 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 3. Người dùng sửa được: chữ, ảnh, nhạc, bộ màu và phông có sẵn của mẫu, ẩn/hiện và thứ tự các phần. **Không** có kéo thả tự do.
 4. Tuỳ chỉnh màu và phông lưu theo từng mẫu; quay lại mẫu cũ thì lựa chọn vẫn còn.
 5. Mẫu không dùng shadcn/ui và không dùng màu thương hiệu Wedora.
-6. Phần không có nội dung thì tự ẩn, không để khung trống.
-7. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
-8. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
+6. Chữ người dùng nhập phải hiện qua `edit` (`shared/edit-text.ts`) để sửa được trong trình sửa. Trang của khách không truyền `edit`, nên không tải phần sửa.
+7. Phần không có nội dung thì tự ẩn, không để khung trống.
+8. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
+9. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 

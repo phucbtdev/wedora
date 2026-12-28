@@ -12,6 +12,7 @@ import { Invitation } from "@/templates/invitation";
 import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSettingsForm, StoryForm } from "./content-forms";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
+import { editText } from "./editable-text";
 import { findIssues, type EditorSection } from "./issues";
 import { PhotosForm } from "./photos-form";
 import { PublishDialog } from "./publish-dialog";
@@ -107,8 +108,9 @@ export function Editor() {
           </fieldset>
         </div>
         <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
+          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ có viền nét đứt để sửa ngay trên thiệp. Ngày, giờ, ảnh và thêm lễ thì sửa ở phần Sửa.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
-            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} />
+            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : editText} />
           </div>
         </section>
       </main>
