@@ -12,7 +12,7 @@ import { musicSrc, type InvitationTemplate } from ".";
  * `coverAction` là nút đổi ảnh bìa, cũng chỉ có trong trình sửa.
  * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; coverAction?: ReactNode }) {
+export function Invitation({ template, content, rsvp, edit, eventOrder, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; coverAction?: ReactNode }) {
   const { Cover, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
@@ -23,7 +23,7 @@ export function Invitation({ template, content, rsvp, edit, coverAction }: { tem
         {content.effects && <CoverEffect {...effect} />}
         {coverAction}
       </div>
-      <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} />
+      <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} eventOrder={eventOrder} />
       {music && (
         <div className="sticky bottom-0 z-10 flex h-0 items-end justify-end pr-4">
           <MusicButton key={music} src={music} className={`-translate-y-4 rounded-full border border-current font-semibold shadow-lg ${theme.alt}`} />

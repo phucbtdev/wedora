@@ -1,9 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import type { WeddingContent } from "@/lib/wedding-view";
 import type { DateTarget, EditText } from "@/templates/shared/edit-text";
+import { DateSlot } from "./date-slot";
 import { applyText, textSpec, type TextSpec } from "./text-target";
-import { setContent } from "./use-content";
+import { patchItem, setContent } from "./use-content";
 
 const slotStyle = "inline-block max-w-full min-w-8 rounded-xs outline-1 outline-offset-3 outline-current/45 outline-dashed wrap-break-word hover:outline-current focus:outline-2 focus:outline-current focus:outline-solid";
 
@@ -86,21 +88,25 @@ export function EditableText({ value, onValue, label, placeholder, maxLength, mu
   );
 }
 
-function DateButton({ target, shown, onOpen }: { target: DateTarget; shown: string; onOpen: (target: DateTarget) => void }) {
-  const what = target.item === "events" && target.field === "time" ? "giờ" : "ngày";
-  return (
-    <button type="button" aria-haspopup="dialog" aria-label={`Đổi ${what} trên thiệp: ${shown || "chưa có"}`} onClick={() => onOpen(target)} className={slotStyle}>
-      {shown || `Thêm ${what}`}
-    </button>
-  );
-}
+type OnActive = (active: boolean) => void;
 
 const isDate = (target: Parameters<EditText>[0]): target is DateTarget =>
   target.item === "weddingDate" || (target.item === "events" && (target.field === "date" || target.field === "time"));
 
+function dateSlot(content: WeddingContent, onActive: OnActive, target: DateTarget, shown: string) {
+  if (target.item === "weddingDate") {
+    return <DateSlot type="date" label="Đổi ngày cưới trên bìa" value={content.date} shown={shown} className={slotStyle} onActive={onActive} onValue={(date) => setContent((c) => ({ ...c, date }))} />;
+  }
+  const { id, field } = target;
+  const event = content.events.find((e) => e.id === id);
+  if (!event) return shown;
+  const label = `Đổi ${field === "date" ? "ngày" : "giờ"} ${event.name || "lễ chưa có tên"}`;
+  return <DateSlot type={field} label={label} value={event[field]} shown={shown} className={slotStyle} onActive={onActive} onValue={(value) => patchItem("events", id, { [field]: value })} />;
+}
+
 /** Truyền cho mẫu thiệp để chữ, ngày và giờ trên bản xem trước sửa được. */
-export const createEdit = (openDate: (target: DateTarget) => void): EditText =>
+export const createEdit = (content: WeddingContent, onActive: OnActive): EditText =>
   function edit(target, value) {
-    if (isDate(target)) return <DateButton target={target} shown={value} onOpen={openDate} />;
+    if (isDate(target)) return dateSlot(content, onActive, target, value);
     return <EditableText {...textSpec(target)} value={value} onValue={(next) => setContent((c) => applyText(c, target, next))} />;
   };

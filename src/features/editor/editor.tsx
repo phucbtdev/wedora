@@ -10,13 +10,12 @@ import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
-import type { DateTarget } from "@/templates/shared/edit-text";
 import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSettingsForm, StoryForm } from "./content-forms";
 import { CoverPhotoButton, CoverPhotoForm } from "./cover-photo-form";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
-import { DateDialog } from "./date-dialog";
 import { createEdit } from "./editable-text";
+import { useEventOrder } from "./use-event-order";
 import { findIssues, type EditorSection } from "./issues";
 import { MoodForm } from "./mood-form";
 import { PhotosForm } from "./photos-form";
@@ -37,10 +36,10 @@ export function Editor() {
   const { status, draft } = useDraft();
   const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
-  const [dateTarget, setDateTarget] = useState<DateTarget | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const form = useRef<HTMLDivElement>(null);
   const { content } = draft;
+  const eventOrder = useEventOrder(content.events);
   const loading = status === "loading";
   const issues = findIssues(content, todayInVietnam());
   const section = { issues, hidden: content.hidden };
@@ -118,11 +117,10 @@ export function Editor() {
         <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Album và thêm lễ thì sửa ở phần Sửa.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
-            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(setDateTarget)} coverAction={loading ? undefined : <CoverPhotoButton />} />
+            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>
-      {dateTarget && <DateDialog target={dateTarget} content={content} onClose={() => setDateTarget(null)} />}
 
       <div role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-32px)]">
         {undo && (

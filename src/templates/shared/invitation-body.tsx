@@ -24,11 +24,11 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, rsvp, edit }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText }) {
+export function InvitationBody({ content, theme, rsvp, edit, eventOrder }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[] }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
-  const events = sortedEvents(content.events);
+  const events = eventOrder ? [...content.events].sort((a, b) => eventOrder.indexOf(a.id) - eventOrder.indexOf(b.id)) : sortedEvents(content.events);
   const story = content.story.filter((s) => edit || `${s.title}${s.text}`.trim());
   const gifts = content.gifts.filter((g) => edit || g.account.trim());
   const families = [
