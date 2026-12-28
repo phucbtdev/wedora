@@ -1,0 +1,75 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
+const album = (page: Page) => invitation(page).getByRole("region", { name: "Ảnh cưới" });
+const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+/** Bề rộng ảnh dùng để nhận ra từng ảnh, vì thứ tự và tên đổi theo vị trí. */
+const order = (page: Page) => album(page).locator("img").evaluateAll((all) => all.map((i) => Number(i.getAttribute("width"))));
+
+async function addPhotos(page: Page, widths: number[]) {
+  const files = await page.evaluate((all) => all.map((w) => {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = 400;
+    const g = c.getContext("2d")!;
+    g.fillStyle = `hsl(${w}, 60%, 50%)`;
+    g.fillRect(0, 0, w, 400);
+    return c.toDataURL("image/png").split(",")[1]!;
+  }), widths);
+  await page.getByLabel("Chọn ảnh cho album trên thiệp").setInputFiles(files.map((f, i) => ({ name: `${i}.png`, mimeType: "image/png", buffer: Buffer.from(f, "base64") })));
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  const tab = page.getByRole("button", { name: "Xem", exact: true });
+  if (await tab.isVisible()) await tab.click();
+});
+
+test("thêm, đổi chỗ, xoá và hoàn tác ảnh ngay trên thiệp; tải lại vẫn còn; khách không thấy nút sửa", async ({ page }) => {
+  await expect(album(page)).toContainText("Album chưa có ảnh");
+  await expect(album(page).getByRole("button", { name: "Thêm ảnh vào album" })).toBeVisible();
+  await addPhotos(page, [300, 310, 320, 330]);
+  await expect.poll(() => order(page)).toEqual([300, 310, 320, 330]);
+
+  await album(page).getByRole("button", { name: "Sửa ảnh 3 trên thiệp" }).click();
+  await album(page).getByRole("button", { name: "Đưa ảnh 3 lên trước, trên thiệp" }).click();
+  // Thanh sửa đi theo ảnh và vẫn trong tầm nhìn, nên bấm tiếp được ngay.
+  const next = album(page).getByRole("button", { name: "Đưa ảnh 2 lên trước, trên thiệp" });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  await next.click();
+  await expect.poll(() => order(page)).toEqual([320, 300, 310, 330]);
+  const first = album(page).getByRole("button", { name: "Đưa ảnh 1 lên trước, trên thiệp" });
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(first).toHaveAttribute("aria-disabled", "true");
+  await expect(first).toBeFocused();
+
+  await album(page).getByRole("button", { name: "Sửa ảnh 2 trên thiệp" }).click();
+  await expect(album(page).getByRole("group")).toHaveCount(1);
+  await album(page).getByRole("button", { name: "Xoá ảnh 2 trên thiệp" }).click();
+  await expect.poll(() => order(page)).toEqual([320, 310, 330]);
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect.poll(() => order(page)).toEqual([320, 300, 310, 330]);
+  await expect(page.locator("#phan-photos img")).toHaveCount(4);
+
+  await saved(page);
+  await page.goto("/tao-thiep/xem");
+  await expect.poll(() => order(page)).toEqual([320, 300, 310, 330]);
+  await expect(album(page).getByRole("button")).toHaveCount(0);
+});
+
+test("ảnh hỏng thì báo ngay tại album; đủ 10 ảnh thì không thêm được nữa", async ({ page }) => {
+  await page.getByLabel("Chọn ảnh cho album trên thiệp").setInputFiles({ name: "hong.png", mimeType: "image/png", buffer: Buffer.from("không phải ảnh") });
+  await expect(album(page).getByRole("alert")).toContainText("Không đọc được hong.png");
+  await addPhotos(page, Array.from({ length: 11 }, (_, i) => 100 + i));
+  await expect(album(page).locator("img")).toHaveCount(10);
+  await expect(album(page).getByRole("alert")).toContainText("tối đa 10 ảnh");
+  await expect(album(page)).toContainText("Album đã đủ 10 ảnh");
+  await expect(album(page).getByRole("button", { name: "Thêm ảnh vào album" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("không có ảnh thì khách không thấy phần album", async ({ page }) => {
+  await page.goto("/tao-thiep/xem");
+  await expect(invitation(page)).toContainText("Lễ và tiệc");
+  await expect(album(page)).toHaveCount(0);
+});

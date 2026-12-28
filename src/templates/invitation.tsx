@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { coverNames, type WeddingContent } from "@/lib/wedding-view";
-import type { EditText } from "./shared/edit-text";
+import type { AlbumEdit, EditText } from "./shared/edit-text";
 import { InvitationBody } from "./shared/invitation-body";
 import { CoverEffect } from "./shared/cover-effect";
 import { MusicButton } from "./shared/music-button";
@@ -9,10 +9,10 @@ import { musicSrc, type InvitationTemplate } from ".";
 /**
  * Toàn bộ một tấm thiệp: bìa và phần nội dung.
  * `edit` chỉ có trong trình sửa, để bấm vào chữ là sửa được.
- * `coverAction` là nút đổi ảnh bìa, cũng chỉ có trong trình sửa.
+ * `coverAction` là nút đổi ảnh bìa, `album` là các nút sửa album; cũng chỉ có trong trình sửa.
  * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, eventOrder, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; coverAction?: ReactNode }) {
+export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode }) {
   const { Cover, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
@@ -23,7 +23,7 @@ export function Invitation({ template, content, rsvp, edit, eventOrder, coverAct
         {content.effects && <CoverEffect {...effect} />}
         {coverAction}
       </div>
-      <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} eventOrder={eventOrder} />
+      <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} />
       {music && (
         <div className="sticky bottom-0 z-10 flex h-0 items-end justify-end pr-4">
           <MusicButton key={music} src={music} className={`-translate-y-4 rounded-full border border-current font-semibold shadow-lg ${theme.alt}`} />

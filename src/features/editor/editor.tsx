@@ -14,6 +14,7 @@ import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSe
 import { CoverPhotoButton, CoverPhotoForm } from "./cover-photo-form";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
+import { useAlbumEdit } from "./album-on-invitation";
 import { createEdit } from "./editable-text";
 import { useEventOrder } from "./use-event-order";
 import { findIssues, type EditorSection } from "./issues";
@@ -40,6 +41,7 @@ export function Editor() {
   const form = useRef<HTMLDivElement>(null);
   const { content } = draft;
   const eventOrder = useEventOrder(content.events);
+  const album = useAlbumEdit(content.photos);
   const loading = status === "loading";
   const issues = findIssues(content, todayInVietnam());
   const section = { issues, hidden: content.hidden };
@@ -115,9 +117,9 @@ export function Editor() {
           </fieldset>
         </div>
         <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
-          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Album và thêm lễ thì sửa ở phần Sửa.</p>
+          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Bấm vào ảnh trong album để đổi chỗ hoặc xoá. Thêm lễ thì vào phần Sửa.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
-            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} coverAction={loading ? undefined : <CoverPhotoButton />} />
+            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>

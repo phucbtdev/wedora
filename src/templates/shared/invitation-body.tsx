@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { coverNames, eventHosts, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 import { CopyButton } from "./copy-button";
-import { plainText, type EditText } from "./edit-text";
+import { plainText, type AlbumEdit, type EditText } from "./edit-text";
 import { EventItem } from "./event-item";
 import type { TemplateTheme } from "./theme";
 
@@ -24,7 +24,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, rsvp, edit, eventOrder }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[] }) {
+export function InvitationBody({ content, theme, rsvp, edit, eventOrder, album }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
@@ -75,16 +75,20 @@ export function InvitationBody({ content, theme, rsvp, edit, eventOrder }: { con
           </ol>
         </section>
       )}
-      {shown("photos") && content.photos.length > 0 && (
+      {shown("photos") && (album || content.photos.length > 0) && (
         <section aria-label="Ảnh cưới" className={`grid grid-cols-2 gap-1 py-1 ${theme.page}`}>
           {content.photos.map((p, i) => {
             // Ảnh đầu tiên, và ảnh lẻ cuối cùng, chiếm trọn hàng để không để lại ô trống.
             const wide = i === 0 || (i === content.photos.length - 1 && content.photos.length % 2 === 0);
             return (
-              // eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ
-              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`reveal w-full bg-current/10 object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
+              <div key={p.id} className={`reveal relative ${wide ? "col-span-2" : ""}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ */}
+                <img src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`block w-full bg-current/10 object-cover ${wide ? "max-h-[600px]" : "aspect-[4/5]"}`} />
+                {album?.photo(p, i)}
+              </div>
             );
           })}
+          {album && <div className="col-span-2">{album.add}</div>}
         </section>
       )}
       {shown("gifts") && gifts.length > 0 && (

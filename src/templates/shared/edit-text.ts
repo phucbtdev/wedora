@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Photo } from "@/lib/wedding-view";
 
 /** Một chỗ chữ trên thiệp mà người dùng sửa được. */
 export type TextTarget =
@@ -16,5 +17,8 @@ export type DateTarget = { item: "weddingDate" } | { item: "events"; id: string;
  * nên mẫu chỉ hiện chữ thường và khách không phải tải phần sửa.
  */
 export type EditText = (target: TextTarget | DateTarget, value: string) => ReactNode;
+
+/** Nút sửa album do trình sửa đưa vào: `photo` phủ lên từng ảnh, `add` nằm cuối album. */
+export type AlbumEdit = { photo: (photo: Photo, index: number) => ReactNode; add: ReactNode };
 
 export const plainText: EditText = (_, value) => value;
