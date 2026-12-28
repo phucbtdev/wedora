@@ -6,12 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveStartChoice } from "@/features/editor/start-choice";
-import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { sampleWedding } from "@/lib/sample-wedding";
-import { coverNames } from "@/lib/wedding";
+import { coverNames } from "@/lib/wedding-view";
 import { templates } from "@/templates";
 import { CoverScale } from "@/templates/cover-scale";
-import { Invitation } from "@/templates/invitation";
 
 type Names = { groom: string; bride: string };
 const NamesContext = createContext<{ names: Names; setNames: (n: Names) => void } | null>(null);
@@ -45,7 +43,7 @@ export function CoupleNameInputs() {
 }
 
 /** Nội dung mẫu, mang tên người dùng vừa nhập. */
-function useSampleContent() {
+export function useSampleContent() {
   const { names } = useNames();
   return {
     ...sampleWedding,
@@ -66,13 +64,6 @@ export function LiveCover({ templateId, width }: { templateId: string; width?: n
       </CoverScale>
     </div>
   );
-}
-
-/** Toàn bộ thiệp mẫu, để xem thử trước khi chọn. */
-export function LiveInvitation({ templateId }: { templateId: string }) {
-  const content = useSampleContent();
-  const template = templates.find((t) => t.id === templateId);
-  return template ? <Invitation template={template} content={content} rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
 }
 
 /** Nút mở trình sửa, mang theo tên vừa nhập và mẫu được chọn (nếu có). */

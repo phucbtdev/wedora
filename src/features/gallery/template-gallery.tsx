@@ -6,7 +6,7 @@ import { templates } from "@/templates";
 import { galleryHref, PAGE_SIZE, planName, plans, type Plan } from "./filters";
 
 // Bề rộng bìa (px) ở từng cỡ màn hình, vừa khít hai hoặc ba cột.
-const coverWidth = "[--cover-w:148] min-[390px]:[--cover-w:163] min-[412px]:[--cover-w:174] sm:[--cover-w:184] md:[--cover-w:224] lg:[--cover-w:200] xl:[--cover-w:246]";
+export const coverWidth = "[--cover-w:148] min-[390px]:[--cover-w:163] min-[412px]:[--cover-w:174] sm:[--cover-w:184] md:[--cover-w:224] lg:[--cover-w:200] xl:[--cover-w:246]";
 
 export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requestedPage: string | undefined }) {
   const { page, pages, items } = paginate(templates.filter(plans[plan].test), requestedPage, PAGE_SIZE);

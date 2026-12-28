@@ -1,6 +1,6 @@
 import { sampleWedding } from "@/lib/sample-wedding";
 import { lastEventDate } from "@/lib/rsvp-status";
-import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding";
+import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 
 export type EditorSection = SectionKey | "couple" | "events" | "invitation";
 /** `required`: phải sửa mới xuất bản được. Còn lại chỉ là lời nhắc. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { coverNames, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding";
+import { coverNames, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 import { CopyButton } from "./copy-button";
 import { EventItem } from "./event-item";
 import type { TemplateTheme } from "./theme";
@@ -75,7 +75,7 @@ export function InvitationBody({ content, theme, rsvp }: { content: WeddingConte
             const wide = i === 0 || (i === content.photos.length - 1 && content.photos.length % 2 === 0);
             return (
               // eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ
-              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" className={`w-full object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
+              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`w-full bg-current/10 object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
             );
           })}
         </section>

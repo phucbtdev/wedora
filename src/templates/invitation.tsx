@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { coverNames, type WeddingContent } from "@/lib/wedding";
+import { coverNames, type WeddingContent } from "@/lib/wedding-view";
 import { InvitationBody } from "./shared/invitation-body";
 import type { InvitationTemplate } from ".";
 
@@ -11,7 +11,7 @@ export function Invitation({ template, content, rsvp }: { template: InvitationTe
   const { Cover, theme } = template;
   return (
     <article aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-hidden ${theme.page}`}>
-      <Cover content={content} />
+      <Cover content={content} eager />
       <InvitationBody content={content} theme={theme} rsvp={rsvp} />
     </article>
   );

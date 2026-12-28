@@ -1,6 +1,6 @@
 import { fullDate, todayInVietnam } from "@/lib/dates";
 import { rsvpStatus } from "@/lib/rsvp-status";
-import { sortedEvents, type WeddingContent } from "@/lib/wedding";
+import { sortedEvents, type WeddingContent } from "@/lib/wedding-view";
 import type { TemplateTheme } from "@/templates/shared/theme";
 import { RsvpForm, type RsvpTarget } from "./rsvp-form";
 

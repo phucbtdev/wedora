@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fullDate, lunarDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
-import { eventHosts, MAX_EVENTS, MAX_GIFTS, MAX_STORY, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding";
+import { eventHosts, MAX_EVENTS, MAX_GIFTS, MAX_STORY, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
 import { ChoiceField, TextAreaField, TextField } from "./fields";
 import { addItem, newId, patchItem, setContent, useRemoveItem } from "./use-content";
 

@@ -1,6 +1,6 @@
 import { fullDate, shortLunarDate } from "@/lib/dates";
 import { calendarFile, directionsUrl } from "@/lib/event-links";
-import { eventHosts, type WeddingEvent } from "@/lib/wedding";
+import { eventHosts, type WeddingEvent } from "@/lib/wedding-view";
 import type { TemplateTheme } from "./theme";
 
 const action = "inline-flex min-h-12 flex-1 items-center justify-center rounded border border-current px-3 text-base whitespace-nowrap";

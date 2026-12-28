@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LiveInvitation, StartButton } from "@/components/couple-names";
+import { StartButton } from "@/components/couple-names";
 import { planName } from "@/features/gallery/filters";
+import { LiveInvitation } from "@/features/gallery/live-invitation";
 import { templates } from "@/templates";
 
 type Props = { params: Promise<{ id: string }> };
