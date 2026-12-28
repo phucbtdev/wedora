@@ -325,3 +325,35 @@ test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách
   await expect(dialog(page).getByText("Thiệp đang tạm ẩn")).toBeVisible();
   await expect(copyLink).toHaveCount(0);
 });
+
+test("gửi link mở bảng chia sẻ của máy; tự đóng thì không báo lỗi; máy không có thì ẩn nút", async ({ page, context }) => {
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+  const send = page.getByRole("button", { name: "Gửi link" });
+  const setShare = (error: string | null) => page.addInitScript((name) => {
+    const w = window as unknown as { shared: unknown[] };
+    w.shared = [];
+    navigator.share = async (data) => { w.shared.push(data); if (name) throw new DOMException("", name); };
+  }, error);
+  const alert = page.getByRole("alert").filter({ hasText: "Chưa mở được bảng chia sẻ" });
+
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true, writable: true }));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sao chép link", exact: true })).toBeVisible();
+  await expect(send).toHaveCount(0);
+
+  await setShare("AbortError");
+  await page.reload();
+  await send.click();
+  expect(await page.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ url: `http://localhost:3100/${slug}` }]);
+  await expect(alert).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await setShare("NotAllowedError");
+  await page.reload();
+  await send.click();
+  await expect(alert).toBeVisible();
+});

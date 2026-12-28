@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "./account-store";
@@ -26,14 +27,31 @@ export function useCopyLink(slug: string) {
 
 export function ShareLink({ slug }: { slug: string }) {
   const { state, copy } = useCopyLink(slug);
+  const [shareFailed, setShareFailed] = useState(false);
+  // Trình duyệt không có bảng chia sẻ thì không hiện nút, người dùng vẫn sao chép được.
+  const canShare = typeof navigator.share === "function";
+
+  async function share() {
+    setShareFailed(false);
+    try {
+      // Chỉ gửi link, không kèm chữ, để Zalo và Messenger hiện ảnh thiệp.
+      await navigator.share({ url: `${window.location.origin}/${slug}` });
+    } catch (e) {
+      // AbortError là người dùng tự đóng bảng chia sẻ.
+      if (!(e instanceof DOMException && e.name === "AbortError")) setShareFailed(true);
+    }
+  }
+
   return (
     <div className="rounded-xl bg-muted p-4">
       <p className="text-sm text-muted-foreground">Link gửi cho khách</p>
       <p className="font-semibold break-all select-all">{window.location.origin}/{slug}</p>
       <div className="mt-3 flex flex-wrap gap-3">
+        {canShare && <Button variant="outline" onClick={share}><Send aria-hidden="true" className="size-5" />Gửi link</Button>}
         <Button variant="outline" onClick={copy}><span aria-live="polite">{state === "copied" ? "Đã sao chép" : "Sao chép link"}</span></Button>
         <Button asChild variant="outline"><a href={`/${slug}`} target="_blank" rel="noreferrer">Xem thiệp</a></Button>
       </div>
+      {shareFailed && <p role="alert" className="mt-2 text-sm">Chưa mở được bảng chia sẻ. Hãy bấm Sao chép link rồi dán vào Zalo hoặc Messenger.</p>}
       {state === "failed" && <p role="alert" className="mt-2 text-sm">Trình duyệt chặn sao chép. Hãy nhấn giữ vào link ở trên để sao chép.</p>}
     </div>
   );
