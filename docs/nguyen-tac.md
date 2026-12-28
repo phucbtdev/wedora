@@ -20,6 +20,7 @@
 | Dữ liệu, đăng nhập | Supabase (PostgreSQL); đăng nhập bằng Google |
 | Ảnh | Supabase Storage; chuyển sang Cloudflare R2 khi băng thông ảnh tốn kém. Cơ sở dữ liệu chỉ lưu mã ảnh nên chuyển được mà không sửa nội dung |
 | Form, kiểm tra dữ liệu | Zod; React Hook Form cho form dài có nút gửi. Trình sửa thiệp tự lưu từng thay đổi nên không dùng |
+| Ảnh khi gửi link | `next/og` vẽ, `sharp` nén JPEG; chỉ chạy ở máy chủ |
 | Kiểm thử | Vitest, Playwright |
 | Gói phụ thuộc | npm, luôn commit `package-lock.json` |
 

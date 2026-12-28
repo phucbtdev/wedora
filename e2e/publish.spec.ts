@@ -43,7 +43,7 @@ test("xuất bản có ảnh, khách không đăng nhập xem được; sửa r�
   await expect(guest.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(guest.locator('meta[property="og:title"]')).toHaveAttribute("content", "Thiệp cưới Khương & Minh Anh");
   const share = await guest.request.get((await guest.locator('meta[property="og:image"]').getAttribute("content"))!);
-  expect([share.status(), share.headers()["content-type"]]).toEqual([200, "image/png"]);
+  expect([share.status(), share.headers()["content-type"]]).toEqual([200, "image/jpeg"]);
   const photo = guest.getByRole("img", { name: "Ảnh cưới 1" });
   await photo.scrollIntoViewIfNeeded();
   await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
@@ -174,7 +174,7 @@ async function sharedImage(guest: Page) {
   const base64 = (await response.body()).toString("base64");
   const colors = await guest.evaluate(async (data) => {
     const image = new Image();
-    image.src = `data:image/png;base64,${data}`;
+    image.src = `data:image/jpeg;base64,${data}`;
     await image.decode();
     const c = document.createElement("canvas");
     c.width = image.width; c.height = image.height;
@@ -183,9 +183,10 @@ async function sharedImage(guest: Page) {
     return { size: [c.width, c.height], left: [...g.getImageData(20, 20, 1, 1).data.slice(0, 3)], right: [...g.getImageData(1180, 20, 1, 1).data.slice(0, 3)] };
   }, base64);
   expect(colors.size).toEqual([1200, 630]);
-  // Ảnh đi qua JPEG nên xanh có thể lệch vài đơn vị.
-  const near = (rgb: number[]) => (rgb[2]! > 245 && rgb[0]! < 10 && rgb[1]! < 10 ? [0, 0, 255] : rgb);
-  return { url, left: near(colors.left), right: colors.right };
+  // JPEG làm màu lệch vài đơn vị.
+  const known = [[0, 0, 255], [165, 22, 29]];
+  const near = (rgb: number[]) => known.find((k) => k.every((v, i) => Math.abs(v - rgb[i]!) <= 6)) ?? rgb;
+  return { url, left: near(colors.left), right: near(colors.right) };
 }
 
 test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không mất, bỏ ảnh thì về tranh", async ({ page, context, browser }) => {

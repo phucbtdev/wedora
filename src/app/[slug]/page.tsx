@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const venue = sortedEvents(content.events).at(-1)?.venue;
   const description = [fullDate(content.date), venue].filter(Boolean).join(" · ");
   // Zalo và Messenger nhớ ảnh theo địa chỉ, nên mỗi lần cập nhật thiệp phải ra một địa chỉ mới.
-  const image = { url: `/${invitation.slug}/anh-chia-se?v=${invitation.revision}`, ...shareSize, type: "image/png", alt: title };
+  const image = { url: `/${invitation.slug}/anh-chia-se?v=${invitation.revision}`, ...shareSize, type: "image/jpeg", alt: title };
   return { title: { absolute: title }, description, robots, openGraph: { title, description, type: "website", locale: "vi_VN", url: `/${invitation.slug}`, images: [image] }, twitter: { card: "summary_large_image", images: [image] } };
 }
 

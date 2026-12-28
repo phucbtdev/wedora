@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import sharp from "sharp";
 import { findTemplate } from "@/templates";
 import { ShareImage, shareSize } from "@/templates/share-image";
 import { getInvitation } from "../data";
@@ -26,7 +27,9 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ slug: 
     readFile(join(process.cwd(), "src/assets/yeseva-one.ttf")),
     content.coverPhoto && loadPhoto(content.coverPhoto.src),
   ]);
+  const png = new ImageResponse(<ShareImage template={findTemplate(invitation.templateId)} content={content} photo={photo} />, { ...shareSize, fonts: [{ name: "Yeseva", data: font }] });
+  // Ảnh cưới dạng PNG nặng gần 1 MB, Zalo tải chậm và có thể bỏ qua; JPEG nhẹ hơn nhiều lần.
+  const jpeg = await sharp(await png.arrayBuffer()).jpeg({ quality: 82, chromaSubsampling: "4:4:4" }).toBuffer();
   // Chỉ nhớ một giờ: ẩn thiệp thì ảnh cũng phải mất theo.
-  const headers = { "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" };
-  return new ImageResponse(<ShareImage template={findTemplate(invitation.templateId)} content={content} photo={photo} />, { ...shareSize, headers, fonts: [{ name: "Yeseva", data: font }] });
+  return new Response(new Uint8Array(jpeg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" } });
 }
