@@ -54,7 +54,7 @@ test("thêm lễ, xoá lễ và hoàn tác", async ({ page }) => {
   await expect(page.locator("#phan-events li")).toHaveCount(4);
   await saved(page);
   await showInvitation(page);
-  await expect(invitation(page).getByRole("heading", { name: "Tiệc báo hỷ" })).toBeVisible();
+  await expect(invitation(page).getByRole("heading").filter({ hasText: "Tiệc báo hỷ" })).toBeVisible();
 });
 
 test("ảnh được nén, lưu lại và báo khi không đọc được", async ({ page }) => {
@@ -86,9 +86,9 @@ test("ẩn phần gia đình, số tài khoản chỉ hiện khi bấm", async (
   await page.locator("#phan-families").getByLabel("Hiện phần này trên thiệp").uncheck();
   await openSection(page, "Mừng cưới");
   await page.getByRole("button", { name: "Thêm tài khoản" }).click();
-  await page.getByLabel("Chủ tài khoản").fill("NGUYEN VAN A");
-  await page.getByLabel("Ngân hàng").fill("Ngân hàng thử");
-  await page.getByLabel("Số tài khoản").fill("000 111 222");
+  await page.getByLabel("Chủ tài khoản", { exact: true }).fill("NGUYEN VAN A");
+  await page.getByLabel("Ngân hàng", { exact: true }).fill("Ngân hàng thử");
+  await page.getByLabel("Số tài khoản", { exact: true }).fill("000 111 222");
   await showInvitation(page);
   await expect(invitation(page)).not.toContainText("Ông Trần Văn Bình");
   await expect(page.getByText("000 111 222")).toBeHidden();
