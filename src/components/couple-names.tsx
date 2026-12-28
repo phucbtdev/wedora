@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveStartChoice } from "@/features/editor/start-choice";
+import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { coverNames } from "@/lib/wedding";
 import { templates } from "@/templates";
 import { CoverScale } from "@/templates/cover-scale";
+import { Invitation } from "@/templates/invitation";
 
 type Names = { groom: string; bride: string };
 const NamesContext = createContext<{ names: Names; setNames: (n: Names) => void } | null>(null);
@@ -42,16 +44,21 @@ export function CoupleNameInputs() {
   );
 }
 
-/** Bìa của một mẫu, mang tên người dùng vừa nhập. */
-export function LiveCover({ templateId, width }: { templateId: string; width: number }) {
+/** Nội dung mẫu, mang tên người dùng vừa nhập. */
+function useSampleContent() {
   const { names } = useNames();
-  const template = templates.find((t) => t.id === templateId);
-  if (!template) return null;
-  const content = {
+  return {
     ...sampleWedding,
     groom: { ...sampleWedding.groom, displayName: names.groom },
     bride: { ...sampleWedding.bride, displayName: names.bride },
   };
+}
+
+/** Bìa của một mẫu. Không truyền `width` thì lấy theo biến CSS `--cover-w` của khung chứa. */
+export function LiveCover({ templateId, width }: { templateId: string; width?: number }) {
+  const content = useSampleContent();
+  const template = templates.find((t) => t.id === templateId);
+  if (!template) return null;
   return (
     <div role="img" aria-label={`Mẫu ${template.name} với tên ${coverNames(content).join(" và ")}`}>
       <CoverScale width={width}>
@@ -59,6 +66,13 @@ export function LiveCover({ templateId, width }: { templateId: string; width: nu
       </CoverScale>
     </div>
   );
+}
+
+/** Toàn bộ thiệp mẫu, để xem thử trước khi chọn. */
+export function LiveInvitation({ templateId }: { templateId: string }) {
+  const content = useSampleContent();
+  const template = templates.find((t) => t.id === templateId);
+  return template ? <Invitation template={template} content={content} rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
 }
 
 /** Nút mở trình sửa, mang theo tên vừa nhập và mẫu được chọn (nếu có). */

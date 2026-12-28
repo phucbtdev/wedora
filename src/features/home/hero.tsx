@@ -1,5 +1,5 @@
 import { ruouVang, songHy, vuonSom } from "@/templates";
-import { CoupleNameInputs, LiveCover, StartButton } from "./couple-names";
+import { CoupleNameInputs, LiveCover, StartButton } from "@/components/couple-names";
 
 export function Hero() {
   return (

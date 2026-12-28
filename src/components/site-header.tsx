@@ -4,7 +4,7 @@ import { AccountMenu } from "@/features/publish/account-menu";
 import { Logo } from "./logo";
 
 const links = [
-  { href: "/#mau-thiep", label: "Mẫu thiệp" },
+  { href: "/mau-thiep", label: "Mẫu thiệp" },
   { href: "/#lien-he", label: "Liên hệ" },
   { href: "/#bang-gia", label: "Bảng giá" },
 ];
