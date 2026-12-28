@@ -13,3 +13,6 @@ export const coverNameTexts = (content: WeddingContent, edit?: EditText) =>
   edit
     ? (["groom", "bride"] as const).map((item) => edit({ item, field: "displayName" }, content[item].displayName))
     : coverNames(content);
+
+/** Ngày cưới trên bìa, do mẫu tự trình bày. */
+export const coverDateText = (shown: string, edit?: EditText) => (edit ? edit({ item: "weddingDate" }, shown) : shown);

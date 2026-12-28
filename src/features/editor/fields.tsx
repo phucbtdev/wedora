@@ -12,7 +12,7 @@ export function TextField({ label, value, onValue, hint, className, ...props }: 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} maxLength={120} autoComplete="off" value={value} onChange={(e) => onValue(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined} {...props} />
+      <Input id={id} max={props.type === "date" ? "9999-12-31" : undefined} maxLength={120} autoComplete="off" value={value} onChange={(e) => onValue(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined} {...props} />
       {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   );

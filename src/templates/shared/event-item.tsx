@@ -17,7 +17,7 @@ type Props = {
 
 export function EventItem({ event, theme, couple, showHost = true, edit }: Props) {
   const text = edit ?? plainText;
-  const slot = (field: "name" | "venue" | "address") => text({ item: "events", id: event.id, field }, event[field]);
+  const slot = (field: "name" | "venue" | "address" | "time") => text({ item: "events", id: event.id, field }, event[field]);
   const directions = couple ? directionsUrl(event) : null;
   const calendar = couple ? calendarFile(event, couple) : null;
   return (
@@ -29,9 +29,9 @@ export function EventItem({ event, theme, couple, showHost = true, edit }: Props
         )}
       </div>
       <div className="my-1 flex items-center gap-4">
-        {event.time && <span className={`text-[44px] leading-none ${theme.heading}`}>{event.time}</span>}
+        {(event.time || edit) && <span className={`${event.time ? "text-[44px]" : "text-base"} leading-none ${theme.heading}`}>{slot("time")}</span>}
         <div className="min-w-0 text-base">
-          <p className="font-semibold">{fullDate(event.date)}</p>
+          <p className="font-semibold">{text({ item: "events", id: event.id, field: "date" }, fullDate(event.date))}</p>
           <p>{shortLunarDate(event.date)}</p>
         </div>
       </div>
