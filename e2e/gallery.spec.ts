@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem thử và trình sửa", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Chú rể").fill("Hữu Phước");
+  await page.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Mẫu thiệp" }).click();
+  await expect(page).toHaveURL(/\/mau-thiep$/);
+  await expect(page.getByRole("img", { name: /với tên Hữu Phước và/ })).toHaveCount(3);
+  await page.getByLabel("Cô dâu").fill("Thuỷ Nghiêng");
+  await page.getByRole("link", { name: "Xem thử mẫu Vườn Sớm" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vườn Sớm" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "Thiệp cưới Hữu Phước và Thuỷ Nghiêng" })).toBeVisible();
+  await page.getByRole("link", { name: "Dùng mẫu" }).click();
+  await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Hữu Phước");
+  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+});
+
+test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được", async ({ page }) => {
+  await page.goto("/mau-thiep?trang=99");
+  const items = page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem");
+  await expect(items).toHaveCount(3);
+  await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
+  const filter = page.getByRole("navigation", { name: "Lọc theo gói" });
+  await filter.getByRole("link", { name: /Miễn phí/ }).click();
+  await expect(page).toHaveURL(/goi=mien-phi$/);
+  await expect(items).toHaveCount(1);
+  await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("img", { name: /Phước Khương/ })).toBeVisible();
+  await filter.getByRole("link", { name: /Trọn vẹn/ }).click();
+  await expect(items).toHaveCount(2);
+  // Mới có ba mẫu nên chưa cần thanh phân trang.
+  await expect(page.getByRole("navigation", { name: "Các trang mẫu thiệp" })).toHaveCount(0);
+});
+
+test("không cuộn ngang, mẫu lạ trả về 404", async ({ page, request }) => {
+  for (const path of ["/mau-thiep", "/mau-thiep/song-hy"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  expect((await request.get("/mau-thiep/khong-co")).status()).toBe(404);
+});

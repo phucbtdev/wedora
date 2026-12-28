@@ -44,7 +44,7 @@ test("không cuộn ngang", async ({ page }) => {
 
 test("menu đưa đến đúng phần", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Menu chính" });
-  for (const [label, id] of [["Mẫu thiệp", "mau-thiep"], ["Bảng giá", "bang-gia"], ["Liên hệ", "lien-he"]] as const) {
+  for (const [label, id] of [["Bảng giá", "bang-gia"], ["Liên hệ", "lien-he"]] as const) {
     await nav.getByRole("link", { name: label }).click();
     await expect(page.locator(`#${id}`)).toBeInViewport();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));

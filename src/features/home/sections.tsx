@@ -1,9 +1,11 @@
 import { Check } from "lucide-react";
+import Link from "next/link";
+import { LiveCover, StartButton } from "@/components/couple-names";
+import { Button } from "@/components/ui/button";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { templates } from "@/templates";
 import { EventItem } from "@/templates/shared/event-item";
 import { songHyTheme } from "@/templates/song-hy/theme";
-import { LiveCover, StartButton } from "./couple-names";
 
 const container = "mx-auto max-w-[1200px] px-6";
 export const heading = "text-title font-semibold md:text-display";
@@ -32,6 +34,7 @@ export function TemplateGallery() {
           </li>
         ))}
       </ul>
+      <Button asChild variant="outline" size="lg" className="mt-8"><Link href="/mau-thiep">Xem kho mẫu thiệp</Link></Button>
     </section>
   );
 }
