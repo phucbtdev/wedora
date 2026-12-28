@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { MAX_EVENTS, MAX_GIFTS, MAX_PHOTOS, MAX_STORY, type sectionNames } from "./wedding-view";
+import { MAX_EVENTS, MAX_GIFTS, MAX_PHOTOS, MAX_SCHEDULE, MAX_STORY, type sectionNames } from "./wedding-view";
 
 export * from "./wedding-view";
 
 /** Rỗng khi người dùng chưa nhập hoặc đang gõ dở. */
 const optionalDate = z.union([z.iso.date(), z.literal("")]);
+const optionalTime = z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]);
 const id = z.string().min(1).max(64);
 const line = z.string().max(120);
 const paragraph = z.string().max(1000);
@@ -23,9 +24,11 @@ const eventSchema = z.object({
   name: line,
   host: z.enum(["groom", "bride", "both"]),
   date: optionalDate,
-  time: z.union([z.string().regex(/^\d{2}:\d{2}$/), z.literal("")]),
+  time: optionalTime,
   venue: line,
   address: z.string().max(200),
+  /** Các mốc giờ trong lễ. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
+  schedule: z.array(z.object({ id, time: optionalTime, title: line })).max(MAX_SCHEDULE).default([]),
 });
 
 const photoSchema = z.object({
@@ -63,7 +66,7 @@ export const weddingContentSchema = z.object({
   /** "auto": bản nhạc đi theo mẫu. Khách luôn phải bấm mới nghe. */
   music: z.enum(["auto", "tram-nam", "dem-tiec", "nang-som", "off"]).default("auto"),
   effects: z.boolean().default(true),
-  hidden: z.array(z.enum(["families", "rsvp", "story", "photos", "gifts"])).max(5),
+  hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "gifts"])).max(6),
 });
 
 /** Nội dung lưu trên máy chủ: ảnh chỉ còn mã, địa chỉ được ghép khi đọc để sau này đổi nơi lưu ảnh dễ dàng. */
@@ -76,6 +79,7 @@ export type WeddingContent = z.infer<typeof weddingContentSchema>;
 export type PublishedContent = z.infer<typeof publishedContentSchema>;
 export type Person = WeddingContent["groom"];
 export type WeddingEvent = WeddingContent["events"][number];
+export type ScheduleItem = WeddingEvent["schedule"][number];
 export type StoryItem = WeddingContent["story"][number];
 export type Photo = WeddingContent["photos"][number];
 export type CoverPhoto = NonNullable<WeddingContent["coverPhoto"]>;

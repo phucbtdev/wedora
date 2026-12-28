@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { sortedEvents, type WeddingEvent } from "@/lib/wedding-view";
+import { sortedEvents, sortedSchedule, type WeddingEvent } from "@/lib/wedding-view";
 
 /**
- * Giữ nguyên thứ tự lễ trên thiệp trong lúc bộ chọn ngày giờ đang mở. Nếu lễ nhảy chỗ ngay khi ngày đổi,
+ * Giữ nguyên thứ tự lễ và mốc giờ trên thiệp trong lúc bộ chọn ngày giờ đang mở. Nếu lễ nhảy chỗ ngay khi ngày đổi,
  * ô đang chọn bị dời đi và điện thoại đóng bộ chọn giữa chừng.
  */
 export function useEventOrder(events: WeddingEvent[]) {
@@ -12,7 +12,7 @@ export function useEventOrder(events: WeddingEvent[]) {
 
   const onActive = (active: boolean) => {
     clearTimeout(timer.current);
-    if (active) setOrder((held) => held ?? sortedEvents(events).map((e) => e.id));
+    if (active) setOrder((held) => held ?? sortedEvents(events).flatMap((e) => [e.id, ...sortedSchedule(e.schedule).map((s) => s.id)]));
     // Chờ một nhịp để cú bấm vừa rời ô không trượt vì các lễ xếp lại dưới ngón tay.
     else timer.current = setTimeout(() => setOrder(undefined), 300);
   };

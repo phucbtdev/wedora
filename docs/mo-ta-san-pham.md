@@ -93,15 +93,17 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 | Gia đình | Tên cha mẹ, vai vế, quê quán | Không |
 | Lễ và tiệc | Tên lễ, nhà trai / nhà gái / chung, ngày, giờ, địa điểm, địa chỉ | Ít nhất một lễ |
 | Lời mời | Một lời mời chung | Có sẵn gợi ý |
-| Câu chuyện | Các mốc thời gian | Không |
+| Lịch trình | Các mốc giờ trong từng lễ: đón khách, làm lễ, khai tiệc | Không |
+| Chuyện tình yêu | Các mốc thời gian của hai bạn, tự xếp thứ tự | Không |
 | Album | Ảnh, sắp xếp thứ tự | Không |
 | Mừng cưới | Tên, ngân hàng, số tài khoản, ảnh QR | Không |
 | Giao diện | Mẫu, bộ màu, phông, nhạc, ẩn/hiện và thứ tự các phần | Có mặc định |
 
 - Âm lịch tự tính theo ngày dương; cặp đôi sửa lại được.
 - **Đã làm (bản dùng thử):** mọi phần ở trên, trừ ảnh QR, sửa tay âm lịch, bộ màu, phông và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
-- **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, câu chuyện, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
+- **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, lịch trình, chuyện tình yêu, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link qua Zalo, Messenger có ảnh bìa bên trái, tên và ngày bên phải; không có ảnh bìa thì chỉ có tên và ngày.
+- **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa. Lịch trình và câu chuyện minh hoạ chỉ có ở trang xem thử mẫu, không chép vào bản nháp.
 - **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Bật nhạc** mới phát. Chưa cho tải nhạc riêng lên vì vướng bản quyền.
 - **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
 - **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
@@ -121,7 +123,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 ### 6.4 Trang thiệp
 
-- Thứ tự mặc định: bìa, lời mời, gia đình, lễ và tiệc, xác nhận tham dự, câu chuyện, album, lời chúc, mừng cưới.
+- Thứ tự mặc định: bìa, lời mời, gia đình, lễ và tiệc, lịch trình, xác nhận tham dự, chuyện tình yêu, album, lời chúc, mừng cưới.
 - Mỗi lễ có nút **Chỉ đường** và **Thêm vào lịch**.
 - Phần mừng cưới thu gọn, khách bấm mới hiện số tài khoản.
 - Sau ngày cưới, thiệp chuyển sang lời cảm ơn, xác nhận tham dự tự đóng.

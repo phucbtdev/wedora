@@ -1,0 +1,115 @@
+import type { ComponentType, ReactNode } from "react";
+import { shortDate } from "@/lib/dates";
+import { sortedSchedule, type StoryItem, type WeddingEvent } from "@/lib/wedding-view";
+import { plainText, type EditText } from "./edit-text";
+import type { TemplateTheme } from "./theme";
+
+type Look = { theme: TemplateTheme; /** Hình đánh dấu mỗi mốc */ Marker: ComponentType; edit?: EditText };
+
+const Mark = ({ Marker, className }: { Marker: ComponentType; className: string }) => (
+  <span aria-hidden="true" className={`grid size-9 place-items-center rounded-full ${className}`}><Marker /></span>
+);
+
+/** Chữ của một mốc. Mốc thiếu phần nào thì bỏ phần đó, trừ khi đang sửa. */
+function Milestone({ item, theme, accent, edit }: { item: StoryItem; theme: TemplateTheme; accent: string; edit?: EditText }) {
+  const slot = (field: "when" | "title" | "text") => (edit ? edit({ item: "story", id: item.id, field }, item[field]) : plainText({ item: "story", id: item.id, field }, item[field]));
+  const has = (field: "when" | "title" | "text") => edit || item[field].trim();
+  return (
+    <>
+      {has("when") && <p className="text-base font-semibold">{slot("when")}</p>}
+      {has("title") && <h3 className={`mt-0.5 text-2xl leading-tight ${theme.heading} ${accent}`}>{slot("title")}</h3>}
+      {has("text") && <p className="mt-1.5 whitespace-pre-line">{slot("text")}</p>}
+    </>
+  );
+}
+
+type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `alt` khi phần xác nhận tham dự không hiện */ onAlt: boolean };
+
+/** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
+export function StoryTimeline(props: StoryProps) {
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath };
+  const Layout = layouts[props.theme.timeline.layout];
+  return <Layout {...props} />;
+}
+
+/** Đường thẳng bên trái, mỗi mốc là một tấm thiếp viền đôi. */
+function CardsOnLine({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group relative pb-6 pl-12 last:pb-0">
+          <span aria-hidden="true" className={`absolute top-0 bottom-0 left-[17px] border-l-2 group-first:top-6 group-last:bottom-auto group-last:h-6 group-only:hidden ${theme.timeline.line}`} />
+          <Mark Marker={Marker} className="absolute top-4 left-0" />
+          <div className={`reveal border-4 border-double px-4 py-4 ${theme.timeline.line} ${onAlt ? theme.page : theme.alt}`}>
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Mốc nối nhau bằng một sợi mảnh ở giữa. */
+function CenteredLine({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group">
+          <span aria-hidden="true" className={`mx-auto block h-10 w-0 border-l group-first:hidden ${theme.timeline.line}`} />
+          <Mark Marker={Marker} className="mx-auto my-1" />
+          <span aria-hidden="true" className={`mx-auto mb-3 block h-5 w-0 border-l ${theme.timeline.line}`} />
+          <div className="reveal mb-4"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const bend = "absolute h-1/2 w-1/2 border-dashed";
+
+/** Lối mòn lượn qua lại hai bên. Mỗi mốc vẽ nửa khúc cua của mình, hai mốc kề nhau ghép thành một đường liền. */
+function WindingPath({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="px-[17px] wrap-break-word">
+      {items.map((s, i) => {
+        const left = i % 2 === 0;
+        const last = i === items.length - 1;
+        return (
+          <li key={s.id} className={`relative py-9 ${i ? "-mt-0.5" : "pt-2"} ${last ? "pb-2" : ""} ${left ? "pl-9" : "pr-9 text-right"}`}>
+            <span aria-hidden="true" className={`${bend} top-0 ${left ? "left-0 border-l-2" : "right-0 border-r-2"} ${i ? `border-t-2 ${left ? "rounded-tl-4xl" : "rounded-tr-4xl"}` : ""} ${theme.timeline.line}`} />
+            {!last && <span aria-hidden="true" className={`${bend} bottom-0 border-b-2 ${left ? "left-0 rounded-bl-4xl border-l-2" : "right-0 rounded-br-4xl border-r-2"} ${theme.timeline.line}`} />}
+            <Mark Marker={Marker} className={`absolute top-1/2 -translate-y-1/2 ${left ? "-left-[17px]" : "-right-[17px]"} ${onAlt ? theme.alt : theme.page}`} />
+            <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+type ScheduleProps = Look & { event: WeddingEvent; /** Thứ tự tạm giữ khi đang chọn giờ */ order?: string[] };
+
+/** Các mốc giờ của một lễ. Lễ không có mốc nào thì không hiện. */
+export function EventSchedule({ event, theme, Marker, order, edit }: ScheduleProps) {
+  const text = edit ?? plainText;
+  const items = sortedSchedule(event.schedule, order).filter((s) => edit || s.title.trim());
+  if (items.length === 0) return null;
+  const slot = (id: string, field: "time" | "title", value: string): ReactNode =>
+    field === "time" ? text({ item: "schedule", eventId: event.id, id, field }, value) : text({ item: "schedule", eventId: event.id, id, field }, value);
+  return (
+    <div className="mt-7">
+      <h3 className={`text-[22px] leading-tight wrap-break-word ${theme.heading} ${theme.accent}`}>{event.name.trim() || "Lễ cưới"}</h3>
+      {event.date && <p className="mb-4 text-base">Ngày {shortDate(event.date)}</p>}
+      <ol>
+        {items.map((s) => (
+          <li key={s.id} className="group relative grid grid-cols-[76px_36px_minmax(0,1fr)] items-start gap-x-3 pb-5 last:pb-0">
+            <span aria-hidden="true" className={`absolute top-0 bottom-0 left-[105px] border-l-2 group-first:top-4 group-last:bottom-auto group-last:h-4 group-only:hidden ${theme.timeline.line}`} />
+            <p className={`pt-1 text-right leading-7 ${s.time ? "text-[22px]" : "text-base"} ${theme.heading}`}>{slot(s.id, "time", s.time)}</p>
+            <Mark Marker={Marker} className={`relative ${theme.page}`} />
+            <p className="reveal pt-1 leading-7 wrap-break-word">{slot(s.id, "title", s.title)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

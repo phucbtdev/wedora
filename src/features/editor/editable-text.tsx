@@ -5,7 +5,7 @@ import type { WeddingContent } from "@/lib/wedding-view";
 import type { DateTarget, EditText } from "@/templates/shared/edit-text";
 import { DateSlot } from "./date-slot";
 import { applyText, textSpec, type TextSpec } from "./text-target";
-import { patchItem, setContent } from "./use-content";
+import { patchItem, patchScheduleItem, setContent } from "./use-content";
 
 const slotStyle = "inline-block max-w-full min-w-8 rounded-xs outline-1 outline-offset-3 outline-current/45 outline-dashed wrap-break-word hover:outline-current focus:outline-2 focus:outline-current focus:outline-solid";
 
@@ -91,11 +91,16 @@ export function EditableText({ value, onValue, label, placeholder, maxLength, mu
 type OnActive = (active: boolean) => void;
 
 const isDate = (target: Parameters<EditText>[0]): target is DateTarget =>
-  target.item === "weddingDate" || (target.item === "events" && (target.field === "date" || target.field === "time"));
+  target.item === "weddingDate" || ((target.item === "events" || target.item === "schedule") && (target.field === "date" || target.field === "time"));
 
 function dateSlot(content: WeddingContent, onActive: OnActive, target: DateTarget, shown: string) {
   if (target.item === "weddingDate") {
     return <DateSlot type="date" label="Đổi ngày cưới trên bìa" value={content.date} shown={shown} className={slotStyle} onActive={onActive} onValue={(date) => setContent((c) => ({ ...c, date }))} />;
+  }
+  if (target.item === "schedule") {
+    const item = content.events.find((e) => e.id === target.eventId)?.schedule.find((s) => s.id === target.id);
+    if (!item) return shown;
+    return <DateSlot type="time" label={`Đổi giờ ${item.title || "mốc chưa có nội dung"}`} value={item.time} shown={shown} className={slotStyle} onActive={onActive} onValue={(time) => patchScheduleItem(target.eventId, item.id, { time })} />;
   }
   const { id, field } = target;
   const event = content.events.find((e) => e.id === id);

@@ -27,6 +27,8 @@ export function textSpec(target: TextTarget): TextSpec {
       return { label: "Lời mời", placeholder: "Thêm lời mời", maxLength: 1000, multiline: true };
     case "events":
       return eventSpecs[target.field];
+    case "schedule":
+      return { label: "Việc diễn ra", placeholder: "Thêm nội dung", maxLength: 120 };
     case "story":
       return storySpecs[target.field];
     case "gifts":
@@ -49,6 +51,8 @@ export function applyText(c: WeddingContent, target: TextTarget, value: string):
       return { ...c, invitation: value };
     case "events":
       return { ...c, events: patch(c.events, target.id, target.field, value) };
+    case "schedule":
+      return { ...c, events: c.events.map((e) => (e.id === target.eventId ? { ...e, schedule: patch(e.schedule, target.id, target.field, value) } : e)) };
     case "story":
       return { ...c, story: patch(c.story, target.id, target.field, value) };
     case "gifts":

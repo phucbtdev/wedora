@@ -7,5 +7,6 @@ export const songHyTheme: TemplateTheme = {
   accent: "text-[#F6CE73]",
   altAccent: "text-[#A5161D]",
   line: "border-[#C9565B]",
+  timeline: { layout: "line", line: "border-[#E9B44C]" },
   badge: { bride: "bg-[#FFF1DC] text-[#7E0D14]", groom: "bg-[#4D0910] text-[#FFE9C2]", both: "bg-[#F6CE73] text-[#4D0910]" },
 };

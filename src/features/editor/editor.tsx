@@ -1,6 +1,6 @@
 "use client";
 
-import { BookHeart, CalendarHeart, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
+import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
@@ -15,7 +15,7 @@ import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
-import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSettingsForm, StoryForm } from "./content-forms";
+import { CoupleForm, EventsForm, FamiliesForm, GiftsForm, InvitationForm, RsvpSettingsForm } from "./content-forms";
 import { CoverPhotoButton, CoverPhotoForm } from "./cover-photo-form";
 import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
@@ -27,6 +27,8 @@ import { MoodForm } from "./mood-form";
 import { PhotosForm } from "./photos-form";
 import { PublishDialog } from "./publish-dialog";
 import { Section, SectionGroup } from "./section";
+import { ScheduleForm } from "./schedule-form";
+import { StoryForm } from "./story-form";
 import { TemplatePicker } from "./template-picker";
 import { UndoContext, type Undo } from "./use-content";
 
@@ -49,6 +51,7 @@ export function Editor() {
   const album = useAlbumEdit(content.photos);
   const loading = status === "loading";
   const issues = findIssues(content, todayInVietnam());
+  const steps = content.events.reduce((sum, e) => sum + e.schedule.length, 0);
   const section = { issues, hidden: content.hidden };
 
   function goTo(id: EditorSection) {
@@ -104,13 +107,14 @@ export function Editor() {
               <Section icon={<ImageIcon />} color="rose" id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
               <Section icon={<Heart />} color="plum" id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
               <Section icon={<CalendarHeart />} color="gold" id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
+              <Section icon={<Clock />} color="blue" id="schedule" title="Lịch trình" summary={steps ? `${steps} mốc` : "Chưa thêm"} {...section}><ScheduleForm content={content} /></Section>
               <Section icon={<UserCheck />} color="green" id="rsvp" title="Xác nhận tham dự" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
-              <Section icon={<HouseHeart />} color="blue" id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
+              <Section icon={<HouseHeart />} color="plum" id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
               <Section icon={<MailOpen />} color="rose" id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
             </SectionGroup>
             <SectionGroup>
               <Section icon={<Images />} color="blue" id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
-              <Section icon={<BookHeart />} color="rose" id="story" title="Câu chuyện" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
+              <Section icon={<BookHeart />} color="rose" id="story" title="Chuyện tình yêu" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
               <Section icon={<Gift />} color="gold" id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
             </SectionGroup>
             <SectionGroup>
@@ -130,7 +134,7 @@ export function Editor() {
           </fieldset>
         </div>
         <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
-          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Bấm vào ảnh trong album để đổi chỗ hoặc xoá. Thêm lễ thì vào phần Sửa.</p>
+          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Bấm vào ảnh trong album để đổi chỗ hoặc xoá. Thêm lễ, mốc giờ hay chuyện tình yêu thì vào phần Sửa.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
             <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>

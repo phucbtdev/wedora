@@ -1,10 +1,10 @@
-import type { MusicTrack, WeddingContent, WeddingEvent } from "./wedding";
+import type { MusicTrack, ScheduleItem, WeddingContent, WeddingEvent } from "./wedding";
 
 // Phần không cần Zod, tách riêng để trang chủ, kho mẫu và mẫu thiệp không phải tải Zod về trình duyệt.
-export type { CoverPhoto, Gift, MusicChoice, MusicTrack, Person, Photo, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
+export type { CoverPhoto, Gift, MusicChoice, MusicTrack, Person, Photo, ScheduleItem, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
 
 export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
-export const sectionNames = { families: "Gia đình hai bên", rsvp: "Xác nhận tham dự", story: "Câu chuyện", photos: "Album", gifts: "Mừng cưới" } as const;
+export const sectionNames = { families: "Gia đình hai bên", schedule: "Lịch trình", rsvp: "Xác nhận tham dự", story: "Chuyện tình yêu", photos: "Album", gifts: "Mừng cưới" } as const;
 /** File nằm ở `public/nhac`, soạn bằng `scripts/compose-music.py`. */
 export const musicTracks: Record<MusicTrack, { name: string; note: string }> = {
   "tram-nam": { name: "Trăm năm", note: "Đàn gảy và sáo, âm hưởng Á Đông" },
@@ -13,6 +13,7 @@ export const musicTracks: Record<MusicTrack, { name: string; note: string }> = {
 };
 export const MAX_PHOTOS = 10;
 export const MAX_EVENTS = 6;
+export const MAX_SCHEDULE = 10;
 export const MAX_STORY = 20;
 export const MAX_GIFTS = 4;
 
@@ -22,3 +23,7 @@ export const coverNames = (c: WeddingContent): [string, string] => [c.groom.disp
 /** Xếp theo thời gian; lễ chưa có ngày nằm cuối. */
 export const sortedEvents = (events: WeddingEvent[]) =>
   [...events].sort((a, b) => `${a.date || "9999"}T${a.time || "99"}`.localeCompare(`${b.date || "9999"}T${b.time || "99"}`));
+
+/** Mốc chưa có giờ nằm cuối. `order` giữ nguyên chỗ trong lúc bộ chọn giờ đang mở. */
+export const sortedSchedule = (items: ScheduleItem[], order?: string[]) =>
+  [...items].sort((a, b) => (order ? order.indexOf(a.id) - order.indexOf(b.id) : (a.time || "99").localeCompare(b.time || "99")));

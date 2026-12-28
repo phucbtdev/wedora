@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { coverNames, eventHosts, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 import { CopyButton } from "./copy-button";
 import { plainText, type AlbumEdit, type EditText } from "./edit-text";
 import { EventItem } from "./event-item";
 import type { TemplateTheme } from "./theme";
+import { EventSchedule, StoryTimeline } from "./timeline";
 
 const title = "text-[34px] leading-[1.15]";
 
@@ -24,11 +25,12 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, rsvp, edit, eventOrder, album }: { content: WeddingContent; theme: TemplateTheme; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit }) {
+export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder, album }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
   const events = eventOrder ? [...content.events].sort((a, b) => eventOrder.indexOf(a.id) - eventOrder.indexOf(b.id)) : sortedEvents(content.events);
+  const scheduled = events.filter((e) => e.schedule.some((s) => edit || s.title.trim()));
   const story = content.story.filter((s) => edit || `${s.title}${s.text}`.trim());
   const gifts = content.gifts.filter((g) => edit || g.account.trim());
   const families = [
@@ -55,6 +57,12 @@ export function InvitationBody({ content, theme, rsvp, edit, eventOrder, album }
           </ul>
         </section>
       )}
+      {shown("schedule") && scheduled.length > 0 && (
+        <section className={`px-6 pt-5 pb-11 ${theme.page}`}>
+          <h2 className={`${title} ${theme.heading}`}>Lịch trình</h2>
+          {scheduled.map((e) => <EventSchedule key={e.id} event={e} theme={theme} Marker={Marker} order={eventOrder} edit={edit} />)}
+        </section>
+      )}
       {rsvp && (
         <section className={`px-6 py-11 ${theme.alt}`}>
           <h2 className={`mb-3 ${title} ${theme.heading} ${theme.altAccent}`}>Bạn sẽ đến chứ?</h2>
@@ -63,16 +71,8 @@ export function InvitationBody({ content, theme, rsvp, edit, eventOrder, album }
       )}
       {shown("story") && story.length > 0 && (
         <section className={`px-6 py-11 ${rsvp ? theme.page : theme.alt}`}>
-          <h2 className={`mb-6 ${title} ${theme.heading} ${rsvp ? theme.accent : theme.altAccent}`}>Chuyện của hai chúng tôi</h2>
-          <ol className="flex flex-col gap-7 wrap-break-word">
-            {story.map((s) => (
-              <li key={s.id} className="reveal">
-                <p className="text-base font-semibold">{text({ item: "story", id: s.id, field: "when" }, s.when)}</p>
-                <h3 className={`text-2xl leading-tight ${theme.heading}`}>{text({ item: "story", id: s.id, field: "title" }, s.title)}</h3>
-                <p className="mt-1.5 whitespace-pre-line">{text({ item: "story", id: s.id, field: "text" }, s.text)}</p>
-              </li>
-            ))}
-          </ol>
+          <h2 className={`mb-7 ${title} ${theme.heading} ${rsvp ? theme.accent : theme.altAccent} ${theme.timeline.layout === "center" ? "text-center" : ""}`}>Chuyện của hai chúng tôi</h2>
+          <StoryTimeline items={story} theme={theme} Marker={Marker} onAlt={!rsvp} edit={edit} />
         </section>
       )}
       {shown("photos") && (album || content.photos.length > 0) && (

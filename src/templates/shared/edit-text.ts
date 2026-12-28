@@ -6,11 +6,12 @@ export type TextTarget =
   | { item: "invitation" }
   | { item: "groom" | "bride"; field: "displayName" | "fullName" | "father" | "mother" | "hometown" | "rank" }
   | { item: "events"; id: string; field: "name" | "venue" | "address" }
+  | { item: "schedule"; eventId: string; id: string; field: "title" }
   | { item: "story"; id: string; field: "when" | "title" | "text" }
   | { item: "gifts"; id: string; field: "owner" | "bank" | "account" };
 
 /** Ngày hoặc giờ trên thiệp: hiện dạng đã trình bày, bấm vào thì chọn chứ không gõ. */
-export type DateTarget = { item: "weddingDate" } | { item: "events"; id: string; field: "date" | "time" };
+export type DateTarget = { item: "weddingDate" } | { item: "events"; id: string; field: "date" | "time" } | { item: "schedule"; eventId: string; id: string; field: "time" };
 
 /**
  * Trình sửa đưa vào để biến chữ thành ô sửa được. Thiệp của khách không truyền,

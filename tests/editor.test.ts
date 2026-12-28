@@ -11,7 +11,7 @@ const real = (): WeddingContent => ({
   groom: { displayName: "Khương", fullName: "Lê Khương", rank: "", father: "", mother: "", hometown: "" },
   bride: { displayName: "Vy", fullName: "Đỗ Vy", rank: "", father: "Ông Đỗ Tâm", mother: "", hometown: "Huế" },
   date: "2028-03-04",
-  events: [{ id: "x", name: "Tiệc cưới", host: "both", date: "2028-03-04", time: "18:00", venue: "Nhà hàng", address: "Huế" }],
+  events: [{ id: "x", name: "Tiệc cưới", host: "both", date: "2028-03-04", time: "18:00", venue: "Nhà hàng", address: "Huế", schedule: [] }],
 });
 
 describe("bắt đầu từ trang chủ", () => {

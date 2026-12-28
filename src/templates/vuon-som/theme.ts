@@ -7,5 +7,6 @@ export const vuonSomTheme: TemplateTheme = {
   accent: "text-[#1F3D29]",
   altAccent: "text-[#F9D772]",
   line: "border-[#8FAE7C]",
+  timeline: { layout: "path", line: "border-dashed border-[#6E9159]" },
   badge: { bride: "bg-[#FFF6D8] text-[#1F3D29]", groom: "bg-[#2F5237] text-[#EEF5E2]", both: "bg-[#F9C95C] text-[#1F3D29]" },
 };

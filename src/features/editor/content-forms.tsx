@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fullDate, lunarDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
-import { eventHosts, MAX_EVENTS, MAX_GIFTS, MAX_STORY, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
+import { eventHosts, MAX_EVENTS, MAX_GIFTS, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
 import { ChoiceField, TextAreaField, TextField } from "./fields";
 import { addItem, newId, patchItem, setContent, useRemoveItem } from "./use-content";
 
@@ -102,7 +102,7 @@ export function EventsForm({ content }: Props) {
             const id = newId();
             const last = sortedEvents(content.events).at(-1);
             setAdded(id);
-            addItem("events", { id, name: "", host: "both", date: last?.date ?? content.date, time: "", venue: "", address: "" });
+            addItem("events", { id, name: "", host: "both", date: last?.date ?? content.date, time: "", venue: "", address: "", schedule: [] });
           }}
         >
           <Plus aria-hidden="true" className="size-5" />Thêm lễ
@@ -129,25 +129,6 @@ export function InvitationForm({ content }: Props) {
     <>
       <TextAreaField label="Lời mời" value={content.invitation} onValue={set} />
       {!content.invitation.trim() && <Button variant="outline" className="self-start" onClick={() => set(sampleWedding.invitation)}>Dùng lời mời gợi ý</Button>}
-    </>
-  );
-}
-
-export function StoryForm({ content }: Props) {
-  const removeItem = useRemoveItem();
-  return (
-    <>
-      <ul className="flex flex-col gap-3">
-        {content.story.map((s, i) => (
-          <li key={s.id} className="flex flex-col gap-4 rounded-2xl bg-grouped p-4">
-            <TextField label="Thời gian" placeholder="Ví dụ: Mùa thu 2021" value={s.when} onValue={(when) => patchItem("story", s.id, { when })} />
-            <TextField label="Tiêu đề" value={s.title} onValue={(title) => patchItem("story", s.id, { title })} />
-            <TextAreaField label="Nội dung" value={s.text} onValue={(text) => patchItem("story", s.id, { text })} />
-            <Button variant="outline" className="self-start" onClick={() => removeItem("story", s, i, "một mốc")}><Trash2 aria-hidden="true" className="size-5" />Xoá mốc này</Button>
-          </li>
-        ))}
-      </ul>
-      <Button variant="outline" className="self-start" disabled={content.story.length >= MAX_STORY} onClick={() => addItem("story", { id: newId(), when: "", title: "", text: "" })}><Plus aria-hidden="true" className="size-5" />Thêm mốc thời gian</Button>
     </>
   );
 }

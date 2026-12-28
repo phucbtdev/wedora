@@ -202,7 +202,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 8. Bìa phải có hai dạng: tranh của mẫu, và khung cho ảnh cưới (`coverPhoto`). Chữ không nằm trực tiếp trên ảnh nếu không có nền đủ tương phản với mọi ảnh.
 9. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng. Nhạc hiện có do Wedora tự soạn (`scripts/compose-music.py`), chơi bằng bộ tiếng Fluid R3 giấy phép MIT.
 10. Hiệu ứng chỉ dùng CSS, tự dừng, không che nút bấm, tắt khi máy bật "giảm chuyển động", và cặp đôi tắt được. Không hiện dần chữ khi đang sửa.
-11. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
+11. Mỗi mẫu có dòng thời gian riêng cho lịch trình và chuyện tình yêu: cách bày và đường nối ở `theme.timeline`, hình đánh dấu mốc ở `marker.tsx`.
+12. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
@@ -211,6 +212,7 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 - [ ] Không có ảnh, một ảnh, và số ảnh tối đa
 - [ ] Phân biệt rõ lễ nhà trai, nhà gái và lễ chung mà không chỉ dựa vào màu
 - [ ] Một lễ và năm lễ; thiếu tên cha hoặc mẹ
+- [ ] Một mốc và nhiều mốc trên dòng thời gian, cả khi ẩn phần xác nhận tham dự (nền đổi màu)
 - [ ] Đủ dấu tiếng Việt
 - [ ] Đúng ở 360px, 390px và máy tính
 - [ ] Đọc rõ với người lớn tuổi: nội dung từ 16px

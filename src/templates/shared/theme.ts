@@ -9,5 +9,7 @@ export type TemplateTheme = {
   accent: string;
   altAccent: string;
   line: string;
+  /** Dòng thời gian: cách bày chuyện tình yêu, và màu, kiểu của đường nối */
+  timeline: { layout: "line" | "center" | "path"; line: string };
   badge: Record<WeddingEvent["host"], string>;
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { WeddingContent } from "@/lib/wedding";
+import type { ScheduleItem, WeddingContent } from "@/lib/wedding";
 import { updateDraft } from "./draft-store";
 
 export const setContent = (change: (c: WeddingContent) => WeddingContent) => updateDraft((d) => ({ ...d, changed: true, content: change(d.content) }));
@@ -19,6 +19,12 @@ export const addItem = <K extends ListKey>(key: K, item: Items[K]) => replaceLis
 
 export const patchItem = <K extends ListKey>(key: K, id: string, patch: Partial<Items[K]>) =>
   replaceList(key, (items) => items.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+export const setSchedule = (eventId: string, change: (items: ScheduleItem[]) => ScheduleItem[]) =>
+  replaceList("events", (events) => events.map((e) => (e.id === eventId ? { ...e, schedule: change(e.schedule) } : e)));
+
+export const patchScheduleItem = (eventId: string, id: string, patch: Partial<ScheduleItem>) =>
+  setSchedule(eventId, (items) => items.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
 export const moveItem = (key: ListKey, id: string, step: -1 | 1) =>
   replaceList(key, (items) => {
