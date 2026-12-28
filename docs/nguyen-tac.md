@@ -17,9 +17,9 @@
 |---|---|
 | Website, API | Next.js (App Router), React, TypeScript `strict` |
 | Giao diện | Tailwind CSS; shadcn/ui cho khu quản lý |
-| Dữ liệu, đăng nhập | Supabase (PostgreSQL) |
-| Ảnh | Cloudflare R2 |
-| Form, kiểm tra dữ liệu | React Hook Form, Zod |
+| Dữ liệu, đăng nhập | Supabase (PostgreSQL); đăng nhập bằng Google |
+| Ảnh | Supabase Storage; chuyển sang Cloudflare R2 khi băng thông ảnh tốn kém. Cơ sở dữ liệu chỉ lưu mã ảnh nên chuyển được mà không sửa nội dung |
+| Form, kiểm tra dữ liệu | Zod; React Hook Form cho form dài có nút gửi. Trình sửa thiệp tự lưu từng thay đổi nên không dùng |
 | Kiểm thử | Vitest, Playwright |
 | Gói phụ thuộc | npm, luôn commit `package-lock.json` |
 
@@ -88,6 +88,7 @@ Từ dùng thống nhất:
 
 - Mọi bảng **phải** bật Row Level Security và có chính sách theo `wedding_id`.
 - Mọi dữ liệu từ bên ngoài (form, URL, webhook) **phải** được kiểm tra bằng Zod **ở máy chủ**. Kiểm tra ở trình duyệt chỉ để báo lỗi sớm.
+- Trình duyệt không gọi thẳng Supabase. Đọc và ghi đi qua máy chủ Wedora; riêng ảnh tải lên bằng link ký sẵn do máy chủ cấp.
 - Mỗi thao tác ghi **phải** tự kiểm tra quyền ở máy chủ. Ẩn nút không phải là phân quyền.
 - Khoá bí mật chỉ ở biến môi trường của máy chủ. Không đặt trong biến `NEXT_PUBLIC_*`, không commit `.env`.
 - Mã trong link khách mời phải ngẫu nhiên, không đoán được; không dùng số thứ tự hay số điện thoại.

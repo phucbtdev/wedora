@@ -98,6 +98,10 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 | Giao diện | Mẫu, bộ màu, phông, nhạc, ẩn/hiện và thứ tự các phần | Có mặc định |
 
 - Âm lịch tự tính theo ngày dương; cặp đôi sửa lại được.
+- **Đã làm (bản dùng thử):** mọi phần ở trên, trừ ảnh bìa, ảnh QR, sửa tay âm lịch, bộ màu, phông, nhạc và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
+- **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách trả lời, đăng xuất.
+- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
+- **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
 - Sửa thiệp đã xuất bản: thay đổi nằm ở bản nháp, chỉ hiện với khách khi bấm **Cập nhật thiệp**.
 - Đổi đường link thì link cũ vẫn mở được.
@@ -123,6 +127,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách có link riêng sửa được câu trả lời đến hạn cặp đôi đặt.
 - Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
 - Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
+- **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang `/khach-moi` có tổng số người từng lễ theo bên, lọc, xoá có hoàn tác và tải file CSV mở bằng Excel.
+- **Chưa làm:** link riêng từng khách, ghép câu trả lời với danh sách khách, thông báo khi có câu trả lời mới, lời chúc.
 
 ### 6.6 Tổng quan
 

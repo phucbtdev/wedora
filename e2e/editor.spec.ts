@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const openSection = (page: Page, name: string) => page.locator("summary", { has: page.getByRole("heading", { name, exact: true }) }).click();
+const showInvitation = async (page: Page) => {
+  const tab = page.getByRole("button", { name: "Xem", exact: true });
+  if (await tab.isVisible()) await tab.click();
+};
+const showForm = async (page: Page) => {
+  const tab = page.getByRole("button", { name: "Sửa", exact: true }).first();
+  if (await page.getByRole("group", { name: "Chế độ" }).isVisible()) await tab.click();
+};
+const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
+
+test("mang tên từ trang chủ, đổi mẫu và tải lại vẫn giữ nội dung", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Chú rể").fill("Khương");
+  await page.getByRole("link", { name: "Dùng mẫu Vườn Sớm" }).click();
+  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+  await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Khương");
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Thuỷ Nghiêng");
+  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  await saved(page);
+  await page.reload();
+  await saved(page);
+  await expect(page.getByRole("radio", { name: /Rượu Vang/ })).toBeChecked();
+  await showInvitation(page);
+  await expect(invitation(page)).toContainText("Khương & Thuỷ Nghiêng");
+});
+
+test("nhập tên ở trang chủ không ghi đè tên đã sửa", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await page.getByLabel("Tên chú rể trên bìa").fill("Tâm");
+  await saved(page);
+  await page.goto("/");
+  await page.getByLabel("Chú rể").fill("Người khác");
+  await page.getByRole("link", { name: "Dùng mẫu Song Hỷ" }).click();
+  await saved(page);
+  await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Tâm");
+});
+
+test("thêm lễ, xoá lễ và hoàn tác", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await openSection(page, "Lễ và tiệc");
+  await page.getByRole("button", { name: "Thêm lễ" }).click();
+  const added = page.locator("#phan-events li").last();
+  await added.getByLabel("Tên lễ").fill("Tiệc báo hỷ");
+  await added.getByLabel("Giờ").fill("11:30");
+  await added.getByLabel("Địa chỉ").fill("Huế");
+  await added.getByRole("button", { name: "Xoá lễ này" }).click();
+  await expect(page.locator("#phan-events li")).toHaveCount(3);
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(page.locator("#phan-events li")).toHaveCount(4);
+  await saved(page);
+  await showInvitation(page);
+  await expect(invitation(page).getByRole("heading", { name: "Tiệc báo hỷ" })).toBeVisible();
+});
+
+test("ảnh được nén, lưu lại và báo khi không đọc được", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 3000; c.height = 2000;
+    c.getContext("2d")!.fillRect(0, 0, 3000, 2000);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  await openSection(page, "Album");
+  await page.getByLabel("Chọn ảnh cưới").setInputFiles([
+    { name: "anh.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") },
+    { name: "hong.png", mimeType: "image/png", buffer: Buffer.from("không phải ảnh") },
+  ]);
+  await expect(page.locator("#phan-photos").getByRole("alert")).toContainText("Không đọc được hong.png");
+  await saved(page);
+  await page.reload();
+  await saved(page);
+  await showInvitation(page);
+  await expect(invitation(page).getByRole("img", { name: "Ảnh cưới 1" })).toHaveAttribute("width", "1600");
+});
+
+test("ẩn phần gia đình, số tài khoản chỉ hiện khi bấm", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await openSection(page, "Gia đình hai bên");
+  await page.locator("#phan-families").getByLabel("Hiện phần này trên thiệp").uncheck();
+  await openSection(page, "Mừng cưới");
+  await page.getByRole("button", { name: "Thêm tài khoản" }).click();
+  await page.getByLabel("Chủ tài khoản").fill("NGUYEN VAN A");
+  await page.getByLabel("Ngân hàng").fill("Ngân hàng thử");
+  await page.getByLabel("Số tài khoản").fill("000 111 222");
+  await showInvitation(page);
+  await expect(invitation(page)).not.toContainText("Ông Trần Văn Bình");
+  await expect(page.getByText("000 111 222")).toBeHidden();
+  await page.getByText("Xem thông tin chuyển khoản").click();
+  await expect(page.getByText("000 111 222")).toBeVisible();
+});
+
+test("kiểm tra thiệp đưa tới đúng phần cần sửa", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await showInvitation(page);
+  await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Nhà gái: vẫn còn thông tin mẫu" }).getByRole("button", { name: "Sửa" }).click();
+  await expect(page.locator("#phan-families").getByLabel("Cha").first()).toBeInViewport();
+});
+
+test("không cuộn ngang khi mở hết các phần, kể cả tên dài", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await page.getByLabel("Tên chú rể trên bìa").fill("Nguyễn Hoàng Phước Khương");
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Công Tằng Tôn Nữ Thuỷ Nghiêng");
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+  const overflow = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  for (const name of ["Song Hỷ", "Rượu Vang", "Vườn Sớm"]) {
+    await showForm(page);
+    await page.locator("label", { hasText: name }).click();
+    await showInvitation(page);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    const cut = await invitation(page).evaluate((a) => {
+      const box = a.getBoundingClientRect();
+      return [...a.querySelectorAll("p, span, h2, h3, a")].filter((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const t = r.getBoundingClientRect();
+        return t.width > 0 && (t.left < box.left - 1 || t.right > box.right + 1);
+      }).map((el) => el.textContent);
+    });
+    expect(cut, name).toEqual([]);
+  }
+});

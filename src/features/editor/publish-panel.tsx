@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useId, useState, useTransition } from "react";
+import { GoogleSignIn } from "@/features/publish/google-sign-in";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
+import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
+import { slugSchema, suggestSlug } from "@/lib/slug";
+import { findTemplate } from "@/templates";
+import type { Draft } from "./draft";
+import { flush, updateDraft } from "./draft-store";
+import { IssueList } from "./issue-list";
+import type { EditorSection, Issue } from "./issues";
+import { publishDraft } from "./publish-draft";
+import { ShareLink } from "./share-link";
+
+type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void };
+type Published = Extract<Account, { state: "signed-in" }>["published"];
+
+const NETWORK_ERROR = "Không kết nối được máy chủ. Nội dung vẫn còn trên máy này; hãy kiểm tra mạng rồi thử lại.";
+
+export function PublishPanel({ draft, issues, onGoTo }: Props) {
+  const [account, setAccount] = useState<Account | "loading" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    refreshAccount().then((a) => active && setAccount(a), () => active && setAccount("error"));
+    return () => { active = false; };
+  }, [attempt]);
+
+  // Header cũng phải biết thay đổi vừa xảy ra trong hộp này.
+  const update = (next: Account) => { setAccount(next); shareAccount(next); };
+
+  if (account === "loading") return <p role="status" className="mt-4">Đang kiểm tra tài khoản…</p>;
+  if (account === "error") {
+    return (
+      <div role="alert" className="mt-4">
+        <p>{NETWORK_ERROR}</p>
+        <Button variant="outline" className="mt-3" onClick={() => { setAccount("loading"); setAttempt((n) => n + 1); }}>Thử lại</Button>
+      </div>
+    );
+  }
+  if (account.state === "unavailable") {
+    return (
+      <div className="mt-4 flex flex-col gap-4">
+        <p>Wedora chưa mở phần xuất bản. Bản nháp vẫn được lưu trên trình duyệt này.</p>
+        {issues.length > 0 && <IssueList issues={issues} onGoTo={onGoTo} />}
+      </div>
+    );
+  }
+  if (account.state === "signed-out") {
+    return (
+      <div className="mt-4 flex flex-col gap-4">
+        <p>Đăng nhập để giữ đường link thiệp và sửa lại khi cần. Nội dung bạn đã nhập vẫn còn nguyên.</p>
+        <GoogleSignIn before={async () => ((await flush()) ? "" : "Bản nháp chưa lưu được trên máy này nên chưa thể rời trang. Hãy thử lưu lại trước.")} />
+        {issues.length > 0 && <div><h3 className="mb-2 font-semibold">Còn {issues.length} chỗ nên xem lại</h3><IssueList issues={issues} onGoTo={onGoTo} /></div>}
+      </div>
+    );
+  }
+  return (
+    <SignedIn
+      email={account.email}
+      published={account.published}
+      draft={draft}
+      issues={issues}
+      onGoTo={onGoTo}
+      onPublished={(published) => update({ ...account, published })}
+      onReload={() => setAttempt((n) => n + 1)}
+      onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
+    />
+  );
+}
+
+type SignedInProps = Props & { email: string; published: Published; onPublished: (p: Published) => void; onReload: () => void; onSignOut: () => Promise<void> };
+
+function SignedIn({ email, published, draft, issues, onGoTo, onPublished, onReload, onSignOut }: SignedInProps) {
+  const slugId = useId();
+  const { content } = draft;
+  const [slug, setSlug] = useState(published?.slug ?? suggestSlug(content.bride.displayName, content.groom.displayName));
+  const [error, setError] = useState<{ message: string; slug?: boolean } | null>(null);
+  const [progress, setProgress] = useState("");
+  const [replace, setReplace] = useState(false);
+  const [done, setDone] = useState(false);
+  const [pending, start] = useTransition();
+
+  // Bản trên máy này không nối tiếp bản đã xuất bản: người dùng phải tự chọn giữ bản nào.
+  const conflict = published !== null && (draft.published?.weddingId !== published.weddingId || draft.published.revision !== published.revision);
+  const template = findTemplate(draft.templateId);
+  const required = issues.filter((i) => i.required);
+
+  const run = (task: () => Promise<void>) =>
+    start(async () => {
+      setError(null);
+      try {
+        await task();
+      } catch {
+        setError({ message: NETWORK_ERROR });
+      } finally {
+        setProgress("");
+      }
+    });
+
+  const submit = () => {
+    const valid = slugSchema.safeParse(slug);
+    if (!valid.success) return setError({ message: valid.error.issues[0]!.message, slug: true });
+    run(async () => {
+      const base = published && { weddingId: published.weddingId, revision: published.revision };
+      const result = await publishDraft(valid.data, base, setProgress);
+      if (result.ok) {
+        setSlug(result.slug);
+        setDone(true);
+        setReplace(false);
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true });
+        return;
+      }
+      setError({ message: result.message, slug: result.reason === "slug" });
+      if (result.suggestion) setSlug(result.suggestion);
+      if (result.reason === "conflict") onReload();
+    });
+  };
+
+  const openPublished = () =>
+    run(async () => {
+      const result = await loadPublished();
+      if (!result.ok) return setError({ message: result.message });
+      const { templateId, weddingId, revision } = result;
+      updateDraft(() => ({ templateId, content: result.content, published: { weddingId, revision }, changed: false }));
+      onPublished(published && { ...published, revision });
+    });
+
+  const toggleVisible = () =>
+    run(async () => {
+      if (!published) return;
+      const result = await changeVisibility(!published.visible);
+      if (!result.ok) return setError({ message: result.message });
+      setDone(false);
+      onPublished({ ...published, visible: !published.visible });
+    });
+
+  return (
+    <div className="mt-2 flex flex-col gap-5">
+      <p className="text-sm text-muted-foreground">
+        Đang dùng tài khoản {email}.{" "}
+        <button type="button" disabled={pending} className="min-h-11 font-medium text-primary underline underline-offset-4" onClick={() => run(onSignOut)}>Đăng xuất</button>
+      </p>
+
+      {done && <p role="status" className="font-semibold text-success">Thiệp đã lên mạng. Khách mở link là xem được ngay.</p>}
+      {published && (published.visible ? <ShareLink slug={published.slug} /> : <p>Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
+
+      {conflict && !replace ? (
+        <div className="flex flex-col gap-3">
+          <p>Tài khoản này đã có một thiệp, và bản trên máy này <strong className="font-semibold">không phải</strong> bản mới nhất. Bạn muốn dùng bản nào?</p>
+          <Button onClick={openPublished} disabled={pending}>Sửa tiếp thiệp đã xuất bản</Button>
+          <p className="text-sm text-muted-foreground">Nội dung đang có trên máy này sẽ bị thay.</p>
+          <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
+          <p className="text-sm text-muted-foreground">Khách sẽ thấy bản này sau khi bạn bấm xuất bản.</p>
+        </div>
+      ) : !template.free ? (
+        <p>Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
+      ) : (
+        <>
+          {issues.length > 0 && (
+            <div>
+              <h3 className="mb-2 font-semibold">{required.length > 0 ? "Cần sửa trước khi xuất bản" : `Còn ${issues.length} chỗ nên xem lại`}</h3>
+              <IssueList issues={issues} onGoTo={onGoTo} />
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={slugId}>Đường link thiệp</Label>
+            <Input id={slugId} value={slug} maxLength={60} autoCapitalize="none" autoComplete="off" spellCheck={false} onChange={(e) => setSlug(e.target.value)} aria-invalid={error?.slug || undefined} aria-describedby={`${slugId}-hint`} />
+            <p id={`${slugId}-hint`} className="text-sm wrap-break-word text-muted-foreground">
+              {window.location.host}/{slug.trim().toLowerCase() || "ten-hai-ban"}
+              {published && ". Đổi đường link thì link cũ vẫn mở được."}
+            </p>
+          </div>
+          {published?.visible && !conflict && !draft.changed && slug === published.slug && !done && <p className="text-muted-foreground">Khách đang thấy đúng nội dung này.</p>}
+          <Button size="lg" onClick={submit} disabled={pending || required.length > 0} className="self-start">
+            {pending && progress ? progress : published ? "Cập nhật thiệp" : "Xuất bản thiệp"}
+          </Button>
+        </>
+      )}
+
+      {error && <p role="alert" className="font-medium text-destructive">{error.message}</p>}
+      {published && !conflict && (
+        <div className="border-t border-border pt-4">
+          <Button variant="outline" onClick={toggleVisible} disabled={pending}>{published.visible ? "Tạm ẩn thiệp" : "Hiện lại thiệp"}</Button>
+          {published.visible && <p className="mt-2 text-sm text-muted-foreground">Khách sẽ không xem được cho đến khi bạn hiện lại.</p>}
+        </div>
+      )}
+    </div>
+  );
+}

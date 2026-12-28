@@ -1,0 +1,135 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { slugSchema, suggestSlug } from "@/lib/slug";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { readProfile } from "@/lib/supabase/profile";
+import { createSessionClient } from "@/lib/supabase/session";
+import { currentUser } from "@/lib/supabase/user";
+import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
+import { templates } from "@/templates";
+import {
+  createPhotoUpload, deletePhotos, ensureWedding, findWeddingByOwner, listPhotoKeys, savePublished, setVisible, withPhotoUrls,
+  type PhotoUpload,
+} from "./repository";
+
+export type Account =
+  | { state: "unavailable" }
+  | { state: "signed-out" }
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; published: { weddingId: string; revision: number; slug: string; visible: boolean } | null };
+
+export async function getAccount(): Promise<Account> {
+  if (!isSupabaseConfigured()) return { state: "unavailable" };
+  const user = await currentUser();
+  if (!user) return { state: "signed-out" };
+  const w = await findWeddingByOwner(user.id);
+  return {
+    state: "signed-in",
+    email: user.email ?? "",
+    ...readProfile(user.user_metadata),
+    published: w && w.revision > 0 && w.slug ? { weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible } : null,
+  };
+}
+
+export async function signInWithGoogle() {
+  if (!isSupabaseConfigured()) redirect("/dang-nhap");
+  const origin = (await headers()).get("origin");
+  if (!origin) redirect("/dang-nhap?loi=1");
+  const { data, error } = await (await createSessionClient()).auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback` },
+  });
+  redirect(error || !data.url ? "/dang-nhap?loi=1" : data.url);
+}
+
+export async function signOut() {
+  if (isSupabaseConfigured()) await (await createSessionClient()).auth.signOut({ scope: "local" });
+}
+
+const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy đăng nhập lại; nội dung của bạn vẫn còn trên máy này.";
+type Failure = { ok: false; message: string };
+
+/** Mã ảnh nào đã có trên máy chủ, và link tải lên cho những ảnh còn thiếu. */
+export async function preparePhotos(input: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS).safeParse(input);
+  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa ${MAX_PHOTOS} ảnh.` };
+  const wedding = await ensureWedding(user.id);
+  const stored = await listPhotoKeys(wedding.id);
+  const missing = keys.data.filter((k) => k === null || !stored.has(k));
+  return { ok: true, existing: [...stored], uploads: await Promise.all(missing.map(() => createPhotoUpload(wedding.id))) };
+}
+
+const publishSchema = z.object({
+  slug: slugSchema,
+  templateId: z.string(),
+  base: z.object({ weddingId: z.uuid(), revision: z.int().positive() }).nullable(),
+  content: publishedContentSchema,
+});
+
+export type PublishResult =
+  | { ok: true; weddingId: string; revision: number; slug: string }
+  | (Failure & { reason?: "slug" | "conflict"; suggestion?: string });
+
+export async function publish(input: unknown): Promise<PublishResult> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+
+  const parsed = publishSchema.safeParse(input);
+  if (!parsed.success) {
+    const slugIssue = parsed.error.issues.find((i) => i.path[0] === "slug");
+    return slugIssue ? { ok: false, reason: "slug", message: slugIssue.message } : { ok: false, message: "Có thông tin chưa hợp lệ. Hãy tải lại trang rồi thử lại." };
+  }
+  const { slug, templateId, base, content } = parsed.data;
+
+  const template = templates.find((t) => t.id === templateId);
+  if (!template) return { ok: false, message: "Mẫu này không còn nữa. Hãy chọn mẫu khác." };
+  if (!template.free) return { ok: false, message: `Mẫu ${template.name} thuộc gói trả phí và chưa mở thanh toán. Hãy chọn mẫu Song Hỷ để xuất bản.` };
+  if (!content.groom.displayName.trim() || !content.bride.displayName.trim() || !content.date || content.events.length === 0) {
+    return { ok: false, message: "Thiệp cần có tên hai bạn, ngày cưới và ít nhất một lễ." };
+  }
+
+  const wedding = await ensureWedding(user.id);
+  const conflict = { ok: false, reason: "conflict", message: "Tài khoản này đã có thiệp mới hơn bản trên máy này." } as const;
+  if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
+
+  const stored = await listPhotoKeys(wedding.id);
+  if (content.photos.some((p) => !stored.has(p.key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
+
+  const result = await savePublished({ ownerId: user.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
+  switch (result.status) {
+    case "conflict":
+      return conflict;
+    case "slug_taken": {
+      const suggestion = suggestSlug(content.bride.displayName, content.groom.displayName, content.date);
+      return { ok: false, reason: "slug", message: "Cặp đôi khác đã dùng đường link này. Hãy chọn đường link khác.", suggestion: suggestion !== slug ? suggestion : "" };
+    }
+    case "too_many_slugs":
+      return { ok: false, reason: "slug", message: "Thiệp này đã đổi đường link 10 lần. Hãy dùng lại một đường link cũ." };
+    case "not_found":
+      return { ok: false, message: "Không tìm thấy đám cưới. Hãy tải lại trang rồi thử lại." };
+  }
+
+  const used = new Set(content.photos.map((p) => p.key));
+  // Thiệp đã lên mạng rồi; dọn ảnh cũ không thành thì lần xuất bản sau dọn tiếp.
+  await deletePhotos(wedding.id, [...stored].filter((k) => !used.has(k))).catch((e: unknown) => console.error("Không dọn được ảnh cũ", e));
+  return { ok: true, weddingId: wedding.id, revision: result.revision, slug };
+}
+
+export async function loadPublished(): Promise<Failure | { ok: true; templateId: string; content: WeddingContent; weddingId: string; revision: number }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  const w = await findWeddingByOwner(user.id);
+  if (!w || w.revision === 0 || !w.template_id) return { ok: false, message: "Tài khoản này chưa có thiệp đã xuất bản." };
+  return { ok: true, templateId: w.template_id, content: withPhotoUrls(w.id, publishedContentSchema.parse(w.content)), weddingId: w.id, revision: w.revision };
+}
+
+export async function changeVisibility(visible: unknown): Promise<Failure | { ok: true }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  await setVisible(user.id, z.boolean().parse(visible));
+  return { ok: true };
+}
