@@ -71,7 +71,7 @@ export function Editor() {
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
           </div>
-          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Khách trả lời</Link>}</AccountMenu></div>
+          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
         </div>
         {status === "error" && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2 text-destructive lg:px-6">

@@ -103,9 +103,9 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, câu chuyện, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link qua Zalo, Messenger có ảnh bìa bên trái, tên và ngày bên phải; không có ảnh bìa thì chỉ có tên và ngày.
 - **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Bật nhạc** mới phát. Chưa cho tải nhạc riêng lên vì vướng bản quyền.
-- **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách trả lời, đăng xuất.
+- **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
 - **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
-- **Đã làm (link thiệp):** nút **Sao chép link** ở đầu trang sửa thiệp, trang khách trả lời, menu tài khoản và hộp xuất bản. Máy có bảng chia sẻ thì có thêm nút **Gửi link** để chọn thẳng Zalo, Messenger. Thiệp chưa xuất bản hoặc đang tạm ẩn thì không hiện.
+- **Đã làm (link thiệp):** nút **Sao chép link** ở đầu trang sửa thiệp, trang khách mời, menu tài khoản và hộp xuất bản. Máy có bảng chia sẻ thì có thêm nút **Gửi link** để chọn thẳng Zalo, Messenger. Thiệp chưa xuất bản hoặc đang tạm ẩn thì không hiện.
 - **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
 - Sửa thiệp đã xuất bản: thay đổi nằm ở bản nháp, chỉ hiện với khách khi bấm **Cập nhật thiệp**.
@@ -132,7 +132,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách có link riêng sửa được câu trả lời đến hạn cặp đôi đặt.
 - Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
 - Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
-- **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang `/khach-moi` có tổng số người từng lễ theo bên, lọc, xoá có hoàn tác và tải file CSV mở bằng Excel.
+- **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang Khách mời (`/khach-moi`) có tổng số người từng lễ theo bên, lọc theo câu trả lời và theo nhà, bấm vào khách để xem chi tiết, xoá có hoàn tác và tải file CSV mở bằng Excel.
 - **Chưa làm:** link riêng từng khách, ghép câu trả lời với danh sách khách, thông báo khi có câu trả lời mới, lời chúc.
 
 ### 6.6 Tổng quan

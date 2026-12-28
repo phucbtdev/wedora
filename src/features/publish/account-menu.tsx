@@ -74,7 +74,7 @@ function Menu({ account }: { account: SignedIn }) {
             <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp</Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}
-            {published && <li><Link href="/khach-moi" className={item}>Khách trả lời</Link></li>}
+            {published && <li><Link href="/khach-moi" className={item}>Khách mời</Link></li>}
             {account.admin && <li><Link href="/quan-tri" className={item}>Quản trị Wedora</Link></li>}
             <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={leave} className={item}>Đăng xuất</button></li>
           </ul>

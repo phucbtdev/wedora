@@ -24,7 +24,7 @@ test("đăng nhập rồi thì header hiện ảnh đại diện và menu, đăn
   await expect(page.getByText("Nguyễn Thuỷ", { exact: true })).toBeVisible();
   await expect(page.getByText(user.email)).toBeVisible();
   // Chưa xuất bản nên chưa có thiệp và câu trả lời để xem.
-  await expect(page.getByRole("banner").getByRole("link", { name: "Khách trả lời" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Khách mời" })).toHaveCount(0);
   await noSideScroll(page);
   await page.keyboard.press("Escape");
   await expect(page.getByText(user.email)).toHaveCount(0);

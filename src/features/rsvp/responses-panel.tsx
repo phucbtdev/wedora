@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { MyShareLink } from "@/features/publish/share-link";
+import { Skeleton } from "@/components/ui/skeleton";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
 import { ResponseList } from "./response-list";
+import { ResponsesMenu } from "./responses-menu";
+import { ResponsesSummary } from "./responses-summary";
 import type { RsvpResponse } from "./schema";
 import { eventTotals, toCsv } from "./summary";
 
@@ -14,6 +16,13 @@ const message = {
   "signed-out": { text: "Hãy đăng nhập để xem khách nào sẽ đến.", href: "/dang-nhap", action: "Đăng nhập" },
   unpublished: { text: "Bạn chưa xuất bản thiệp nên chưa có ai trả lời. Xuất bản rồi gửi link cho khách, câu trả lời sẽ hiện ở đây.", href: "/tao-thiep", action: "Mở trình sửa thiệp" },
 };
+
+const notice = "rounded-3xl bg-background p-5";
+const columns = "grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start";
+
+const Title = ({ children }: { children?: ReactNode }) => (
+  <div className="mb-4 flex min-h-11 items-center justify-between gap-3 pl-1"><h1 className="text-title font-semibold">Khách mời</h1>{children}</div>
+);
 
 export function ResponsesPanel() {
   const [data, setData] = useState<ResponsesResult | "loading" | "error">("loading");
@@ -25,22 +34,35 @@ export function ResponsesPanel() {
   }, [attempt]);
   const reload = () => setAttempt((n) => n + 1);
 
-  if (data === "loading") return <p role="status" className="mt-6">Đang tải câu trả lời…</p>;
+  if (data === "loading") {
+    return (
+      <>
+        <Title />
+        <div role="status" className={columns}><span className="sr-only">Đang tải câu trả lời…</span><Skeleton className="h-52 rounded-3xl" /><Skeleton className="h-80 rounded-3xl" /></div>
+      </>
+    );
+  }
   if (data === "error") {
     return (
-      <div role="alert" className="mt-6">
-        <p>Không tải được câu trả lời. Hãy kiểm tra mạng rồi thử lại.</p>
-        <Button className="mt-4" onClick={() => { setData("loading"); reload(); }}>Thử lại</Button>
-      </div>
+      <>
+        <Title />
+        <div role="alert" className={notice}>
+          <p>Không tải được câu trả lời. Hãy kiểm tra mạng rồi thử lại.</p>
+          <Button className="mt-4 rounded-full" onClick={() => { setData("loading"); reload(); }}>Thử lại</Button>
+        </div>
+      </>
     );
   }
   if (data.state !== "ready") {
     const { text, href, action } = message[data.state];
     return (
-      <div className="mt-6">
-        <p className="max-w-lg">{text}</p>
-        <Button asChild className="mt-4"><Link href={href}>{action}</Link></Button>
-      </div>
+      <>
+        <Title />
+        <div className={notice}>
+          <p className="max-w-lg">{text}</p>
+          <Button asChild className="mt-4 rounded-full"><Link href={href}>{action}</Link></Button>
+        </div>
+      </>
     );
   }
   return <Responses data={data} onReload={reload} onChange={(responses) => setData({ ...data, responses })} />;
@@ -67,38 +89,24 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const totals = eventTotals(events, responses);
-  const declined = responses.filter((r) => !r.attending).length;
-
   return (
     <>
-      <p className="mt-2 text-muted-foreground">{responses.length} câu trả lời, trong đó {declined} người báo không đến được.</p>
-      <MyShareLink />
-      <section aria-label="Số người đến từng lễ" className="mt-6">
-        <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
-          {totals.map((t) => (
-            <li key={t.id} className="rounded-xl border border-border p-4">
-              <h2 className="font-semibold wrap-break-word">{t.name}</h2>
-              <p className="mt-1"><span className="text-title font-semibold">{t.total}</span> người</p>
-              <p className="text-sm text-muted-foreground">Nhà trai {t.groom}, nhà gái {t.bride}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button variant="outline" onClick={onReload}>Tải câu trả lời mới</Button>
-        {responses.length > 0 && <Button variant="outline" onClick={download}>Tải file cho Excel</Button>}
-        <Button asChild variant="outline"><Link href="/tao-thiep">Sửa thiệp</Link></Button>
+      <Title><ResponsesMenu onReload={onReload} onDownload={responses.length > 0 ? download : undefined} /></Title>
+      {error && <p role="alert" className="mb-4 rounded-3xl bg-background p-5 font-medium text-destructive">{error}</p>}
+      <div className={columns}>
+        <ResponsesSummary responses={responses} totals={eventTotals(events, responses)} />
+        {responses.length === 0 ? (
+          <div className={notice}>
+            <p className="font-semibold">Chưa có khách nào trả lời</p>
+            <p className="mt-1 text-muted-foreground">Hãy gửi link thiệp cho khách qua Zalo hoặc Messenger. Câu trả lời sẽ hiện ở đây.</p>
+          </div>
+        ) : (
+          <ResponseList events={events} responses={responses} onDelete={(r) => setDeleted(r, true)} />
+        )}
       </div>
-      {error && <p role="alert" className="mt-4 font-medium text-destructive">{error}</p>}
-      {responses.length === 0 ? (
-        <p className="mt-8">Chưa có khách nào trả lời. Hãy sao chép link thiệp ở trên rồi gửi cho khách qua Zalo hoặc Messenger.</p>
-      ) : (
-        <ResponseList events={events} responses={responses} onDelete={(r) => setDeleted(r, true)} />
-      )}
-      <div role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-32px)]">
+      <div role="status" className="fixed inset-x-4 bottom-28 z-30 md:bottom-6 mx-auto w-fit max-w-[calc(100%-32px)]">
         {removed && (
-          <div className="flex items-center gap-2 rounded-lg bg-foreground py-1 pr-1 pl-4 text-background shadow-lg">
+          <div className="flex items-center gap-2 rounded-3xl bg-foreground py-1 pr-2 pl-5 text-background shadow-lg">
             <p className="min-w-0 wrap-break-word">Đã xoá câu trả lời của {removed.guestName}.</p>
             <button type="button" className="min-h-11 shrink-0 px-3 font-semibold underline underline-offset-4" onClick={() => setDeleted(removed, false)}>Hoàn tác</button>
             <button type="button" className="min-h-11 shrink-0 px-3" onClick={() => setRemoved(null)}>Đóng</button>

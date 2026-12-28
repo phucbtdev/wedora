@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { sampleWedding } from "../src/lib/sample-wedding";
 import type { PublishedContent } from "../src/lib/wedding";
 import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
@@ -23,6 +23,14 @@ async function answer(page: Page, name: string, side: "Nhà trai" | "Nhà gái")
   await page.getByLabel("Tên của bạn").fill(name);
   await page.getByRole("group", { name: "Bạn là khách của" }).getByText(side).click();
 }
+/** Thẻ `body` cắt phần tràn nên `scrollWidth` không cho biết nội dung có bị khuất bên phải hay không. */
+const expectNothingCutOff = async (page: Page) =>
+  expect(await page.locator("main").evaluate((main) => [...main.querySelectorAll("*:not(.sr-only)")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.outerHTML.slice(0, 80)))).toEqual([]);
+/** Đưa ra giữa màn hình trước khi bấm, vì thanh tab nằm đè lên phần dưới. */
+async function tap(target: Locator) {
+  await target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await target.click();
+}
 const send = (page: Page) => page.getByRole("button", { name: "Gửi câu trả lời" }).click();
 
 test("khách trả lời không cần tài khoản, mở lại sửa được, cặp đôi thấy đúng tổng số", async ({ page, browser }) => {
@@ -38,7 +46,7 @@ test("khách trả lời không cần tài khoản, mở lại sửa được, c
   await page.getByRole("checkbox", { name: /Tiệc cưới/ }).check();
   await page.getByRole("button", { name: "Thêm một người" }).click();
   await page.getByRole("button", { name: "Thêm một người" }).click();
-  await page.getByLabel(/Ghi chú/).fill("Một người ăn chay");
+  await page.getByLabel(/Ghi chú/).fill("Một người ăn chay, một bé ba tuổi cần ghế trẻ em, xin ngồi gần cửa ra vào");
   await send(page);
   await expect(page.getByText("Cảm ơn Cô Hạnh!")).toBeVisible();
 
@@ -61,13 +69,41 @@ test("khách trả lời không cần tài khoản, mở lại sửa được, c
   await signIn(context, owner);
   const couple = await context.newPage();
   await couple.goto("/khach-moi");
-  await expect(couple.getByText("2 câu trả lời, trong đó 1 người")).toBeVisible();
-  const totals = couple.getByRole("region", { name: "Số người đến từng lễ" }).getByRole("listitem");
-  await expect(totals).toHaveText([/Lễ vu quy0 người/, /Lễ thành hôn0 người/, /Tiệc cưới2 người.*Nhà trai 0, nhà gái 2/]);
+  await expect(couple.getByText("2 câu trả lời, 1 khách báo bận")).toBeVisible();
+  const totals = couple.getByRole("region", { name: "Số người theo lễ" }).getByRole("listitem");
+  await expect(totals).toHaveText([/Lễ vu quy.*0 người/, /Lễ thành hôn.*0 người/, /Tiệc cưới.*Nhà trai 0, nhà gái 2.*2 người/]);
   await expect(couple.getByText("Ghi chú: Một người ăn chay")).toBeVisible();
-  expect(await couple.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expectNothingCutOff(couple);
 
-  await couple.getByRole("button", { name: "Xoá câu trả lời của Cô Hạnh" }).click();
+  const guest = couple.getByRole("button", { name: /Cô Hạnh/ });
+  const declined = couple.getByRole("button", { name: /HYPERLINK/ });
+  await tap(couple.getByRole("button", { name: "Báo bận", exact: true }));
+  await expect(declined).toBeVisible();
+  await expect(guest).toHaveCount(0);
+  await couple.getByLabel("Khách của").selectOption("bride");
+  await expect(couple.getByText("Không có câu trả lời nào trong nhóm này")).toBeVisible();
+  await tap(couple.getByRole("button", { name: "Tất cả", exact: true }));
+  await expect(guest).toBeVisible();
+  await expect(declined).toHaveCount(0);
+
+  const sheet = couple.getByRole("dialog");
+  await tap(guest);
+  await expect(sheet).toContainText("Tham dựTiệc cưới");
+  await expect(sheet).toContainText("Khách củaNhà gái");
+  await expect(sheet).toContainText("Một người ăn chay");
+  await couple.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(guest).toBeFocused();
+
+  await couple.getByRole("button", { name: "Việc khác" }).click();
+  const file = couple.waitForEvent("download");
+  await couple.getByRole("button", { name: "Tải file cho Excel" }).click();
+  expect((await file).suggestedFilename()).toBe("khach-tra-loi.csv");
+  await expect(sheet).toHaveCount(0);
+
+  await tap(guest);
+  await sheet.getByRole("button", { name: "Xoá câu trả lời" }).click();
+  await expect(sheet).toHaveCount(0);
   await expect(totals.last()).toContainText("0 người");
   await couple.getByRole("button", { name: "Hoàn tác" }).click();
   await expect(totals.last()).toContainText("2 người");
@@ -156,4 +192,45 @@ test("người lạ không đọc, sửa hay xoá được câu trả lời", as
   await expect(page.getByText("Chưa có khách nào trả lời")).toBeVisible();
   await page.goto(`/${mine.slug}`);
   expect(await page.content()).not.toContain("Khách Riêng Tư");
+});
+
+test("thanh tab trên điện thoại, kéo tấm chi tiết xuống để đóng", async ({ page, context }, info) => {
+  const { owner, id, admin } = await publishWedding();
+  await admin.from("rsvps").insert({ id: randomUUID(), wedding_id: id, guest_name: "Nguyễn Hoàng Bảo Khánh Thuỷ Tiên Phương Anh", side: "groom", attending: true, party_size: 3, event_ids: ["khong-con"] }).throwOnError();
+  await signIn(context, owner);
+  await page.goto("/khach-moi");
+  await expect(page.getByText("1 câu trả lời, 0 khách báo bận")).toBeVisible();
+  await expectNothingCutOff(page);
+  const tabs = page.getByRole("navigation", { name: "Khu quản lý" });
+  if (info.project.name === "may-tinh") {
+    await expect(tabs).toBeHidden();
+    await expect(page.getByRole("banner")).toBeVisible();
+    return;
+  }
+  await expect(page.getByRole("banner")).toBeHidden();
+  await expect(tabs.getByRole("link", { name: "Khách mời" })).toHaveAttribute("aria-current", "page");
+  // Cuộn hết trang thì dòng cuối phải nằm trên thanh tab.
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  const [row, bar] = [await page.getByRole("button", { name: /Nguyễn Hoàng/ }).boundingBox(), await tabs.boundingBox()];
+  expect(row!.y + row!.height).toBeLessThan(bar!.y);
+  if (info.project.name === "dien-thoai") {
+    await tap(page.getByRole("button", { name: /Nguyễn Hoàng/ }));
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toContainText("Lễ đã bị xoá khỏi thiệp");
+    const pull = (distance: number) => sheet.getByRole("heading").evaluate((el, dy) => {
+      const y = el.getBoundingClientRect().top;
+      const fire = (type: string, clientY: number) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchend" ? [] : [new Touch({ identifier: 1, target: el, clientX: 50, clientY })] }));
+      fire("touchstart", y);
+      fire("touchmove", y + dy);
+      return new Promise<void>((done) => setTimeout(() => { fire("touchend", y); done(); }, 100));
+    }, distance);
+    await pull(30);
+    await expect(sheet).toBeVisible();
+    await pull(200);
+    await expect(sheet).toHaveCount(0);
+  }
+  await tabs.getByRole("link", { name: "Tài khoản" }).click();
+  await expect(page.getByText(`Bạn đang dùng tài khoản ${owner.email}`)).toBeVisible();
+  await tabs.getByRole("link", { name: "Thiệp", exact: true }).click();
+  await expect(page).toHaveURL(/tao-thiep/);
 });

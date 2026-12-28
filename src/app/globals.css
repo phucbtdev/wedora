@@ -3,6 +3,7 @@
 :root {
   --background: #ffffff;
   --muted: #f7f5f6;
+  --grouped: #f3eff1;
   --foreground: #231a1f;
   --muted-foreground: #6b5f65;
   --border: #e4dde0;
@@ -13,11 +14,14 @@
   --success: #1f7a4d;
   --warning: #8a5a00;
   --destructive: #b3261e;
+  --tile-rose: #b8436b;
+  --tile-blue: #2f5f9e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-muted: var(--muted);
+  --color-grouped: var(--grouped);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -28,6 +32,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-tile-rose: var(--tile-rose);
+  --color-tile-blue: var(--tile-blue);
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
   --font-yeseva: var(--font-yeseva-one), Georgia, serif;
   --font-cormorant: var(--font-cormorant-garamond), Georgia, serif;
@@ -72,6 +78,26 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Tấm trượt và lớp phủ ở khu Wedora. */
+@theme {
+  --animate-sheet-up: sheet-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-down: sheet-down 200ms ease-in both;
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-in 200ms ease-in reverse both;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes sheet-down {
+  to { transform: translateY(100%); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 
 /* Hiệu ứng trên thiệp. Chạy hai lượt rồi dừng, để không gây rối mắt và đỡ tốn pin. */

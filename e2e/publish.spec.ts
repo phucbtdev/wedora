@@ -277,7 +277,7 @@ test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ m�
   await expect(page.locator("img[alt^='Ảnh cưới của']")).toBeVisible();
 });
 
-test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách trả lời; tạm ẩn thì không còn", async ({ page, context }) => {
+test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách mời; tạm ẩn thì không còn", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await signIn(context, await createUser());
   await openEditor(page, "Khương");
@@ -309,12 +309,15 @@ test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách
 
   await clear();
   await page.goto("/khach-moi");
-  await copyLink.click();
-  await expect.poll(clipboard).toBe(link);
+  await page.getByRole("button", { name: "Việc khác" }).click();
+  await copyInMenu.click();
+  await expect(page.getByRole("button", { name: "Đã sao chép link" })).toBeVisible();
+  expect(await clipboard()).toBe(link);
+  await page.keyboard.press("Escape");
 
   // Trình duyệt trong ứng dụng chat có thể chặn sao chép.
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("chặn")); });
-  await menu.click();
+  await page.getByRole("button", { name: "Việc khác" }).click();
   await copyInMenu.click();
   await expect(page.getByRole("alert").filter({ hasText: "nhấn giữ link này" })).toContainText(link);
 

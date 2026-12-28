@@ -25,23 +25,27 @@ export function useCopyLink(slug: string) {
   return { state, copy };
 }
 
-export function ShareLink({ slug }: { slug: string }) {
-  const { state, copy } = useCopyLink(slug);
-  const [shareFailed, setShareFailed] = useState(false);
+export function useShare(slug: string) {
+  const [failed, setFailed] = useState(false);
   // Trình duyệt không có bảng chia sẻ thì không hiện nút, người dùng vẫn sao chép được.
   const canShare = typeof navigator.share === "function";
 
   async function share() {
-    setShareFailed(false);
+    setFailed(false);
     try {
       // Chỉ gửi link, không kèm chữ, để Zalo và Messenger hiện ảnh thiệp.
       await navigator.share({ url: `${window.location.origin}/${slug}` });
     } catch (e) {
       // AbortError là người dùng tự đóng bảng chia sẻ.
-      if (!(e instanceof DOMException && e.name === "AbortError")) setShareFailed(true);
+      if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true);
     }
   }
+  return { canShare, failed, share };
+}
 
+export function ShareLink({ slug }: { slug: string }) {
+  const { state, copy } = useCopyLink(slug);
+  const { canShare, failed: shareFailed, share } = useShare(slug);
   return (
     <div className="rounded-xl bg-muted p-4">
       <p className="text-sm text-muted-foreground">Link gửi cho khách</p>
