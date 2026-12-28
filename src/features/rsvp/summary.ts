@@ -1,4 +1,4 @@
-import { eventHosts, type WeddingEvent } from "@/lib/wedding";
+import { eventHosts, type WeddingEvent } from "@/lib/wedding-view";
 import type { RsvpResponse } from "./schema";
 
 export type EventTotal = { id: string; name: string; groom: number; bride: number; total: number };

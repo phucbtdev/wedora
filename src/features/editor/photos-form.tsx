@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { compressImage } from "@/lib/compress-image";
-import { MAX_PHOTOS, type WeddingContent } from "@/lib/wedding";
+import { MAX_PHOTOS, type WeddingContent } from "@/lib/wedding-view";
 import { moveItem, newId, setContent, useRemoveItem } from "./use-content";
 
 const iconButton = "grid size-11 place-items-center rounded-lg hover:bg-muted disabled:opacity-30";
@@ -44,7 +44,7 @@ export function PhotosForm({ content }: { content: WeddingContent }) {
         {photos.map((p, i) => (
           <li key={p.id}>
             {/* eslint-disable-next-line @next/next/no-img-element -- ảnh là data URL trên máy người dùng */}
-            <img src={p.src} alt={`Ảnh ${i + 1}`} width={p.width} height={p.height} className="aspect-square w-full rounded-lg object-cover" />
+            <img src={p.src} alt={`Ảnh ${i + 1}`} width={p.width} height={p.height} loading="lazy" decoding="async" className="bg-muted aspect-square w-full rounded-lg object-cover" />
             <div className="flex justify-between">
               <button type="button" className={iconButton} disabled={i === 0} onClick={() => moveItem("photos", p.id, -1)} aria-label={`Đưa ảnh ${i + 1} lên trước`}><ArrowLeft className="size-5" /></button>
               <button type="button" className={iconButton} onClick={() => removeItem("photos", p, i, "một ảnh")} aria-label={`Xoá ảnh ${i + 1}`}><Trash2 className="size-5" /></button>

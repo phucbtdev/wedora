@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/dates";
-import { eventHosts } from "@/lib/wedding";
+import { eventHosts } from "@/lib/wedding-view";
 import type { RsvpResponse } from "./schema";
 
 const filters = {

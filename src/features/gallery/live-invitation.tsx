@@ -1,0 +1,13 @@
+"use client";
+
+import { useSampleContent } from "@/components/couple-names";
+import { RsvpSection } from "@/features/rsvp/rsvp-section";
+import { templates } from "@/templates";
+import { Invitation } from "@/templates/invitation";
+
+/** Toàn bộ thiệp mẫu, để xem thử trước khi chọn. Ở file riêng để trang chủ và kho mẫu không phải tải phần này. */
+export function LiveInvitation({ templateId }: { templateId: string }) {
+  const content = useSampleContent();
+  const template = templates.find((t) => t.id === templateId);
+  return template ? <Invitation template={template} content={content} rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
+}

@@ -204,6 +204,8 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 - Nội dung chính hiện trong **2,5 giây** (LCP) trên điện thoại tầm trung, mạng 4G.
 - JavaScript riêng của trang thiệp dưới **50 KB** sau nén, không tính React và Next.js.
 - Ảnh nén ngay trên máy người dùng, tạo sẵn các cỡ 480, 960 và 1600px. Ảnh dưới màn hình đầu tải sau. Luôn khai báo kích thước để trang không giật.
+- Trang chủ, kho mẫu và mẫu thiệp lấy hàm từ `lib/wedding-view`, không từ `lib/wedding`, để không tải Zod về trình duyệt.
+- Phần nặng chỉ dùng sau khi bấm (như hộp xuất bản) thì tải lúc bấm, có trạng thái chờ và báo lỗi khi mất mạng.
 - Tối đa hai họ phông mỗi mẫu, tự lưu trên hệ thống của mình.
 - Link chia sẻ trả về trực tiếp mã 200, không chuyển hướng; có đủ `og:title`, `og:description`, `og:image`.
 

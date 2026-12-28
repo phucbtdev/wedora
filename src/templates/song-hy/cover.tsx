@@ -1,15 +1,16 @@
 import Image from "next/image";
 import { fullDate, lunarDate } from "@/lib/dates";
-import { coverNames, type WeddingContent } from "@/lib/wedding";
+import { coverNames } from "@/lib/wedding-view";
 import { fitText } from "../fit-text";
+import type { CoverProps } from "../shared/theme";
 import art from "./art.svg";
 
-export function SongHyCover({ content }: { content: WeddingContent }) {
+export function SongHyCover({ content, eager }: CoverProps) {
   const names = coverNames(content);
   return (
     <div className="flex aspect-[390/700] w-full flex-col items-center bg-[#A5161D] pt-[34px] text-center font-yeseva text-[#FFE9C2]">
       <p className="text-[20px] leading-[30px]">Lễ thành hôn</p>
-      <Image src={art} alt="" unoptimized className="mt-2 block h-auto w-full" />
+      <Image src={art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="mt-2 block h-auto w-full" />
       <div className="w-full flex-1 bg-[#7E0D14] px-5 pt-6 pb-4">
         <p className="leading-[1.16] text-[#F6CE73]" style={{ fontSize: fitText(names, 42, 310) }}>
           {names.map((n, i) => <span key={i} className="block">{n}</span>)}

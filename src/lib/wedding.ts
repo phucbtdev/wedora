@@ -1,12 +1,7 @@
 import { z } from "zod";
+import { MAX_EVENTS, MAX_GIFTS, MAX_PHOTOS, MAX_STORY, type sectionNames } from "./wedding-view";
 
-export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
-export const sectionNames = { families: "Gia đình hai bên", rsvp: "Xác nhận tham dự", story: "Câu chuyện", photos: "Album", gifts: "Mừng cưới" } as const;
-export const MAX_PHOTOS = 10;
-export const MAX_EVENTS = 6;
-
-export const MAX_STORY = 20;
-export const MAX_GIFTS = 4;
+export * from "./wedding-view";
 
 /** Rỗng khi người dùng chưa nhập hoặc đang gõ dở. */
 const optionalDate = z.union([z.iso.date(), z.literal("")]);
@@ -73,10 +68,3 @@ export type StoryItem = WeddingContent["story"][number];
 export type Photo = WeddingContent["photos"][number];
 export type Gift = WeddingContent["gifts"][number];
 export type SectionKey = keyof typeof sectionNames;
-
-/** Tên trên bìa; có chữ thay thế để bìa không bị trống khi đang gõ. */
-export const coverNames = (c: WeddingContent): [string, string] => [c.groom.displayName.trim() || "Chú rể", c.bride.displayName.trim() || "Cô dâu"];
-
-/** Xếp theo thời gian; lễ chưa có ngày nằm cuối. */
-export const sortedEvents = (events: WeddingEvent[]) =>
-  [...events].sort((a, b) => `${a.date || "9999"}T${a.time || "99"}`.localeCompare(`${b.date || "9999"}T${b.time || "99"}`));

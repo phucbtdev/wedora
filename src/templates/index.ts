@@ -1,8 +1,7 @@
 import type { ComponentType } from "react";
-import type { WeddingContent } from "@/lib/wedding";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { ruouVangTheme } from "./ruou-vang/theme";
-import type { TemplateTheme } from "./shared/theme";
+import type { CoverProps, TemplateTheme } from "./shared/theme";
 import { SongHyCover } from "./song-hy/cover";
 import { songHyTheme } from "./song-hy/theme";
 import { VuonSomCover } from "./vuon-som/cover";
@@ -13,7 +12,7 @@ export type InvitationTemplate = {
   name: string;
   description: string;
   free: boolean;
-  Cover: ComponentType<{ content: WeddingContent }>;
+  Cover: ComponentType<CoverProps>;
   theme: TemplateTheme;
   /** Màu ảnh hiện khi gửi link qua Zalo, Messenger */
   share: { background: string; names: string; text: string };

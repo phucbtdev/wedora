@@ -1,14 +1,15 @@
 import Image from "next/image";
 import { fullDate } from "@/lib/dates";
-import { coverNames, type WeddingContent } from "@/lib/wedding";
+import { coverNames } from "@/lib/wedding-view";
 import { fitText } from "../fit-text";
+import type { CoverProps } from "../shared/theme";
 import art from "./art.svg";
 
-export function VuonSomCover({ content }: { content: WeddingContent }) {
+export function VuonSomCover({ content, eager }: CoverProps) {
   const names = coverNames(content);
   return (
     <div className="relative aspect-[390/700] w-full bg-[#DDE9CB] text-center font-lora text-[#1F3D29]">
-      <Image src={art} alt="" unoptimized className="absolute inset-x-0 top-0 h-auto w-full" />
+      <Image src={art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="absolute inset-x-0 top-0 h-auto w-full" />
       {/* Phần đệm theo % bề rộng, để chữ luôn nằm ngay dưới tranh ở mọi cỡ màn hình */}
       <div className="relative px-5 pt-[118.5%] pb-6">
         <p className="leading-[1.14] font-medium italic" style={{ fontSize: fitText(names, 46, 310) }}>
