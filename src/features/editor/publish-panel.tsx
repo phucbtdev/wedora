@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
+import { ShareLink } from "@/features/publish/share-link";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
 import type { Draft } from "./draft";
@@ -14,7 +15,6 @@ import { currentDraft, flush, updateDraft } from "./draft-store";
 import { IssueList } from "./issue-list";
 import type { EditorSection, Issue } from "./issues";
 import { publishDraft } from "./publish-draft";
-import { ShareLink } from "./share-link";
 import { UndoContext } from "./use-content";
 
 type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };

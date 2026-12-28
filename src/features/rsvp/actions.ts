@@ -47,7 +47,7 @@ export async function submitRsvp(slug: unknown, input: unknown): Promise<{ ok: b
 
 export type ResponsesResult =
   | { state: "unavailable" | "signed-out" | "unpublished" }
-  | { state: "ready"; slug: string; events: { id: string; name: string }[]; responses: RsvpResponse[] };
+  | { state: "ready"; events: { id: string; name: string }[]; responses: RsvpResponse[] };
 
 export async function getResponses(): Promise<ResponsesResult> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -56,7 +56,7 @@ export async function getResponses(): Promise<ResponsesResult> {
   const wedding = await findWeddingByOwner(user.id);
   if (!wedding || wedding.revision === 0 || !wedding.slug) return { state: "unpublished" };
   const { events } = publishedContentSchema.parse(wedding.content);
-  return { state: "ready", slug: wedding.slug, events: sortedEvents(events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })), responses: await listRsvps(wedding.id) };
+  return { state: "ready", events: sortedEvents(events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })), responses: await listRsvps(wedding.id) };
 }
 
 /** Xoá hoặc hoàn tác xoá. Trả về false khi phiên đăng nhập đã hết. */

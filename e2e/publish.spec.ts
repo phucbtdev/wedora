@@ -276,3 +276,52 @@ test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ m�
   await page.goto(`/${slug}`);
   await expect(page.locator("img[alt^='Ảnh cưới của']")).toBeVisible();
 });
+
+test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách trả lời; tạm ẩn thì không còn", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const menu = page.getByRole("button", { name: "Tài khoản" });
+  const copyLink = page.getByRole("button", { name: "Sao chép link", exact: true });
+  const copyInMenu = page.getByRole("button", { name: "Sao chép link thiệp" });
+  await menu.click();
+  await expect(copyInMenu).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(copyLink).toHaveCount(0);
+
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  const link = `http://localhost:3100/${slug}`;
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const clear = () => page.evaluate(() => navigator.clipboard.writeText(""));
+
+  await copyLink.click();
+  await expect(page.getByRole("button", { name: "Đã sao chép" })).toBeVisible();
+  expect(await clipboard()).toBe(link);
+
+  await clear();
+  await menu.click();
+  await copyInMenu.click();
+  await expect(page.getByRole("button", { name: "Đã sao chép link" })).toBeVisible();
+  expect(await clipboard()).toBe(link);
+
+  await clear();
+  await page.goto("/khach-moi");
+  await copyLink.click();
+  await expect.poll(clipboard).toBe(link);
+
+  // Trình duyệt trong ứng dụng chat có thể chặn sao chép.
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("chặn")); });
+  await menu.click();
+  await copyInMenu.click();
+  await expect(page.getByRole("alert").filter({ hasText: "nhấn giữ link này" })).toContainText(link);
+
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await page.locator("header").getByRole("button", { name: "Cập nhật thiệp" }).click();
+  await dialog(page).getByRole("button", { name: "Tạm ẩn thiệp" }).click();
+  await expect(dialog(page).getByText("Thiệp đang tạm ẩn")).toBeVisible();
+  await expect(copyLink).toHaveCount(0);
+});

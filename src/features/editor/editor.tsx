@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
+import { MyShareLink } from "@/features/publish/share-link";
 import { shortDate, todayInVietnam } from "@/lib/dates";
 import { musicTracks } from "@/lib/wedding-view";
 import { AccountMenu } from "@/features/publish/account-menu";
@@ -92,6 +93,7 @@ export function Editor() {
         <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
             <h1 className="pt-6 text-title font-semibold">Sửa thiệp</h1>
+            <MyShareLink />
             <TemplatePicker templateId={draft.templateId} content={content} />
             <Section id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
             <Section id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>

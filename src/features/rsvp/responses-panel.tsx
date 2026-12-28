@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { MyShareLink } from "@/features/publish/share-link";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
 import { ResponseList } from "./response-list";
 import type { RsvpResponse } from "./schema";
@@ -72,6 +73,7 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
   return (
     <>
       <p className="mt-2 text-muted-foreground">{responses.length} câu trả lời, trong đó {declined} người báo không đến được.</p>
+      <MyShareLink />
       <section aria-label="Số người đến từng lễ" className="mt-6">
         <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
           {totals.map((t) => (
@@ -90,10 +92,7 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
       </div>
       {error && <p role="alert" className="mt-4 font-medium text-destructive">{error}</p>}
       {responses.length === 0 ? (
-        <div className="mt-8">
-          <p>Chưa có khách nào trả lời. Hãy gửi link thiệp cho khách qua Zalo hoặc Messenger.</p>
-          <Button asChild className="mt-4"><Link href={`/${data.slug}`}>Xem thiệp</Link></Button>
-        </div>
+        <p className="mt-8">Chưa có khách nào trả lời. Hãy sao chép link thiệp ở trên rồi gửi cho khách qua Zalo hoặc Messenger.</p>
       ) : (
         <ResponseList events={events} responses={responses} onDelete={(r) => setDeleted(r, true)} />
       )}

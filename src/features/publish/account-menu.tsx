@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { setAccount, useAccount } from "./account-store";
 import { signOut, type Account } from "./actions";
+import { useCopyLink } from "./share-link";
 
 type SignedIn = Extract<Account, { state: "signed-in" }>;
 
@@ -72,6 +73,7 @@ function Menu({ account }: { account: SignedIn }) {
           <ul className="pt-2" onClick={(e) => { if ((e.target as Element).closest("a")) setOpen(false); }}>
             <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp</Link></li>}
+            {published?.visible && <CopyLinkItem slug={published.slug} />}
             {published && <li><Link href="/khach-moi" className={item}>Khách trả lời</Link></li>}
             <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={leave} className={item}>Đăng xuất</button></li>
           </ul>
@@ -79,6 +81,16 @@ function Menu({ account }: { account: SignedIn }) {
         </div>
       )}
     </div>
+  );
+}
+
+function CopyLinkItem({ slug }: { slug: string }) {
+  const { state, copy } = useCopyLink(slug);
+  return (
+    <li>
+      <button type="button" onClick={copy} className={item}><span aria-live="polite">{state === "copied" ? "Đã sao chép link" : "Sao chép link thiệp"}</span></button>
+      {state === "failed" && <p role="alert" className="px-4 pb-2 text-sm">Trình duyệt chặn sao chép. Hãy nhấn giữ link này: <span className="font-semibold break-all select-all">{window.location.origin}/{slug}</span></p>}
+    </li>
   );
 }
 
