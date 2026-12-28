@@ -62,10 +62,20 @@ Chép `.env.example` thành `.env.local`, rồi điền từ **Project Settings 
 
 `SUPABASE_SECRET_KEY` mở được toàn bộ dữ liệu. Không gửi cho ai, không dán vào khung chat, không commit.
 
-Khi đưa lên Vercel, điền các biến này ở **Settings → Environment Variables**.
 
 ## 5. Kiểm tra
 
 1. Chạy `npm run dev`, mở `http://localhost:3000/tao-thiep`.
 2. Bấm **Xuất bản thiệp**, đăng nhập Google, chọn đường link rồi xuất bản.
 3. Mở link trong cửa sổ ẩn danh để xem như khách.
+
+## 6. Đưa lên Vercel
+
+1. Trên [Vercel](https://vercel.com/new), đăng nhập bằng GitHub rồi import kho `wedora`. Vercel lấy nhánh `main` làm bản chính thức.
+2. Điền ba biến `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Không điền `SITE_URL` cho đến khi có tên miền riêng.
+3. Bấm **Deploy**, rồi ghi lại địa chỉ chính thức dạng `https://....vercel.app`.
+4. Trong Supabase, mở **Authentication → URL Configuration**: đổi **Site URL** thành địa chỉ đó, và thêm `https://DIA-CHI-DO/auth/callback` vào **Redirect URLs**. Google Cloud không phải sửa gì.
+
+`vercel.json` đặt máy chủ ở Singapore, cùng nơi với cơ sở dữ liệu. Gói miễn phí của Vercel chỉ dùng để thử, không dùng thương mại.
+
+Đăng nhập chỉ chạy trên địa chỉ chính thức. Các bản xem trước của từng nhánh có địa chỉ khác nên không đăng nhập được.
