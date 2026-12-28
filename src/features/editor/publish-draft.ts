@@ -6,7 +6,9 @@ import { currentDraft, flush, updateDraft } from "./draft-store";
 /** Tải ảnh còn thiếu lên máy chủ rồi xuất bản bản nháp hiện tại. */
 export async function publishDraft(slug: string, base: Draft["published"], onProgress: (text: string) => void): Promise<PublishResult> {
   onProgress("Đang chuẩn bị…");
-  const { photos } = currentDraft().content;
+  const before = currentDraft().content;
+  const photos = [...(before.coverPhoto ? [before.coverPhoto] : []), ...before.photos];
+  const nameOf = (id: string) => (id === before.coverPhoto?.id ? "Ảnh bìa" : `Ảnh ${before.photos.findIndex((p) => p.id === id) + 1}`);
   if (photos.length > 0) {
     const prepared = await preparePhotos(photos.map((p) => p.key ?? null));
     if (!prepared.ok) return prepared;
@@ -15,7 +17,7 @@ export async function publishDraft(slug: string, base: Draft["published"], onPro
     for (const [i, photo] of missing.entries()) {
       const upload = prepared.uploads[i];
       if (!upload || !photo.src.startsWith("data:")) {
-        return { ok: false, message: `Ảnh ${photos.indexOf(photo) + 1} không còn trên máy chủ. Hãy xoá ảnh đó, thêm lại rồi thử lại.` };
+        return { ok: false, message: `${nameOf(photo.id)} không còn trên máy chủ. Hãy xoá ảnh đó, thêm lại rồi thử lại.` };
       }
       onProgress(`Đang tải ảnh ${i + 1} trên ${missing.length}…`);
       const sent = await Promise.all(
@@ -24,15 +26,18 @@ export async function publishDraft(slug: string, base: Draft["published"], onPro
           return (await fetch(url, { method: "PUT", headers: { "content-type": "image/jpeg" }, body })).ok;
         }),
       );
-      if (sent.includes(false)) return { ok: false, message: `Ảnh ${photos.indexOf(photo) + 1} chưa tải lên được. Hãy kiểm tra mạng rồi thử lại.` };
+      if (sent.includes(false)) return { ok: false, message: `${nameOf(photo.id)} chưa tải lên được. Hãy kiểm tra mạng rồi thử lại.` };
       // Ghi mã ngay, để lần thử lại không tải ảnh này thêm lần nữa.
-      updateDraft((d) => ({ ...d, content: { ...d.content, photos: d.content.photos.map((p) => (p.id === photo.id ? { ...p, key: upload.key } : p)) } }));
+      const addKey = <P extends { id: string }>(p: P) => (p.id === photo.id ? { ...p, key: upload.key } : p);
+      updateDraft((d) => ({ ...d, content: { ...d.content, coverPhoto: d.content.coverPhoto && addKey(d.content.coverPhoto), photos: d.content.photos.map(addKey) } }));
     }
   }
 
   onProgress("Đang đưa thiệp lên mạng…");
   const { content, templateId } = currentDraft();
-  const result = await publish({ slug, templateId, base, content: { ...content, photos: content.photos.map(({ id, key, width, height }) => ({ id, key, width, height })) } });
+  const cover = content.coverPhoto;
+  const coverPhoto = cover && { id: cover.id, key: cover.key, width: cover.width, height: cover.height, focus: cover.focus };
+  const result = await publish({ slug, templateId, base, content: { ...content, coverPhoto, photos: content.photos.map(({ id, key, width, height }) => ({ id, key, width, height })) } });
   if (result.ok) {
     updateDraft((d) => ({
       ...d,

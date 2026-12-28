@@ -165,3 +165,44 @@ test("gọi thẳng cơ sở dữ liệu không đọc hay ghi được dữ li�
 test("đường link không có thiệp trả về 404", async ({ request }) => {
   for (const path of ["/khong-co-thiep-nay", "/robots", "/CÓ-DẤU"]) expect((await request.get(path)).status(), path).toBe(404);
 });
+
+test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không mất, bỏ ảnh thì về tranh", async ({ page, context, browser }) => {
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 1200; c.height = 1800;
+    c.getContext("2d")!.fillRect(0, 0, 1200, 1800);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  await page.locator("#phan-cover").getByLabel("Chọn ảnh bìa").setInputFiles({ name: "bia.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(page.locator("#phan-cover").getByText("Ảnh của bạn")).toBeVisible();
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+
+  const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  const cover = guest.getByRole("img", { name: "Ảnh cưới của Khương và Minh Anh" });
+  const loaded = () => expect.poll(() => cover.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await guest.goto(`/${slug}`);
+  await loaded();
+  await expect(cover).toHaveAttribute("loading", "eager");
+  await expect(cover).toHaveAttribute("srcset", /320w.*640w/);
+
+  // Cập nhật lần hai không được dọn mất ảnh bìa đang dùng.
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Minh Anh ");
+  await publishAs(page, slug);
+  await succeeded(page);
+  await guest.reload();
+  await loaded();
+
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.locator("#phan-cover summary").click();
+  await page.getByRole("button", { name: "Bỏ ảnh" }).click();
+  await publishAs(page, slug);
+  await succeeded(page);
+  await guest.reload();
+  await expect(guest.getByRole("article")).toContainText("Khương");
+  await expect(cover).toHaveCount(0);
+});

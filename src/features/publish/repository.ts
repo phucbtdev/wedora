@@ -39,16 +39,18 @@ export async function ensureWedding(ownerId: string): Promise<StoredWedding> {
 /** Ghép địa chỉ ảnh vào nội dung đã lưu. */
 export function withPhotoUrls(weddingId: string, content: PublishedContent): WeddingContent {
   const bucket = createAdminClient().storage.from(BUCKET);
+  const withUrls = <P extends { key: string; width: number; height: number }>(p: P) => {
+    const url = (size: number) => bucket.getPublicUrl(photoPath(weddingId, p.key, size)).data.publicUrl;
+    const longSide = Math.max(p.width, p.height);
+    const srcSet = PHOTO_SIZES.map((size) => `${url(size)} ${Math.max(1, Math.round((p.width * Math.min(size, longSide)) / longSide))}w`);
+    // Ảnh gốc nhỏ thì vài cỡ trùng bề rộng; bỏ bớt để srcset hợp lệ.
+    const unique = srcSet.filter((s, i) => srcSet.findIndex((x) => x.split(" ")[1] === s.split(" ")[1]) === i);
+    return { ...p, src: url(960), srcSet: unique.join(", ") };
+  };
   return {
     ...content,
-    photos: content.photos.map((p) => {
-      const url = (size: number) => bucket.getPublicUrl(photoPath(weddingId, p.key, size)).data.publicUrl;
-      const longSide = Math.max(p.width, p.height);
-      const srcSet = PHOTO_SIZES.map((size) => `${url(size)} ${Math.max(1, Math.round((p.width * Math.min(size, longSide)) / longSide))}w`);
-      // Ảnh gốc nhỏ thì vài cỡ trùng bề rộng; bỏ bớt để srcset hợp lệ.
-      const unique = srcSet.filter((s, i) => srcSet.findIndex((x) => x.split(" ")[1] === s.split(" ")[1]) === i);
-      return { ...p, src: url(960), srcSet: unique.join(", ") };
-    }),
+    coverPhoto: content.coverPhoto && withUrls(content.coverPhoto),
+    photos: content.photos.map(withUrls),
   };
 }
 

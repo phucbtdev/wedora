@@ -1,7 +1,7 @@
 import type { WeddingContent, WeddingEvent } from "./wedding";
 
 // Phần không cần Zod, tách riêng để trang chủ, kho mẫu và mẫu thiệp không phải tải Zod về trình duyệt.
-export type { Gift, Person, Photo, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
+export type { CoverPhoto, Gift, Person, Photo, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
 
 export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
 export const sectionNames = { families: "Gia đình hai bên", rsvp: "Xác nhận tham dự", story: "Câu chuyện", photos: "Album", gifts: "Mừng cưới" } as const;

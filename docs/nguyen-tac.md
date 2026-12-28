@@ -188,12 +188,14 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 5. Mẫu không dùng shadcn/ui và không dùng màu thương hiệu Wedora.
 6. Chữ người dùng nhập phải hiện qua `edit` (`shared/edit-text.ts`) để sửa được trong trình sửa. Trang của khách không truyền `edit`, nên không tải phần sửa.
 7. Phần không có nội dung thì tự ẩn, không để khung trống.
-8. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
-9. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
+8. Bìa phải có hai dạng: tranh của mẫu, và khung cho ảnh cưới (`coverPhoto`). Chữ không nằm trực tiếp trên ảnh nếu không có nền đủ tương phản với mọi ảnh.
+9. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
+10. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
 - [ ] Tên rất dài và rất ngắn đều không vỡ bố cục
+- [ ] Bìa có ảnh dọc, ảnh ngang và không có ảnh
 - [ ] Không có ảnh, một ảnh, và số ảnh tối đa
 - [ ] Phân biệt rõ lễ nhà trai, nhà gái và lễ chung mà không chỉ dựa vào màu
 - [ ] Một lễ và năm lễ; thiếu tên cha hoặc mẹ

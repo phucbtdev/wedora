@@ -16,6 +16,7 @@ export const sampleWedding: WeddingContent = {
     { id: "tiec", name: "Tiệc cưới", host: "both", date: "2027-10-17", time: "18:00", venue: "Trung tâm tiệc cưới Bên Sông", address: "Quận Hải Châu, Đà Nẵng" },
   ],
   story: [],
+  coverPhoto: null,
   photos: [],
   gifts: [],
   rsvp: { deadline: "" },

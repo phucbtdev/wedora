@@ -55,8 +55,8 @@ type Failure = { ok: false; message: string };
 export async function preparePhotos(input: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS).safeParse(input);
-  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa ${MAX_PHOTOS} ảnh.` };
+  const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + 1).safeParse(input);
+  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa và ${MAX_PHOTOS} ảnh trong album.` };
   const wedding = await ensureWedding(user.id);
   const stored = await listPhotoKeys(wedding.id);
   const missing = keys.data.filter((k) => k === null || !stored.has(k));
@@ -97,7 +97,8 @@ export async function publish(input: unknown): Promise<PublishResult> {
   if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
 
   const stored = await listPhotoKeys(wedding.id);
-  if (content.photos.some((p) => !stored.has(p.key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
+  const used = new Set([...(content.coverPhoto ? [content.coverPhoto] : []), ...content.photos].map((p) => p.key));
+  if ([...used].some((key) => !stored.has(key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
 
   const result = await savePublished({ ownerId: user.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
   switch (result.status) {
@@ -113,7 +114,6 @@ export async function publish(input: unknown): Promise<PublishResult> {
       return { ok: false, message: "Không tìm thấy đám cưới. Hãy tải lại trang rồi thử lại." };
   }
 
-  const used = new Set(content.photos.map((p) => p.key));
   // Thiệp đã lên mạng rồi; dọn ảnh cũ không thành thì lần xuất bản sau dọn tiếp.
   await deletePhotos(wedding.id, [...stored].filter((k) => !used.has(k))).catch((e: unknown) => console.error("Không dọn được ảnh cũ", e));
   return { ok: true, weddingId: wedding.id, revision: result.revision, slug };
