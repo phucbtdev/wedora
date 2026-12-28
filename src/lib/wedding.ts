@@ -60,6 +60,9 @@ export const weddingContentSchema = z.object({
   gifts: z.array(z.object({ id, owner: line, bank: line, account: line })).max(MAX_GIFTS),
   /** Hạn trả lời; để trống thì nhận đến hết ngày cưới. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
   rsvp: z.object({ deadline: optionalDate }).default({ deadline: "" }),
+  /** "auto": bản nhạc đi theo mẫu. Khách luôn phải bấm mới nghe. */
+  music: z.enum(["auto", "tram-nam", "dem-tiec", "nang-som", "off"]).default("auto"),
+  effects: z.boolean().default(true),
   hidden: z.array(z.enum(["families", "rsvp", "story", "photos", "gifts"])).max(5),
 });
 
@@ -76,5 +79,7 @@ export type WeddingEvent = WeddingContent["events"][number];
 export type StoryItem = WeddingContent["story"][number];
 export type Photo = WeddingContent["photos"][number];
 export type CoverPhoto = NonNullable<WeddingContent["coverPhoto"]>;
+export type MusicChoice = WeddingContent["music"];
+export type MusicTrack = Exclude<MusicChoice, "auto" | "off">;
 export type Gift = WeddingContent["gifts"][number];
 export type SectionKey = keyof typeof sectionNames;

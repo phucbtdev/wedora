@@ -73,3 +73,42 @@
     scroll-behavior: auto;
   }
 }
+
+/* Hiệu ứng trên thiệp. Chạy hai lượt rồi dừng, để không gây rối mắt và đỡ tốn pin. */
+@theme {
+  --animate-cover-fall: cover-fall 9s linear 2 both;
+  --animate-cover-rise: cover-rise 9s ease-in-out 2 both;
+  --animate-cover-spin: cover-spin 3s ease-in-out 12 alternate both;
+}
+
+@keyframes cover-fall {
+  0% { opacity: 0; transform: translate(0, -4%); }
+  10%, 80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--sway), 100%); }
+}
+
+@keyframes cover-rise {
+  0% { opacity: 0; transform: translate(0, 95%); }
+  25%, 65% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--sway), 15%); }
+}
+
+@keyframes cover-spin {
+  from { transform: rotate(-40deg) rotateY(0deg); }
+  to { transform: rotate(140deg) rotateY(160deg); }
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(28px); }
+}
+
+/* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 140px;
+    }
+  }
+}

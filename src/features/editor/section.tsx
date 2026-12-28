@@ -17,7 +17,7 @@ type Props = {
   children: ReactNode;
 };
 
-const optional = (id: EditorSection): id is SectionKey => id !== "cover" && id !== "couple" && id !== "events" && id !== "invitation";
+const optional = (id: EditorSection): id is SectionKey => id !== "mood" && id !== "cover" && id !== "couple" && id !== "events" && id !== "invitation";
 
 export function Section({ id, title, summary, issues, hidden = [], open, children }: Props) {
   const count = issues.filter((i) => i.section === id).length;

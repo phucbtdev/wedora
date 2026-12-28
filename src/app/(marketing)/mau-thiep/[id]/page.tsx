@@ -36,7 +36,7 @@ export default async function Page({ params }: Props) {
         </div>
       </header>
       <main className="min-h-dvh bg-muted lg:py-10">
-        <div className="mx-auto max-w-[480px] overflow-hidden lg:rounded-xl"><LiveInvitation templateId={template.id} /></div>
+        <div className="mx-auto max-w-[480px] overflow-clip lg:rounded-xl"><LiveInvitation templateId={template.id} /></div>
       </main>
     </>
   );

@@ -11,7 +11,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
   const text = edit ?? plainText;
   const lines = (["father", "mother", "hometown"] as const).filter((field) => edit || person[field].trim());
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-base wrap-break-word">
+    <div className="reveal flex min-w-0 flex-col gap-1 text-base wrap-break-word">
       <h3 className={`text-[22px] ${theme.heading} ${theme.altAccent}`}>{eventHosts[side]}</h3>
       {lines.map((field) => <p key={field}>{text({ item: side, field }, person[field])}</p>)}
       <p className={`mt-auto pt-3.5 text-[22px] leading-tight ${theme.heading}`}>{text({ item: side, field: "fullName" }, person.fullName || (edit ? "" : person.displayName))}</p>
@@ -41,7 +41,7 @@ export function InvitationBody({ content, theme, rsvp, edit }: { content: Weddin
     <div className="text-[17px] leading-normal">
       {(edit || content.invitation.trim()) && (
         <section className={`px-6 py-11 text-center ${theme.page}`}>
-          <p className="whitespace-pre-line wrap-break-word">{text({ item: "invitation" }, content.invitation)}</p>
+          <p className="reveal whitespace-pre-line wrap-break-word">{text({ item: "invitation" }, content.invitation)}</p>
         </section>
       )}
       {shown("families") && <section className={`grid grid-cols-2 gap-3 px-[18px] py-11 ${theme.alt}`}>{families}</section>}
@@ -66,7 +66,7 @@ export function InvitationBody({ content, theme, rsvp, edit }: { content: Weddin
           <h2 className={`mb-6 ${title} ${theme.heading} ${rsvp ? theme.accent : theme.altAccent}`}>Chuyện của hai chúng tôi</h2>
           <ol className="flex flex-col gap-7 wrap-break-word">
             {story.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className="reveal">
                 <p className="text-base font-semibold">{text({ item: "story", id: s.id, field: "when" }, s.when)}</p>
                 <h3 className={`text-2xl leading-tight ${theme.heading}`}>{text({ item: "story", id: s.id, field: "title" }, s.title)}</h3>
                 <p className="mt-1.5 whitespace-pre-line">{text({ item: "story", id: s.id, field: "text" }, s.text)}</p>
@@ -82,7 +82,7 @@ export function InvitationBody({ content, theme, rsvp, edit }: { content: Weddin
             const wide = i === 0 || (i === content.photos.length - 1 && content.photos.length % 2 === 0);
             return (
               // eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ
-              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`w-full bg-current/10 object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
+              <img key={p.id} src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`reveal w-full bg-current/10 object-cover ${wide ? "col-span-2 max-h-[600px]" : "aspect-[4/5]"}`} />
             );
           })}
         </section>

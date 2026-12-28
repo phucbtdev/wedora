@@ -2,7 +2,7 @@ import { sampleWedding } from "@/lib/sample-wedding";
 import { lastEventDate } from "@/lib/rsvp-status";
 import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 
-export type EditorSection = SectionKey | "cover" | "couple" | "events" | "invitation";
+export type EditorSection = SectionKey | "mood" | "cover" | "couple" | "events" | "invitation";
 /** `required`: phải sửa mới xuất bản được. Còn lại chỉ là lời nhắc. */
 export type Issue = { section: EditorSection; text: string; required: boolean };
 

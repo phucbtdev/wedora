@@ -1,0 +1,71 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
+const sounding = (page: Page) => page.evaluate(() => [...document.querySelectorAll("audio")].filter((a) => !a.paused && a.currentTime > 0).map((a) => new URL(a.src).pathname));
+
+test("nhạc không tự phát hay tự tải; bấm thì phát, bấm lại thì tắt; nút luôn trong tầm nhìn", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/nhac/")) requests.push(r.url()); });
+  await page.goto("/mau-thiep/song-hy");
+  const on = page.getByRole("button", { name: "Bật nhạc" });
+  await expect(on).toBeInViewport({ ratio: 1 });
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([]);
+  await on.click();
+  await expect.poll(() => sounding(page)).toEqual(["/nhac/tram-nam.mp3"]);
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  const off = page.getByRole("button", { name: "Tắt nhạc" });
+  await expect(off).toBeInViewport({ ratio: 1 });
+  await off.click();
+  await expect(on).toBeVisible();
+  expect(await sounding(page)).toEqual([]);
+});
+
+test("nhạc không tải được thì báo và cho thử lại", async ({ page }) => {
+  await page.route("**/nhac/*", (r) => r.abort());
+  await page.goto("/mau-thiep/vuon-som");
+  await page.getByRole("button", { name: "Bật nhạc" }).click();
+  const retry = page.getByRole("button", { name: "Thử lại nhạc" });
+  await expect(retry).toBeVisible();
+  await page.unroute("**/nhac/*");
+  await retry.click();
+  await expect.poll(() => sounding(page)).toEqual(["/nhac/nang-som.mp3"]);
+});
+
+test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  const saved = () => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+  await saved();
+  const form = page.locator("#phan-mood");
+  await form.locator("summary").click();
+  await page.locator("label", { hasText: "Vườn Sớm" }).click();
+  await expect(form.locator("audio")).toHaveAttribute("src", "/nhac/nang-som.mp3");
+  await form.getByRole("radio", { name: /Đêm tiệc/ }).check();
+  await form.getByRole("button", { name: "Bật nhạc" }).click();
+  await expect.poll(() => sounding(page)).toEqual(["/nhac/dem-tiec.mp3"]);
+  await form.getByRole("radio", { name: /Không có nhạc/ }).check();
+  expect(await sounding(page)).toEqual([]);
+  await form.getByLabel("Hiệu ứng chuyển động").uncheck();
+  await saved();
+  await page.goto("/tao-thiep/xem");
+  await expect(invitation(page)).toContainText("Lễ và tiệc");
+  await expect(invitation(page).locator("audio, [data-cover-effect]")).toHaveCount(0);
+  await expect(invitation(page)).not.toHaveAttribute("data-reveal");
+});
+
+test("mỗi mẫu có hiệu ứng riêng; cuộn tới đâu nội dung hiện rõ tới đó; giảm chuyển động thì tắt", async ({ page }) => {
+  for (const [id, kind] of [["song-hy", "confetti"], ["ruou-vang", "glow"], ["vuon-som", "petals"]] as const) {
+    await page.goto(`/mau-thiep/${id}`);
+    await expect(invitation(page).locator(`[data-cover-effect=${kind}]`)).toBeVisible();
+  }
+  const items = invitation(page).locator(".reveal");
+  for (const item of await items.all()) {
+    await item.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => item.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+  }
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect.poll(() => items.last().evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(invitation(page).locator("[data-cover-effect]")).toBeHidden();
+  expect(await items.first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+});

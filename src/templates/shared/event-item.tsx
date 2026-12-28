@@ -21,7 +21,7 @@ export function EventItem({ event, theme, couple, showHost = true, edit }: Props
   const directions = couple ? directionsUrl(event) : null;
   const calendar = couple ? calendarFile(event, couple) : null;
   return (
-    <li className={`flex flex-col gap-1.5 border-t pt-6 pb-8 text-[17px] leading-normal ${theme.line}`}>
+    <li className={`reveal flex flex-col gap-1.5 border-t pt-6 pb-8 text-[17px] leading-normal ${theme.line}`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className={`min-w-0 text-[28px] leading-tight wrap-break-word ${theme.heading} ${theme.accent}`}>{slot("name")}</h3>
         {showHost && (

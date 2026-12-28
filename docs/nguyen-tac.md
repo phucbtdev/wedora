@@ -1,6 +1,6 @@
 # Nguyên tắc code và UI của Wedora
 
-Đây là nguồn thống nhất duy nhất cho cả dự án. **Phải** là bắt buộc. **Nên** là mặc định, làm khác thì ghi lý do trong pull request.
+Đây là nguồn thống nhất duy nhất cho cả dự án. **Phải** là bắt buộc. **Nên** là mặc định, làm khác thì ghi lý do trong commit.
 
 ## 1. Sáu nguyên tắc gốc
 
@@ -189,8 +189,9 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 6. Chữ người dùng nhập phải hiện qua `edit` (`shared/edit-text.ts`) để sửa được trong trình sửa. Trang của khách không truyền `edit`, nên không tải phần sửa.
 7. Phần không có nội dung thì tự ẩn, không để khung trống.
 8. Bìa phải có hai dạng: tranh của mẫu, và khung cho ảnh cưới (`coverPhoto`). Chữ không nằm trực tiếp trên ảnh nếu không có nền đủ tương phản với mọi ảnh.
-9. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng.
-10. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
+9. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng. Nhạc hiện có do Wedora tự soạn (`scripts/compose-music.py`), chơi bằng bộ tiếng Fluid R3 giấy phép MIT.
+10. Hiệu ứng chỉ dùng CSS, tự dừng, không che nút bấm, tắt khi máy bật "giảm chuyển động", và cặp đôi tắt được. Không hiện dần chữ khi đang sửa.
+11. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
@@ -216,9 +217,8 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
 ## 9. Git và hoàn thành công việc
 
-- Nhánh: `feat/...`, `fix/...`, `docs/...`. Mỗi pull request làm một việc.
 - Commit dạng `feat: thêm danh sách khách mời`. Loại dùng: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
-- Không đẩy thẳng lên nhánh chính.
+- Dự án có một người làm nên commit và đẩy thẳng lên `main`, mỗi commit làm một việc. `main` tự triển khai lên website, nên chỉ đẩy khi mọi mục dưới đây đã xong.
 
 Một việc chỉ xong khi:
 

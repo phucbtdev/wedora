@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { shortDate, todayInVietnam } from "@/lib/dates";
+import { musicTracks } from "@/lib/wedding-view";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
@@ -15,6 +16,7 @@ import { newDraft } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
 import { editText } from "./editable-text";
 import { findIssues, type EditorSection } from "./issues";
+import { MoodForm } from "./mood-form";
 import { PhotosForm } from "./photos-form";
 import { PublishDialog } from "./publish-dialog";
 import { Section } from "./section";
@@ -96,6 +98,7 @@ export function Editor() {
             <Section id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
             <Section id="story" title="Câu chuyện" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
             <Section id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
+            <Section id="mood" title="Nhạc và hiệu ứng" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
             <Button
               variant="outline"
               className="mt-8 text-destructive"
@@ -111,7 +114,7 @@ export function Editor() {
         </div>
         <section aria-label="Xem trước" className={`bg-muted lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ có viền nét đứt để sửa ngay trên thiệp. Ngày, giờ, album và thêm lễ thì sửa ở phần Sửa.</p>
-          <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
+          <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-xl lg:border lg:border-border ${loading ? "opacity-50" : ""}`}>
             <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : editText} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>

@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { coverNames, type WeddingContent } from "@/lib/wedding-view";
 import type { EditText } from "./shared/edit-text";
 import { InvitationBody } from "./shared/invitation-body";
-import type { InvitationTemplate } from ".";
+import { CoverEffect } from "./shared/cover-effect";
+import { MusicButton } from "./shared/music-button";
+import { musicSrc, type InvitationTemplate } from ".";
 
 /**
  * Toàn bộ một tấm thiệp: bìa và phần nội dung.
@@ -11,14 +13,22 @@ import type { InvitationTemplate } from ".";
  * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
 export function Invitation({ template, content, rsvp, edit, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; coverAction?: ReactNode }) {
-  const { Cover, theme } = template;
+  const { Cover, theme, effect } = template;
+  const music = musicSrc(template, content.music);
   return (
-    <article aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-hidden ${theme.page}`}>
+    // Không làm chữ mờ dần khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
+    <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>
       <div className="relative">
         <Cover content={content} eager edit={edit} />
+        {content.effects && <CoverEffect {...effect} />}
         {coverAction}
       </div>
       <InvitationBody content={content} theme={theme} rsvp={rsvp} edit={edit} />
+      {music && (
+        <div className="sticky bottom-0 z-10 flex h-0 items-end justify-end pr-4">
+          <MusicButton key={music} src={music} className={`-translate-y-4 rounded-full border border-current font-semibold shadow-lg ${theme.alt}`} />
+        </div>
+      )}
     </article>
   );
 }
