@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, useTransition } from "react";
+import { useContext, useEffect, useId, useState, useTransition } from "react";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,18 +10,19 @@ import { changeVisibility, loadPublished, signOut, type Account } from "@/featur
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
 import type { Draft } from "./draft";
-import { flush, updateDraft } from "./draft-store";
+import { currentDraft, flush, updateDraft } from "./draft-store";
 import { IssueList } from "./issue-list";
 import type { EditorSection, Issue } from "./issues";
 import { publishDraft } from "./publish-draft";
 import { ShareLink } from "./share-link";
+import { UndoContext } from "./use-content";
 
-type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void };
+type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };
 type Published = Extract<Account, { state: "signed-in" }>["published"];
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Nội dung vẫn còn trên máy này; hãy kiểm tra mạng rồi thử lại.";
 
-export function PublishPanel({ draft, issues, onGoTo }: Props) {
+export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
   const [account, setAccount] = useState<Account | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
 
@@ -67,6 +68,7 @@ export function PublishPanel({ draft, issues, onGoTo }: Props) {
       draft={draft}
       issues={issues}
       onGoTo={onGoTo}
+      onClose={onClose}
       onPublished={(published) => update({ ...account, published })}
       onReload={() => setAttempt((n) => n + 1)}
       onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
@@ -76,8 +78,9 @@ export function PublishPanel({ draft, issues, onGoTo }: Props) {
 
 type SignedInProps = Props & { email: string; published: Published; onPublished: (p: Published) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, draft, issues, onGoTo, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
+  const offerUndo = useContext(UndoContext);
   const { content } = draft;
   const [slug, setSlug] = useState(published?.slug ?? suggestSlug(content.bride.displayName, content.groom.displayName));
   const [error, setError] = useState<{ message: string; slug?: boolean } | null>(null);
@@ -88,6 +91,7 @@ function SignedIn({ email, published, draft, issues, onGoTo, onPublished, onRelo
 
   // Bản trên máy này không nối tiếp bản đã xuất bản: người dùng phải tự chọn giữ bản nào.
   const conflict = published !== null && (draft.published?.weddingId !== published.weddingId || draft.published.revision !== published.revision);
+  const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", content.photos.length > 0 && `${content.photos.length} ảnh trong album`].filter(Boolean).join(" và ");
   const template = findTemplate(draft.templateId);
   const required = issues.filter((i) => i.required);
 
@@ -127,8 +131,13 @@ function SignedIn({ email, published, draft, issues, onGoTo, onPublished, onRelo
       const result = await loadPublished();
       if (!result.ok) return setError({ message: result.message });
       const { templateId, weddingId, revision } = result;
+      const mine = currentDraft();
       updateDraft(() => ({ templateId, content: result.content, published: { weddingId, revision }, changed: false }));
       onPublished(published && { ...published, revision });
+      if (!mine.changed) return;
+      // Đóng hộp để người dùng thấy ngay thiệp vừa mở và nút lấy lại bản của mình.
+      offerUndo({ label: "Đã thay bản trên máy bằng thiệp đã xuất bản.", restore: () => updateDraft(() => ({ ...mine, published: { weddingId, revision } })) });
+      onClose();
     });
 
   const toggleVisible = () =>
@@ -154,9 +163,9 @@ function SignedIn({ email, published, draft, issues, onGoTo, onPublished, onRelo
         <div className="flex flex-col gap-3">
           <p>Tài khoản này đã có một thiệp, và bản trên máy này <strong className="font-semibold">không phải</strong> bản mới nhất. Bạn muốn dùng bản nào?</p>
           <Button onClick={openPublished} disabled={pending}>Sửa tiếp thiệp đã xuất bản</Button>
-          <p className="text-sm text-muted-foreground">Nội dung đang có trên máy này sẽ bị thay.</p>
+          <p className="text-sm text-muted-foreground">Nội dung trên máy này sẽ bị thay{lost && <>, <strong className="font-semibold text-foreground">gồm cả {lost}</strong></>}.</p>
           <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
-          <p className="text-sm text-muted-foreground">Khách sẽ thấy bản này sau khi bạn bấm xuất bản.</p>
+          <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
       ) : !template.free ? (
         <p>Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
