@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="pt-3">
         <p role="status" className="sr-only">Đang mở danh sách cặp đôi…</p>
         <WallSkeleton />
         <LogoLoader />
