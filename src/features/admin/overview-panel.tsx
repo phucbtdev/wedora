@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, MailOpen, UserCheck, Users } from "lucide-react";
+import { EyeOff, Flag, MailOpen, UserCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
@@ -22,11 +22,16 @@ export function OverviewPanel() {
         const cards = [
           ["Tài khoản", <Users key="i" />, "blue", o.users, "Đã đăng nhập ít nhất một lần"],
           ["Thiệp đang mở", <MailOpen key="i" />, "green", o.visible, `${number.format(o.fresh)} thiệp mới trong 7 ngày qua`],
-          ["Thiệp tạm ẩn", <EyeOff key="i" />, "gold", o.hidden, "Cặp đôi tự ẩn, khách chưa xem được"],
+          ["Thiệp không mở", <EyeOff key="i" />, "gold", o.hidden, "Cặp đôi tự ẩn hoặc bị khoá"],
           ["Khách trả lời", <UserCheck key="i" />, "rose", o.responses, "Tổng câu trả lời trên mọi thiệp"],
         ] as const;
         return (
           <>
+            {o.reported > 0 && (
+              <Link href="/quan-tri/dam-cuoi?trang-thai=bi-bao-cao" className="mb-4 flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5 font-medium text-destructive hover:underline">
+                <Flag aria-hidden="true" className="size-5 shrink-0" />{number.format(o.reported)} thiệp bị báo cáo, cần bạn xem
+              </Link>
+            )}
             <ul className={grid}>
               {cards.map(([label, icon, color, value, note]) => (
                 <li key={label}><Card className="h-full"><CardHeader><IconTile color={color}>{icon}</IconTile><CardDescription className="mt-2">{label}</CardDescription><CardTitle>{number.format(value)}</CardTitle></CardHeader><CardFooter>{note}</CardFooter></Card></li>

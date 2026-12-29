@@ -25,7 +25,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder, album }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit }) {
+export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
@@ -101,6 +101,7 @@ export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder,
       <footer className={`px-6 pt-9 pb-12 text-center text-base ${theme.page}`}>
         <p className={`text-[28px] leading-tight wrap-break-word ${theme.heading} ${theme.accent}`}>{couple}</p>
         <p className="mt-5">Tạo bằng Wedora</p>
+        {report && <div className="mt-2">{report}</div>}
       </footer>
     </div>
   );

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { accountFiltersSchema, matches, refusal } from "@/features/admin/account-filters";
-import { filtersSchema, readSearch, weddingsHref } from "@/features/admin/filters";
+import { moderationSchema, filtersSchema, readSearch, weddingsHref } from "@/features/admin/filters";
 
 test("bộ lọc lạ trên URL về mặc định", () => {
   expect(filtersSchema.parse({ q: undefined, status: "xoa", page: "-3" })).toEqual({ q: "", status: "tat-ca", page: 1 });
@@ -31,4 +31,16 @@ test("không tự đổi mình, không khoá quản trị, không cấp quyền 
   expect(refusal("lock", { ...plain, admin: true })).not.toBe("");
   expect(refusal("grant", { ...plain, locked: true })).not.toBe("");
   expect([refusal("lock", plain), refusal("grant", plain), refusal("revoke", { ...plain, admin: true }), refusal("unlock", { ...plain, locked: true })]).toEqual(["", "", "", ""]);
+});
+
+test("không xoá được chính mình và quản trị khác; khoá thiệp phải có lý do", () => {
+  const user = { admin: false, locked: false, self: false };
+  expect(refusal("delete", user)).toBe("");
+  expect(refusal("delete", { ...user, admin: true })).not.toBe("");
+  expect(refusal("delete", { ...user, self: true })).not.toBe("");
+  const id = "3f0c1c0e-6a0f-4d57-9d0e-0a4c8f3a2b11";
+  expect(moderationSchema.safeParse({ id, change: "lock" }).success).toBe(false);
+  expect(moderationSchema.safeParse({ id, change: "lock", reason: "la" }).success).toBe(false);
+  expect(moderationSchema.safeParse({ id, change: "lock", reason: "gia-mao" }).success).toBe(true);
+  expect(moderationSchema.safeParse({ id, change: "unlock" }).success).toBe(true);
 });

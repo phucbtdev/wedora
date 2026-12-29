@@ -115,7 +115,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
 - **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link; tài khoản quản trị không giới hạn số đám cưới (mục 7). Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
 - **Đã làm (link thiệp):** nút **Sao chép link** ở đầu trang sửa thiệp, trang khách mời, menu tài khoản và hộp xuất bản. Máy có bảng chia sẻ thì có thêm nút **Gửi link** để chọn thẳng Zalo, Messenger. Thiệp chưa xuất bản hoặc đang tạm ẩn thì không hiện.
-- **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.
+- **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
 - Sửa thiệp đã xuất bản: thay đổi nằm ở bản nháp, chỉ hiện với khách khi bấm **Cập nhật thiệp**.
 - Đổi đường link thì link cũ vẫn mở được.
@@ -159,10 +159,12 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 - Tìm đám cưới, xem gói và đơn hàng, xử lý thiệp bị báo cáo.
 - Nhân viên không xem danh sách khách và số tài khoản, trừ khi cặp đôi đồng ý để được hỗ trợ. Mỗi lần xem đều được ghi lại.
-- **Đã làm:** `/quan-tri` có trang Tổng quan (số tài khoản, thiệp, câu trả lời, thiệp cập nhật gần đây) và trang Đám cưới (tìm theo tên, email, đường link kể cả link cũ; lọc trạng thái; xem chi tiết). Hai trang này chỉ xem, không sửa; không gửi tên khách và số tài khoản về trình duyệt. Quyền quản trị là `role: "admin"` trong `app_metadata` của tài khoản Supabase.
-- **Đã làm (tài khoản):** trang Tài khoản tìm theo tên không cần dấu hoặc email, lọc quản trị và đang khoá, xem ngày tạo, lần đăng nhập gần nhất và số đám cưới. Khoá, mở khoá, cấp và bỏ quyền quản trị đều hỏi lại trước. Khoá có hiệu lực ngay cả với phiên đang mở, nhưng thiệp đã gửi vẫn mở để khách của họ không bị ảnh hưởng. Không ai tự khoá hay tự bỏ quyền của mình được, và phải bỏ quyền quản trị trước khi khoá, nên luôn còn ít nhất một quản trị. Chưa xoá tài khoản được từ đây.
+- **Đã làm:** `/quan-tri` có trang Tổng quan (số tài khoản, thiệp, câu trả lời, thiệp cập nhật gần đây) và trang Đám cưới (tìm theo tên, email, đường link kể cả link cũ; lọc trạng thái; xem chi tiết). Không sửa được nội dung thiệp; không gửi tên khách và số tài khoản về trình duyệt. Quyền quản trị là `role: "admin"` trong `app_metadata` của tài khoản Supabase.
+- **Đã làm (tài khoản):** trang Tài khoản tìm theo tên không cần dấu hoặc email, lọc quản trị và đang khoá, xem ngày tạo, lần đăng nhập gần nhất và số đám cưới. Khoá, mở khoá, cấp và bỏ quyền quản trị đều hỏi lại trước. Khoá có hiệu lực ngay cả với phiên đang mở, nhưng thiệp đã gửi vẫn mở để khách của họ không bị ảnh hưởng. Không ai tự khoá hay tự bỏ quyền của mình được, và phải bỏ quyền quản trị trước khi khoá, nên luôn còn ít nhất một quản trị.
 - **Đã làm (mẫu thiệp):** trang Mẫu thiệp ẩn hoặc hiện mẫu trong kho, chuyển mẫu giữa miễn phí và Trọn vẹn, đổi thứ tự, xem số thiệp đang dùng. Lưu là trang chủ, kho mẫu, trang xem thử và trình sửa đổi theo. Song Hỷ là mẫu của mọi bản nháp mới nên luôn hiện và miễn phí. Ẩn hoặc chuyển sang trả phí không ảnh hưởng thiệp đã xuất bản bằng mẫu đó: vẫn mở và vẫn cập nhật được. Mẫu ẩn vẫn xem thử được bằng link. Hình, tên, phông của mẫu nằm trong code, không sửa ở đây.
-- **Chưa làm:** khoá thiệp bị báo cáo, gói và đơn hàng.
+- **Đã làm (báo cáo và khoá thiệp):** cuối mỗi thiệp có nút **Báo cáo thiệp này**, khách không cần tài khoản; tối đa 10 báo cáo mỗi ngày từ một địa chỉ mạng, chỉ lưu mã băm. Tổng quan báo số thiệp cần xem, trang Đám cưới lọc được **Bị báo cáo** và **Đang khoá**. Quản trị bỏ qua báo cáo, gỡ thiệp khỏi trang Các cặp đôi, hoặc khoá thiệp kèm lý do. Khoá thì khách không xem và không trả lời được; cặp đôi thấy lý do, vẫn sửa được nội dung nhưng không tự mở khoá được. Quản trị vẫn xem được thiệp đang khoá để duyệt lại. Cặp đôi không được biết ai báo cáo. Khoá thiệp không khoá tài khoản: muốn chặn người đó tạo thiệp mới thì khoá cả tài khoản.
+- **Đã làm (xoá tài khoản):** người dùng tự xoá ở trang Tài khoản, quản trị xoá giúp ở trang quản trị. Xoá hết thiệp, ảnh, đường link, câu trả lời của khách rồi mới xoá tài khoản; không hoàn tác được. Tài khoản quản trị phải được bỏ quyền trước.
+- **Chưa làm:** gói và đơn hàng.
 
 ## 7. Gói sử dụng
 

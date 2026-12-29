@@ -25,7 +25,7 @@ export function ResponsesSummary({ weddingId, responses, totals }: { weddingId: 
         </div>
         <p className="mt-1 text-muted-foreground">{responses.length} câu trả lời, {responses.length - coming.length} khách báo bận</p>
         {published?.visible && <SendLink key={published.slug} slug={published.slug} />}
-        {published && !published.visible && <p className="mt-3">Thiệp đang tạm ẩn nên khách chưa xem và trả lời được.</p>}
+        {published && !published.visible && <p className="mt-3">{published.locked ? "Wedora đã khoá thiệp này" : "Thiệp đang tạm ẩn"} nên khách chưa xem và trả lời được.</p>}
       </div>
       {totals.length > 0 && (
         <section aria-labelledby="so-nguoi" className="mt-6">

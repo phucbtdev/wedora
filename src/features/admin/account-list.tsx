@@ -23,10 +23,12 @@ export const lastSeen = (a: AccountItem) => (a.lastSignInAt ? formatDateTime(a.l
 export function AccountList({ items }: { items: AccountItem[] }) {
   // Đổi xong thì cập nhật đúng dòng đó, không tải lại cả danh sách làm mất chỗ đang xem.
   const [changed, setChanged] = useState<Record<string, AccountItem>>({});
+  const [deleted, setDeleted] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const accounts = items.map((a) => changed[a.id] ?? a);
+  const shown = accounts.filter((a) => !deleted.includes(a.id));
   const open = (a: AccountItem) => (e: MouseEvent<HTMLButtonElement>) => {
     opener.current = e.currentTarget;
     setSelectedId(a.id);
@@ -34,13 +36,14 @@ export function AccountList({ items }: { items: AccountItem[] }) {
   };
   return (
     <>
+      {deleted.length > 0 && <p role="status" className="mb-3 font-medium wrap-anywhere">Đã xoá tài khoản {accounts.find((a) => a.id === deleted.at(-1))?.email}.</p>}
       <div className="overflow-hidden rounded-3xl bg-background max-lg:hidden">
         <Table>
           <TableHeader>
             <TableRow><TableHead>Tên</TableHead><TableHead>Email</TableHead><TableHead>Trạng thái</TableHead><TableHead className="text-right">Đám cưới</TableHead><TableHead>Đăng nhập gần nhất</TableHead></TableRow>
           </TableHeader>
           <TableBody>
-            {accounts.map((a) => (
+            {shown.map((a) => (
               <TableRow key={a.id}>
                 <TableCell><span className="flex items-center gap-3"><Avatar account={a} /><button type="button" className="min-h-11 text-left font-medium text-primary underline underline-offset-4 wrap-anywhere" onClick={open(a)}>{accountName(a)}</button></span></TableCell>
                 <TableCell className="wrap-anywhere">{a.email}</TableCell>
@@ -53,7 +56,7 @@ export function AccountList({ items }: { items: AccountItem[] }) {
         </Table>
       </div>
       <GroupedList className="lg:hidden">
-        {accounts.map((a) => (
+        {shown.map((a) => (
           <li key={a.id}>
             <button type="button" aria-haspopup="dialog" className={rowAction} onClick={open(a)}>
               <GroupedRow icon={<Avatar account={a} />} className="flex-wrap gap-y-1 py-3">
@@ -73,6 +76,7 @@ export function AccountList({ items }: { items: AccountItem[] }) {
         open={isOpen}
         onClose={() => setIsOpen(false)}
         onClosed={() => opener.current?.focus({ preventScroll: true })}
+        onDeleted={(a) => { setIsOpen(false); setDeleted((ids) => [...ids, a.id]); }}
         onChanged={(a) => setChanged((c) => ({ ...c, [a.id]: a }))}
       />
     </>

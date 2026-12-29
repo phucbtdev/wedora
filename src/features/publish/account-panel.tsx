@@ -11,9 +11,11 @@ import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
+import { DeleteAccount } from "./delete-account";
 import { DeleteWedding } from "./delete-wedding";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
+import { LockedNotice } from "./locked-notice";
 import { managesMany, withoutWedding, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
@@ -37,6 +39,7 @@ export function AccountPanel({ failed, locked }: { failed: boolean; locked: bool
   const account = useAccount();
   const [error, setError] = useState(false);
   const [deleted, setDeleted] = useState("");
+  const [removed, setRemoved] = useState(false);
 
   if (account === "loading") {
     return <Page title="Tài khoản"><div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><LogoLoader /><Skeleton className="h-26 rounded-3xl" /></div></Page>;
@@ -60,6 +63,7 @@ export function AccountPanel({ failed, locked }: { failed: boolean; locked: bool
       <Page title="Đăng nhập">
         <div className={block}>
           <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-primary/10 text-primary"><Heart className="size-8" /></span>
+          {removed && <p role="status" className="font-medium text-success">Đã xoá tài khoản và mọi thiệp của bạn.</p>}
           {failed && <p role="alert" className="font-medium text-destructive">{locked ? "Tài khoản này đang bị khoá. Hãy bấm nút hỗ trợ để nhắn Wedora." : "Chưa đăng nhập được. Hãy thử lại."}</p>}
           <p>Đăng nhập để xuất bản thiệp và xem khách nào sẽ đến. Khách mời mở link là xem được thiệp ngay, không cần đăng nhập.</p>
           <GoogleSignIn />
@@ -91,6 +95,7 @@ export function AccountPanel({ failed, locked }: { failed: boolean; locked: bool
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
+      {account.weddings.filter((w) => w.locked).map((w) => <LockedNotice key={w.weddingId} reason={w.locked} />)}
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
       {published && <DeleteWedding wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
       {!many && !published && deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
@@ -99,6 +104,7 @@ export function AccountPanel({ failed, locked }: { failed: boolean; locked: bool
       <GroupedList>
         <li><button type="button" className={rowAction} onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}><ActionRow color="red" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
       </GroupedList>
+      {!account.admin && <DeleteAccount email={account.email} weddings={account.weddings} onDeleted={() => { setRemoved(true); setAccount({ state: "signed-out" }); }} />}
       {error && <p role="alert" className="px-4 text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
     </Page>
   );

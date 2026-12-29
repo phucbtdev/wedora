@@ -15,6 +15,7 @@ import {
   createPhotoUpload, deletePhotos, findOwnedWedding, listPhotoKeys, listPublished, openWedding, removeWedding, savePublished, setListed, setVisible, withPhotoUrls,
   type PhotoUpload, type PublishedWedding,
 } from "./repository";
+import { removeAccount } from "./remove-account";
 
 export type Account =
   | { state: "unavailable" }
@@ -150,4 +151,15 @@ export async function deleteWedding(weddingId: unknown): Promise<Failure | { ok:
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   return (await removeWedding(user.id, z.uuid().parse(weddingId))) ? { ok: true } : { ok: false, message: NOT_FOUND };
+}
+
+/** Người dùng tự xoá tài khoản của mình. Lấy mã từ phiên đăng nhập, không nhận từ trình duyệt. */
+export async function deleteAccount(): Promise<Failure | { ok: true }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  // Để lúc nào cũng còn ít nhất một quản trị vào được.
+  if (isAdmin(user)) return { ok: false, message: "Tài khoản này đang có quyền quản trị. Hãy nhờ quản trị khác bỏ quyền trước rồi xoá." };
+  await removeAccount(user.id);
+  await signOut();
+  return { ok: true };
 }

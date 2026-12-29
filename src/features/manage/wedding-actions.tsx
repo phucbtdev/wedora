@@ -9,6 +9,7 @@ import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list"
 import { CopyLinkRow } from "@/features/publish/copy-link-row";
 import { DeleteWedding } from "@/features/publish/delete-wedding";
 import { ListingSwitch, VisibilitySwitch } from "@/features/publish/listing-switch";
+import { LockedNotice } from "@/features/publish/locked-notice";
 import type { PublishedWedding } from "@/features/publish/weddings";
 
 type Props = {
@@ -36,7 +37,7 @@ export function WeddingActions({ wedding, open, pending, alert, onClose, onClose
             {wedding.visible && <li><Link href={`/${wedding.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
             {wedding.visible && <CopyLinkRow slug={wedding.slug} />}
           </GroupedList>
-          <VisibilitySwitch published={wedding} onChange={onChange} />
+          {wedding.locked ? <LockedNotice reason={wedding.locked} /> : <VisibilitySwitch published={wedding} onChange={onChange} />}
           {wedding.visible && <ListingSwitch published={wedding} onChange={onChange} />}
           <DeleteWedding key={wedding.weddingId} wedding={wedding} onDeleted={() => onDeleted(wedding)} />
         </>

@@ -21,7 +21,7 @@ async function loadPhoto(src: string): Promise<string | null> {
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const invitation = await getInvitation((await params).slug);
-  if (!invitation || invitation === "hidden") return new Response(null, { status: 404 });
+  if (!invitation || typeof invitation === "string") return new Response(null, { status: 404 });
   const { content } = invitation;
   const [font, photo] = await Promise.all([
     readFile(join(process.cwd(), "src/assets/yeseva-one.ttf")),

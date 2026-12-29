@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const badgeVariants = cva("inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap [&>svg]:size-4", {
   variants: {
-    variant: { success: "bg-success/10 text-success", warning: "bg-warning/10 text-warning", outline: "bg-grouped text-muted-foreground" },
+    variant: { success: "bg-success/10 text-success", warning: "bg-warning/10 text-warning", destructive: "bg-destructive/10 text-destructive", outline: "bg-grouped text-muted-foreground" },
   },
   defaultVariants: { variant: "outline" },
 });

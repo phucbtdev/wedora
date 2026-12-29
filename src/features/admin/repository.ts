@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { publishedContentSchema } from "@/lib/wedding";
 import { templates } from "@/templates";
 import { scanUsers } from "./accounts-repository";
-import { readSearch, type Filters, type Status } from "./filters";
+import { readSearch, type Filters, type Moderation, type Status } from "./filters";
 
 // Mọi hàm ở đây bỏ qua Row Level Security: chỉ gọi sau khi đã kiểm tra quyền quản trị.
 // Không trả về tên khách, câu trả lời hay số tài khoản, theo mục 6.8 của mô tả sản phẩm.
@@ -19,19 +19,22 @@ const rowSchema = z.object({
   slug: z.string().nullable(),
   template_id: z.string().nullable(),
   is_visible: z.boolean(),
+  listed_at: z.string().nullable(),
+  locked_reason: z.string().nullable(),
   updated_at: z.string().nullable(),
   groom: z.string().nullable(),
   bride: z.string().nullable(),
   date: z.string().nullable(),
   rsvps: z.array(z.object({ count: z.int() })),
+  reports: z.array(z.object({ count: z.int() })),
 });
 const columns =
-  "id, owner_id, revision, slug, template_id, is_visible, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)";
+  "id, owner_id, revision, slug, template_id, is_visible, listed_at, locked_reason, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count), reports(count)";
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(`${what}: ${error.message}`);
 };
-const statusOf = (w: { revision: number; is_visible: boolean }): Exclude<Status, "tat-ca"> => (w.revision === 0 ? "chua-xuat-ban" : w.is_visible ? "dang-mo" : "tam-an");
+const statusOf = (w: { revision: number; is_visible: boolean; locked_reason: string | null }): Exclude<Status, "tat-ca" | "bi-bao-cao"> => (w.locked_reason ? "dang-khoa" : w.revision === 0 ? "chua-xuat-ban" : w.is_visible ? "dang-mo" : "tam-an");
 const templateName = (id: string | null) => templates.find((t) => t.id === id)?.name ?? "";
 
 async function ownerEmail(id: string) {
@@ -49,6 +52,9 @@ async function toItem(row: unknown) {
     slug: w.slug,
     template: templateName(w.template_id),
     status: statusOf(w),
+    reports: w.reports[0]?.count ?? 0,
+    listed: w.listed_at !== null,
+    lockedReason: w.locked_reason ?? "",
     date: w.date ?? "",
     updatedAt: w.updated_at,
     responses: w.rsvps[0]?.count ?? 0,
@@ -76,14 +82,22 @@ export async function findWeddings({ q, status, page }: Filters) {
   if (q && (owners ? owners.length === 0 : either.length === 0)) return { items: [], total: 0, page: 1, pages: 1 };
 
   const query = (select: string, head: boolean) => {
-    let filtered = createAdminClient().from("weddings").select(select, { count: "exact", head }).is("rsvps.deleted_at", null);
+    let filtered = createAdminClient()
+      .from("weddings")
+      // Ghép thêm một lần chỉ để giữ lại thiệp có báo cáo chưa xem.
+      .select(status === "bi-bao-cao" ? `${select}, reported:reports!inner(id)` : select, { count: "exact", head })
+      .is("rsvps.deleted_at", null)
+      .is("reports.resolved_at", null);
+    if (status === "bi-bao-cao") filtered = filtered.is("reported.resolved_at", null);
     if (owners) filtered = filtered.in("owner_id", owners);
     else if (either.length > 0) filtered = filtered.or(either.join(","));
     if (status === "chua-xuat-ban") filtered = filtered.eq("revision", 0);
-    else if (status !== "tat-ca") filtered = filtered.gt("revision", 0).eq("is_visible", status === "dang-mo");
+    else if (status === "bi-bao-cao") return filtered;
+    else if (status === "dang-khoa") filtered = filtered.not("locked_at", "is", null);
+    else if (status !== "tat-ca") filtered = filtered.gt("revision", 0).is("locked_at", null).eq("is_visible", status === "dang-mo");
     return filtered;
   };
-  const { count, error: countError } = await query("id, rsvps(count)", true);
+  const { count, error: countError } = await query("id, rsvps(count), reports(count)", true);
   fail("Đếm đám cưới", countError);
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -100,17 +114,19 @@ export async function findWeddings({ q, status, page }: Filters) {
 export async function readOverview() {
   const db = createAdminClient();
   const weddings = () => db.from("weddings").select("id", { count: "exact", head: true }).gt("revision", 0);
-  const [users, visible, hidden, fresh, responses, recent] = await Promise.all([
+  const [users, reported, visible, hidden, fresh, responses, recent] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: 1 }),
-    weddings().eq("is_visible", true),
-    weddings().eq("is_visible", false),
+    db.from("weddings").select("id, reports!inner(id)", { count: "exact", head: true }).is("reports.resolved_at", null),
+    weddings().eq("is_visible", true).is("locked_at", null),
+    weddings().or("is_visible.eq.false,locked_at.not.is.null"),
     weddings().gte("published_at", new Date(Date.now() - WEEK).toISOString()),
     db.from("rsvps").select("id", { count: "exact", head: true }).is("deleted_at", null),
-    db.from("weddings").select(columns).gt("revision", 0).is("rsvps.deleted_at", null).order("updated_at", { ascending: false }).limit(5),
+    db.from("weddings").select(columns).gt("revision", 0).is("rsvps.deleted_at", null).is("reports.resolved_at", null).order("updated_at", { ascending: false }).limit(5),
   ]);
-  for (const result of [users, visible, hidden, fresh, responses, recent]) fail("Đọc số liệu", result.error);
+  for (const result of [users, reported, visible, hidden, fresh, responses, recent]) fail("Đọc số liệu", result.error);
   return {
     users: "total" in users.data ? users.data.total : 0,
+    reported: reported.count ?? 0,
     visible: visible.count ?? 0,
     hidden: hidden.count ?? 0,
     fresh: fresh.count ?? 0,
@@ -120,14 +136,19 @@ export async function readOverview() {
 }
 export type Overview = Awaited<ReturnType<typeof readOverview>>;
 
+const reportSchema = z.array(z.object({ id: z.uuid(), reason: z.string(), note: z.string(), created_at: z.string() }));
+
 export async function readWedding(id: string) {
-  const { data, error } = await createAdminClient().from("weddings").select(`${columns}, created_at, published_at, content, wedding_slugs(slug)`).eq("id", id).is("rsvps.deleted_at", null).maybeSingle();
+  const { data, error } = await createAdminClient().from("weddings").select(`${columns}, created_at, published_at, content, wedding_slugs(slug)`).eq("id", id).is("rsvps.deleted_at", null).is("reports.resolved_at", null).maybeSingle();
   fail("Đọc đám cưới", error);
   if (!data) return null;
+  const reports = await createAdminClient().from("reports").select("id, reason, note, created_at").eq("wedding_id", id).is("resolved_at", null).order("created_at", { ascending: false });
+  fail("Đọc báo cáo", reports.error);
   const extra = z.object({ created_at: z.string(), published_at: z.string().nullable(), content: z.unknown(), wedding_slugs: z.array(z.object({ slug: z.string() })) }).parse(data);
   const content = extra.content ? publishedContentSchema.parse(extra.content) : null;
   return {
     ...(await toItem(data)),
+    openReports: reportSchema.parse(reports.data).map((r) => ({ id: r.id, reason: r.reason, note: r.note, createdAt: r.created_at })),
     createdAt: extra.created_at,
     publishedAt: extra.published_at,
     slugs: extra.wedding_slugs.map((s) => s.slug),
@@ -136,3 +157,23 @@ export async function readWedding(id: string) {
   };
 }
 export type WeddingDetail = NonNullable<Awaited<ReturnType<typeof readWedding>>>;
+
+/** Khoá, mở khoá, gỡ khỏi trang Các cặp đôi, hoặc bỏ qua báo cáo. Khoá xong thì báo cáo coi như đã xử lý. */
+export async function moderate(input: Moderation) {
+  const db = createAdminClient();
+  const now = new Date().toISOString();
+  if (input.change !== "dismiss") {
+    const values = {
+      lock: { locked_at: now, locked_reason: input.change === "lock" ? input.reason : null },
+      unlock: { locked_at: null, locked_reason: null },
+      unlist: { listed_at: null },
+    }[input.change];
+    const { error } = await db.from("weddings").update(values).eq("id", input.id);
+    fail("Đổi trạng thái thiệp", error);
+  }
+  if (input.change === "dismiss" || input.change === "lock") {
+    const { error } = await db.from("reports").update({ resolved_at: now }).eq("wedding_id", input.id).is("resolved_at", null);
+    fail("Đánh dấu báo cáo đã xem", error);
+  }
+  return readWedding(input.id);
+}

@@ -6,7 +6,7 @@ export const PAGE_SIZE = 20;
 export const groups = {
   "": { label: "Đã xuất bản", test: () => true },
   "dang-mo": { label: "Đang mở", test: (w: PublishedWedding) => w.visible },
-  "tam-an": { label: "Tạm ẩn", test: (w: PublishedWedding) => !w.visible },
+  "tam-an": { label: "Tạm ẩn", test: (w: PublishedWedding) => !w.visible && !w.locked },
   "cong-khai": { label: "Công khai", test: (w: PublishedWedding) => w.visible && w.listed },
 } as const;
 /** Bản nháp nằm trong trình duyệt chứ không trên máy chủ, nên là nhóm riêng. */

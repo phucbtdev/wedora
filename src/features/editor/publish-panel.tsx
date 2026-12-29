@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
+import { LockedNotice } from "@/features/publish/locked-notice";
 import { ShareLink } from "@/features/publish/share-link";
 import { managesMany, weddingOfDraft, withWedding, type PublishedWedding } from "@/features/publish/weddings";
 import { isDemoPhoto } from "@/lib/demo-wedding";
@@ -129,7 +130,7 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0 });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0 });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -169,8 +170,8 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
         <button type="button" disabled={pending} className="min-h-11 font-medium text-primary underline underline-offset-4" onClick={() => run(onSignOut)}>Đăng xuất</button>
       </p>
 
-      {done && <p ref={reveal} role="status" className="flex items-center gap-3 rounded-3xl bg-background p-4 font-semibold text-success"><CircleCheck aria-hidden="true" className="size-6 shrink-0" />Thiệp đã lên mạng. Khách mở link là xem được ngay.</p>}
-      {published && (published.visible ? <ShareLink slug={published.slug} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
+      {done && <p ref={reveal} role="status" className="flex items-center gap-3 rounded-3xl bg-background p-4 font-semibold text-success"><CircleCheck aria-hidden="true" className="size-6 shrink-0" />{published?.locked ? "Đã lưu nội dung mới. Hãy nhắn Wedora để được mở khoá." : "Thiệp đã lên mạng. Khách mở link là xem được ngay."}</p>}
+      {published && (published.locked ? <LockedNotice reason={published.locked} /> : published.visible ? <ShareLink slug={published.slug} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
 
       {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/quan-ly-thiep" className="font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>.</p>}
 
@@ -209,7 +210,7 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
 
       {error && <p role="alert" className="rounded-3xl bg-background p-5 font-medium text-destructive">{error.message}</p>}
       {published?.visible && !conflict && <ListingSwitch published={published} onChange={onPublished} />}
-      {published && !conflict && (
+      {published && !published.locked && !conflict && (
         <div>
           <Button variant="outline" size="lg" className="w-full" onClick={toggleVisible} disabled={pending}>{published.visible ? "Tạm ẩn thiệp" : "Hiện lại thiệp"}</Button>
           {published.visible && <p className="mt-2 px-1 text-sm text-muted-foreground">Khách sẽ không xem được cho đến khi bạn hiện lại.</p>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, CircleCheck, Ellipsis, ExternalLink, EyeOff, Globe, Heart, Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleCheck, Ellipsis, ExternalLink, EyeOff, Globe, Heart, Lock, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -16,9 +16,9 @@ type Props = { items: PublishedWedding[]; view: View; pending: boolean; onOpen: 
 const weddingDate = (w: PublishedWedding) => shortDate(w.date).replaceAll(".", "/") || "Chưa có";
 const iconButton = "grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-primary [&>svg]:size-5";
 
-const Status = ({ wedding: { visible, listed } }: { wedding: PublishedWedding }) => (
+const Status = ({ wedding: { visible, listed, locked } }: { wedding: PublishedWedding }) => (
   <span className="flex flex-wrap gap-1.5">
-    {visible ? <Badge variant="success"><CircleCheck aria-hidden="true" />Đang mở</Badge> : <Badge variant="warning"><EyeOff aria-hidden="true" />Tạm ẩn</Badge>}
+    {locked ? <Badge variant="destructive"><Lock aria-hidden="true" />Bị khoá</Badge> : visible ? <Badge variant="success"><CircleCheck aria-hidden="true" />Đang mở</Badge> : <Badge variant="warning"><EyeOff aria-hidden="true" />Tạm ẩn</Badge>}
     {visible && listed && <Badge><Globe aria-hidden="true" />Công khai</Badge>}
   </span>
 );

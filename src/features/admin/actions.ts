@@ -6,10 +6,10 @@ import { CATALOG_TAG } from "@/lib/supabase/catalog";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { accountFiltersSchema, changeSchema } from "./account-filters";
 import { applyChange, findAccounts } from "./accounts-repository";
-import { filtersSchema } from "./filters";
+import { filtersSchema, moderationSchema } from "./filters";
 import { catalogSchema, toSettings } from "./template-settings";
 import { readTemplates, writeTemplates } from "./templates-repository";
-import { findWeddings, readOverview, readWedding } from "./repository";
+import { findWeddings, moderate, readOverview, readWedding } from "./repository";
 
 // Ai cũng gọi thẳng được server action, nên từng hàm tự kiểm tra quyền chứ không dựa vào việc trang đã ẩn.
 const currentAdmin = async () => {
@@ -25,6 +25,9 @@ export async function getWedding(input: unknown) {
   if (!(await currentAdmin())) return null;
   return readWedding(z.uuid().parse(input));
 }
+
+/** Trả về thiệp sau khi đổi, hoặc null khi không có quyền hay thiệp không còn. */
+export const moderateWedding = async (input: unknown) => ((await currentAdmin()) ? moderate(moderationSchema.parse(input)) : null);
 
 export async function listAccounts(input: unknown) {
   const admin = await currentAdmin();

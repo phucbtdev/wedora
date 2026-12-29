@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { reasonKeys } from "@/lib/report-reasons";
 
-export const statuses = { "tat-ca": "Tất cả", "dang-mo": "Đang mở", "tam-an": "Tạm ẩn", "chua-xuat-ban": "Chưa xuất bản" } as const;
+export const statuses = { "tat-ca": "Tất cả", "dang-mo": "Đang mở", "tam-an": "Tạm ẩn", "chua-xuat-ban": "Chưa xuất bản", "bi-bao-cao": "Bị báo cáo", "dang-khoa": "Đang khoá" } as const;
 export type Status = keyof typeof statuses;
 
 /** Đọc từ URL lẫn từ server action, nên giá trị lạ thì về mặc định chứ không báo lỗi. */
@@ -10,6 +11,13 @@ export const filtersSchema = z.object({
   page: z.coerce.number().int().min(1).max(100_000).catch(1),
 });
 export type Filters = z.infer<typeof filtersSchema>;
+
+/** Việc quản trị làm được với một thiệp. Khoá thì phải có lý do để báo cho cặp đôi. */
+export const moderationSchema = z.discriminatedUnion("change", [
+  z.object({ id: z.uuid(), change: z.literal("lock"), reason: z.enum(reasonKeys) }),
+  z.object({ id: z.uuid(), change: z.enum(["unlock", "unlist", "dismiss"]) }),
+]);
+export type Moderation = z.infer<typeof moderationSchema>;
 
 export function weddingsHref({ q, status, page }: Filters) {
   const query = new URLSearchParams();

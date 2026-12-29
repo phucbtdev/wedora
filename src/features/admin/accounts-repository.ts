@@ -1,5 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
+import { removeAccount } from "@/features/publish/remove-account";
 import { pageOf } from "@/lib/paginate";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readProfile } from "@/lib/supabase/profile";
@@ -60,7 +61,7 @@ export async function findAccounts(filters: AccountFilters, viewerId: string) {
   return { items: await Promise.all(users.map((u) => toItem(u, viewerId))), total, page, pages };
 }
 
-export async function applyChange(id: string, change: AccountChange, viewerId: string): Promise<{ ok: true; item: AccountItem } | { ok: false; message: string }> {
+export async function applyChange(id: string, change: AccountChange, viewerId: string): Promise<{ ok: true; /** null: đã xoá tài khoản */ item: AccountItem | null } | { ok: false; message: string }> {
   const { admin } = createAdminClient().auth;
   const { data: before, error: readError } = await admin.getUserById(id);
   if (readError?.status === 404) return { ok: false, message: "Tài khoản này không còn nữa. Hãy tải lại trang." };
@@ -68,6 +69,10 @@ export async function applyChange(id: string, change: AccountChange, viewerId: s
   const user = before.user!;
   const message = refusal(change, { admin: isAdmin(user), locked: isLocked(user), self: id === viewerId });
   if (message) return { ok: false, message };
+  if (change === "delete") {
+    await removeAccount(id);
+    return { ok: true, item: null };
+  }
   // Supabase gộp `app_metadata` với phần đang có; giá trị null xoá đúng khoá đó.
   const values = {
     lock: { ban_duration: FOREVER },

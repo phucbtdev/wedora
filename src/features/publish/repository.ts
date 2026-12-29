@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { slugSchema } from "@/lib/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reasonLabel } from "@/lib/report-reasons";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { publishedContentSchema, type PublishedContent, type WeddingContent } from "@/lib/wedding";
 
@@ -18,8 +19,9 @@ const rowSchema = z.object({
   content: z.unknown(),
   is_visible: z.boolean(),
   listed_at: z.string().nullable(),
+  locked_reason: z.string().nullable(),
 });
-const columns = "id, revision, slug, template_id, content, is_visible, listed_at";
+const columns = "id, revision, slug, template_id, content, is_visible, listed_at, locked_reason";
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
@@ -33,7 +35,7 @@ export async function findOwnedWedding(ownerId: string, weddingId?: string | nul
 }
 
 /** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
-export type PublishedWedding = { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number };
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number };
 
 const summarySchema = rowSchema.omit({ content: true }).extend({
   slug: z.string(), template_id: z.string(), updated_at: z.string(), groom: z.string().nullable(), bride: z.string().nullable(), date: z.string().nullable(),
@@ -48,7 +50,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   for (let from = 0; ; from += LIST_PAGE) {
     const { data, error } = await createAdminClient()
       .from("weddings")
-      .select("id, revision, slug, template_id, is_visible, listed_at, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)")
+      .select("id, revision, slug, template_id, is_visible, listed_at, locked_reason, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)")
       .is("rsvps.deleted_at", null)
       .eq("owner_id", ownerId)
       .gt("revision", 0)
@@ -60,7 +62,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
     if (data.length < LIST_PAGE) break;
   }
   return z.array(summarySchema).parse(rows).map((w) => ({
-    weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible, listed: w.listed_at !== null,
+    weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible && !w.locked_reason, locked: w.locked_reason ? reasonLabel(w.locked_reason) : "", listed: w.listed_at !== null,
     couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0,
   }));
 }
@@ -100,9 +102,10 @@ export function withPhotoUrls(weddingId: string, content: PublishedContent): Wed
   };
 }
 
-export type PublicInvitation = { weddingId: string; slug: string; revision: number; templateId: string; content: WeddingContent } | "hidden" | null;
+export type PublicInvitation = { weddingId: string; slug: string; revision: number; templateId: string; content: WeddingContent } | "hidden" | "locked" | null;
 
-export async function findInvitation(rawSlug: string): Promise<PublicInvitation> {
+/** `review`: quản trị xem lại thiệp đang bị khoá. Nơi gọi phải kiểm tra quyền trước. */
+export async function findInvitation(rawSlug: string, review = false): Promise<PublicInvitation> {
   const slug = slugSchema.safeParse(rawSlug);
   if (!slug.success || !isSupabaseConfigured()) return null;
   const { data, error } = await createAdminClient().from("wedding_slugs").select(`weddings (${columns})`).eq("slug", slug.data).maybeSingle();
@@ -110,7 +113,8 @@ export async function findInvitation(rawSlug: string): Promise<PublicInvitation>
   if (!data) return null;
   const wedding = rowSchema.parse(data.weddings);
   if (wedding.revision === 0 || !wedding.slug || !wedding.template_id) return null;
-  if (!wedding.is_visible) return "hidden";
+  if (wedding.locked_reason && !review) return "locked";
+  if (!wedding.is_visible && !review) return "hidden";
   return { weddingId: wedding.id, slug: wedding.slug, revision: wedding.revision, templateId: wedding.template_id, content: withPhotoUrls(wedding.id, publishedContentSchema.parse(wedding.content)) };
 }
 

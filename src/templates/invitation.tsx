@@ -12,9 +12,9 @@ import { musicSrc, type InvitationTemplate } from ".";
  * `edit` chỉ có trong trình sửa, để bấm vào chữ là sửa được.
  * `coverAction` là nút đổi ảnh bìa, `album` là các nút sửa album; cũng chỉ có trong trình sửa.
  * `opening` bật màn mở thiệp, ở những nơi xem thiệp như khách.
- * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
+ * `rsvp` và `report` (nút báo cáo, chỉ có ở trang của khách) do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean }) {
+export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
   const { Cover, Marker, OpeningArt, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
@@ -29,7 +29,7 @@ export function Invitation({ template, content, rsvp, edit, eventOrder, album, c
         {content.effects && <CoverEffect {...effect} />}
         {coverAction}
       </div>
-      <InvitationBody content={content} theme={theme} Marker={Marker} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} />
+      <InvitationBody content={content} theme={theme} Marker={Marker} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} report={report} />
       {music && (
         // Trình sửa đặt `--bottom-bar` để nút nhạc không nằm sau thanh tab.
         <div className="sticky bottom-[var(--bottom-bar,0px)] z-10 flex h-0 items-end justify-end pr-4">
