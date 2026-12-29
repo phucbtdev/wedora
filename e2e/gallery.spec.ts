@@ -22,15 +22,19 @@ test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được
   await page.goto("/mau-thiep?trang=99");
   const items = page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem");
   await expect(items).toHaveCount(3);
-  await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
   const filter = page.getByRole("navigation", { name: "Lọc theo gói" });
-  await filter.getByRole("link", { name: /Miễn phí/ }).click();
-  await expect(page).toHaveURL(/goi=mien-phi$/);
+  // Mới có ba mẫu nên chưa cần bộ lọc; vào bằng link đã lọc thì có để quay lại.
+  await expect(filter).toHaveCount(0);
+  await page.goto("/mau-thiep?goi=mien-phi");
+  await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
   await expect(items).toHaveCount(1);
   await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("img", { name: /Phước Khương/ })).toBeVisible();
   await filter.getByRole("link", { name: /Trọn vẹn/ }).click();
   await expect(items).toHaveCount(2);
+  await filter.getByRole("link", { name: /Tất cả/ }).click();
+  await expect(items).toHaveCount(3);
+  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(3);
   // Mới có ba mẫu nên chưa cần thanh phân trang.
   await expect(page.getByRole("navigation", { name: "Các trang mẫu thiệp" })).toHaveCount(0);
 });

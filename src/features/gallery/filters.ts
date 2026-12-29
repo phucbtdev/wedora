@@ -3,6 +3,9 @@ import type { InvitationTemplate } from "@/templates";
 /** Chia hết cho cả hai và ba cột, để hàng cuối không bị lẻ. */
 export const PAGE_SIZE = 12;
 
+/** Từ số mẫu này trở lên mới cần bộ lọc theo gói. */
+export const FILTER_FROM = 7;
+
 export const plans = {
   "tat-ca": { label: "Tất cả", test: () => true },
   "mien-phi": { label: "Miễn phí", test: (t: InvitationTemplate) => t.free },
