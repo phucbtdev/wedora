@@ -3,6 +3,7 @@ import { coverNames, type WeddingContent } from "@/lib/wedding-view";
 import type { AlbumEdit, EditText } from "./shared/edit-text";
 import { InvitationBody } from "./shared/invitation-body";
 import { CoverEffect } from "./shared/cover-effect";
+import { Opening } from "./shared/opening";
 import { MusicButton } from "./shared/music-button";
 import { musicSrc, type InvitationTemplate } from ".";
 
@@ -10,14 +11,19 @@ import { musicSrc, type InvitationTemplate } from ".";
  * Toàn bộ một tấm thiệp: bìa và phần nội dung.
  * `edit` chỉ có trong trình sửa, để bấm vào chữ là sửa được.
  * `coverAction` là nút đổi ảnh bìa, `album` là các nút sửa album; cũng chỉ có trong trình sửa.
+ * `opening` bật màn mở thiệp, ở những nơi xem thiệp như khách.
  * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode }) {
-  const { Cover, Marker, theme, effect } = template;
+export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: { rememberAs?: string } }) {
+  const { Cover, Marker, OpeningArt, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
     // Không làm chữ mờ dần khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
     <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>
+      {opening && content.effects && content.opening && (
+        // Phải đứng đầu, vì màn này che và khoá mọi phần nằm sau nó.
+        <Opening key={template.id} names={coverNames(content)} theme={theme} hasMusic={music !== null} rememberAs={opening.rememberAs}><OpeningArt /></Opening>
+      )}
       <div className="relative">
         <Cover content={content} eager edit={edit} />
         {content.effects && <CoverEffect {...effect} />}

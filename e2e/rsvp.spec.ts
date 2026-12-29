@@ -5,6 +5,9 @@ import { sampleWedding } from "../src/lib/sample-wedding";
 import type { PublishedContent } from "../src/lib/wedding";
 import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test.skip(!hasLocalSupabase, needSupabase);
 
 async function publishWedding(change: Partial<PublishedContent> = {}) {

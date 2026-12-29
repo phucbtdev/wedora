@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 
 /** Bản đang phát, để bật bản này thì bản kia dừng. */
 let playing: HTMLAudioElement | null = null;
 
 const labels = { off: "Bật nhạc", loading: "Đang mở nhạc…", on: "Tắt nhạc", error: "Thử lại nhạc" } as const;
 
-/** Nhạc chỉ tải và phát khi khách bấm, không bao giờ tự phát. */
+/** Nhạc chỉ tải và phát khi khách bấm nút này hoặc bấm mở thiệp, không bao giờ tự phát. */
 export function MusicButton({ src, className }: { src: string; className: string }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [state, setState] = useState<keyof typeof labels>("off");
@@ -24,7 +24,16 @@ export function MusicButton({ src, className }: { src: string; className: string
     }
   };
 
+  // Nhạc có thể do màn mở thiệp bật, không qua nút này.
+  const onPlaying = (e: SyntheticEvent<HTMLAudioElement>) => {
+    if (playing !== e.currentTarget) playing?.pause();
+    playing = e.currentTarget;
+    setState("on");
+  };
+
   useEffect(() => {
+    // Khách bấm mở trước khi JavaScript tải xong thì nhạc đã chạy rồi, nút phải theo kịp.
+    if (audio.current && !audio.current.paused) audio.current.dispatchEvent(new Event("playing"));
     let resume = false;
     // Khoá màn hình hoặc chuyển sang ứng dụng khác thì nhạc dừng, quay lại thì phát tiếp.
     const onVisibility = () => {
@@ -44,7 +53,7 @@ export function MusicButton({ src, className }: { src: string; className: string
 
   return (
     <>
-      <audio ref={audio} src={src} preload="none" loop onPlaying={() => setState("on")} onPause={() => setState((s) => (s === "error" ? s : "off"))} onError={() => setState("error")} />
+      <audio ref={audio} src={src} preload="none" loop onPlay={() => setState("loading")} onPlaying={onPlaying} onPause={() => setState((s) => (s === "error" ? s : "off"))} onError={() => setState("error")} />
       <button
         type="button"
         className={`flex min-h-11 items-center gap-2 px-4 text-base ${className}`}

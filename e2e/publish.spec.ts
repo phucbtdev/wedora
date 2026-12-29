@@ -2,6 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test.skip(!hasLocalSupabase, needSupabase);
 
 const dialog = (page: Page) => page.getByRole("dialog");

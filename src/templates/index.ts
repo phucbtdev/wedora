@@ -2,15 +2,18 @@ import type { ComponentType } from "react";
 import type { MusicChoice, MusicTrack } from "@/lib/wedding-view";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { RuouVangMarker } from "./ruou-vang/marker";
+import { RuouVangOpening } from "./ruou-vang/opening";
 import { ruouVangTheme } from "./ruou-vang/theme";
 import type { CoverProps } from "./shared/cover";
 import type { CoverEffectStyle } from "./shared/cover-effect";
 import type { TemplateTheme } from "./shared/theme";
 import { SongHyCover } from "./song-hy/cover";
 import { SongHyMarker } from "./song-hy/marker";
+import { SongHyOpening } from "./song-hy/opening";
 import { songHyTheme } from "./song-hy/theme";
 import { VuonSomCover } from "./vuon-som/cover";
 import { VuonSomMarker } from "./vuon-som/marker";
+import { VuonSomOpening } from "./vuon-som/opening";
 import { vuonSomTheme } from "./vuon-som/theme";
 
 export type InvitationTemplate = {
@@ -21,6 +24,8 @@ export type InvitationTemplate = {
   Cover: ComponentType<CoverProps>;
   /** Hình đánh dấu mỗi mốc trên dòng thời gian */
   Marker: ComponentType;
+  /** Tranh che thiệp trước khi khách bấm mở */
+  OpeningArt: ComponentType;
   theme: TemplateTheme;
   /** Bản nhạc và hiệu ứng hợp với mẫu */
   music: MusicTrack;
@@ -36,6 +41,7 @@ export const songHy: InvitationTemplate = {
   free: true,
   Cover: SongHyCover,
   Marker: SongHyMarker,
+  OpeningArt: SongHyOpening,
   theme: songHyTheme,
   music: "tram-nam",
   effect: { kind: "confetti", colors: ["#F6CE73", "#E9B44C", "#FFE9C2"] },
@@ -49,6 +55,7 @@ export const ruouVang: InvitationTemplate = {
   free: false,
   Cover: RuouVangCover,
   Marker: RuouVangMarker,
+  OpeningArt: RuouVangOpening,
   theme: ruouVangTheme,
   music: "dem-tiec",
   effect: { kind: "glow", colors: ["#F6D9D3", "#E3A79C", "#F6CE73"] },
@@ -62,6 +69,7 @@ export const vuonSom: InvitationTemplate = {
   free: false,
   Cover: VuonSomCover,
   Marker: VuonSomMarker,
+  OpeningArt: VuonSomOpening,
   theme: vuonSomTheme,
   music: "nang-som",
   effect: { kind: "petals", colors: ["#F2A08C", "#E8705A", "#7FA36B"] },

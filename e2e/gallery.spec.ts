@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem thử và trình sửa", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Chú rể").fill("Hữu Phước");

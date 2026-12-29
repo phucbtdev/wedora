@@ -19,6 +19,7 @@ export const sampleWedding: WeddingContent = {
   coverPhoto: null,
   music: "auto",
   effects: true,
+  opening: true,
   photos: [],
   gifts: [],
   rsvp: { deadline: "" },

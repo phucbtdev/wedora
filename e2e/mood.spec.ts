@@ -3,14 +3,17 @@ import { expect, test, type Page } from "@playwright/test";
 const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
 const sounding = (page: Page) => page.evaluate(() => [...document.querySelectorAll("audio")].filter((a) => !a.paused && a.currentTime > 0).map((a) => new URL(a.src).pathname));
 
+const openCard = (page: Page) => page.getByRole("button", { name: "Mở thiệp" }).click();
+
 test("nhạc không tự phát hay tự tải; bấm thì phát, bấm lại thì tắt; nút luôn trong tầm nhìn", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => { if (r.url().includes("/nhac/")) requests.push(r.url()); });
   await page.goto("/mau-thiep/song-hy");
-  const on = page.getByRole("button", { name: "Bật nhạc" });
-  await expect(on).toBeInViewport({ ratio: 1 });
   await page.waitForLoadState("networkidle");
   expect(requests).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const on = page.getByRole("button", { name: "Bật nhạc" });
+  await expect(on).toBeInViewport({ ratio: 1 });
   await on.click();
   await expect.poll(() => sounding(page)).toEqual(["/nhac/tram-nam.mp3"]);
   await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
@@ -24,7 +27,7 @@ test("nhạc không tự phát hay tự tải; bấm thì phát, bấm lại th�
 test("nhạc không tải được thì báo và cho thử lại", async ({ page }) => {
   await page.route("**/nhac/*", (r) => r.abort());
   await page.goto("/mau-thiep/vuon-som");
-  await page.getByRole("button", { name: "Bật nhạc" }).click();
+  await openCard(page);
   const retry = page.getByRole("button", { name: "Thử lại nhạc" });
   await expect(retry).toBeVisible();
   await page.unroute("**/nhac/*");
@@ -49,13 +52,14 @@ test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", as
   await saved();
   await page.goto("/tao-thiep/xem");
   await expect(invitation(page)).toContainText("Lễ và tiệc");
-  await expect(invitation(page).locator("audio, [data-cover-effect]")).toHaveCount(0);
+  await expect(invitation(page).locator("audio, [data-cover-effect], [data-opening]")).toHaveCount(0);
   await expect(invitation(page)).not.toHaveAttribute("data-reveal");
 });
 
 test("mỗi mẫu có hiệu ứng riêng; cuộn tới đâu nội dung hiện rõ tới đó; giảm chuyển động thì tắt", async ({ page }) => {
   for (const [id, kind] of [["song-hy", "confetti"], ["ruou-vang", "glow"], ["vuon-som", "petals"]] as const) {
     await page.goto(`/mau-thiep/${id}`);
+    await openCard(page);
     await expect(invitation(page).locator(`[data-cover-effect=${kind}]`)).toBeVisible();
   }
   const items = invitation(page).locator(".reveal");

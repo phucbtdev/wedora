@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { SwitchRow } from "@/components/ui/switch";
 import { musicTracks, type MusicChoice, type WeddingContent } from "@/lib/wedding-view";
 import { findTemplate, musicSrc } from "@/templates";
@@ -29,8 +30,12 @@ export function MoodForm({ content, templateId }: { content: WeddingContent; tem
         ))}
       </fieldset>
       {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-full glass-control font-medium" /></div>}
-      <p className="text-sm text-muted-foreground">Nhạc chỉ phát khi khách bấm Bật nhạc. Các bản nhạc do Wedora tự soạn, bạn dùng thoải mái.</p>
+      <p className="text-sm text-muted-foreground">Nhạc phát khi khách bấm Mở thiệp hoặc Bật nhạc. Các bản nhạc do Wedora tự soạn, bạn dùng thoải mái.</p>
       <SwitchRow checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }}>Hiệu ứng chuyển động trên thiệp</SwitchRow>
+      {content.effects && <SwitchRow checked={content.opening} onChange={(e) => { const opening = e.target.checked; setContent((c) => ({ ...c, opening })); }}>Màn mở thiệp</SwitchRow>}
+      {content.effects && content.opening && (
+        <p className="text-sm text-muted-foreground">Khách bấm Mở thiệp thì thiệp mở ra và nhạc phát. Mở lại lần sau thì vào thẳng thiệp. <Link href="/tao-thiep/xem" className="font-medium text-foreground underline underline-offset-4">Xem thử như khách</Link></p>
+      )}
     </>
   );
 }

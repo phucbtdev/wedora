@@ -200,8 +200,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 6. Chữ người dùng nhập phải hiện qua `edit` (`shared/edit-text.ts`) để sửa được trong trình sửa. Trang của khách không truyền `edit`, nên không tải phần sửa.
 7. Phần không có nội dung thì tự ẩn, không để khung trống.
 8. Bìa phải có hai dạng: tranh của mẫu, và khung cho ảnh cưới (`coverPhoto`). Chữ không nằm trực tiếp trên ảnh nếu không có nền đủ tương phản với mọi ảnh.
-9. Nhạc không tự phát khi chưa có thao tác của khách, luôn có nút tắt, và phải có quyền sử dụng. Nhạc hiện có do Wedora tự soạn (`scripts/compose-music.py`), chơi bằng bộ tiếng Fluid R3 giấy phép MIT.
-10. Hiệu ứng chỉ dùng CSS, tự dừng, không che nút bấm, tắt khi máy bật "giảm chuyển động", và cặp đôi tắt được. Không hiện dần chữ khi đang sửa.
+9. Nhạc không tự phát khi chưa có thao tác của khách (bấm **Mở thiệp** hoặc **Bật nhạc**), luôn có nút tắt, và phải có quyền sử dụng. Nhạc hiện có do Wedora tự soạn (`scripts/compose-music.py`), chơi bằng bộ tiếng Fluid R3 giấy phép MIT.
+10. Hiệu ứng chỉ dùng CSS, tự dừng, không che nút bấm, tắt khi máy bật "giảm chuyển động", và cặp đôi tắt được. Không hiện dần chữ khi đang sửa. Riêng màn mở thiệp che cả màn hình cho đến khi khách bấm: phải bấm được khi JavaScript chưa tải xong, chuyển động dưới 2 giây, chỉ hiện ở lần xem đầu, và không hiện khi trình duyệt không hỗ trợ.
 11. Mỗi mẫu có dòng thời gian riêng cho lịch trình và chuyện tình yêu: cách bày và đường nối ở `theme.timeline`, hình đánh dấu mốc ở `marker.tsx`.
 12. Dữ liệu mẫu phải là giả rõ ràng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 

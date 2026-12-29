@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
 const form = (page: Page) => page.locator("#phan-cover");
 const onInvitation = (page: Page) => page.locator("section[aria-label='Xem trước'] img[alt^='Ảnh cưới của']");

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test("hộp xuất bản chỉ tải khi bấm; mất mạng thì báo lỗi, bản nháp vẫn sửa được", async ({ page, context }) => {
   await page.goto("/tao-thiep");
   await expect(page.getByText("Đã lưu trên máy này")).toBeVisible();

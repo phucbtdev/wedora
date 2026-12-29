@@ -11,5 +11,7 @@ export type TemplateTheme = {
   line: string;
   /** Dòng thời gian: cách bày chuyện tình yêu, và màu, kiểu của đường nối */
   timeline: { layout: "line" | "center" | "path"; line: string };
+  /** Chữ và nút ở màn mở thiệp */
+  opening: { text: string; button: string };
   badge: Record<WeddingEvent["host"], string>;
 };

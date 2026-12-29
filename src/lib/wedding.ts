@@ -66,6 +66,8 @@ export const weddingContentSchema = z.object({
   /** "auto": bản nhạc đi theo mẫu. Khách luôn phải bấm mới nghe. */
   music: z.enum(["auto", "tram-nam", "dem-tiec", "nang-som", "off"]).default("auto"),
   effects: z.boolean().default(true),
+  /** Màn mở thiệp; chỉ hiện khi `effects` cũng bật. */
+  opening: z.boolean().default(true),
   hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "gifts"])).max(6),
 });
 

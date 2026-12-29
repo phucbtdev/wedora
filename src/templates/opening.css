@@ -1,0 +1,49 @@
+/*
+ * Màn mở thiệp. Chỉ hiện khi trình duyệt chạy được JavaScript và máy không bật "giảm chuyển động";
+ * các trường hợp còn lại khách thấy thiệp ngay, không bị kẹt ở ngoài.
+ */
+[data-opening] {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-opening]:not([data-state="open"]) {
+    display: block;
+  }
+
+  /* Chưa mở thì chưa cuộn được, và bàn phím hay trình đọc màn hình không đi vào phần thiệp phía sau. */
+  html:has([data-opening]:not([data-state])) {
+    overflow: hidden;
+  }
+  [data-opening]:not([data-state]) ~ * {
+    visibility: hidden;
+  }
+  /* Giấy vàng, cánh hoa chờ mở thiệp rồi mới rơi. */
+  [data-opening]:not([data-state]) ~ * [data-cover-effect] * {
+    animation-play-state: paused;
+  }
+
+  [data-state="opening"] {
+    pointer-events: none;
+    animation: opening-gone 1.5s both;
+
+    .opening-text { animation: opening-fade 0.35s ease-out both; }
+    .opening-door-left { animation: opening-door-left 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-door-right { animation: opening-door-right 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-seal { animation: opening-seal 0.4s ease-in both; }
+    .opening-flap { animation: opening-flap 0.7s ease-in-out 0.2s both; }
+    .opening-letter { animation: opening-letter 0.75s ease-in 0.7s both; }
+    .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+  }
+}
+
+@keyframes opening-gone { to { visibility: hidden; } }
+@keyframes opening-fade { to { opacity: 0; } }
+@keyframes opening-door-left { to { transform: rotateY(-100deg); } }
+@keyframes opening-door-right { to { transform: rotateY(100deg); } }
+@keyframes opening-seal { to { opacity: 0; transform: scale(1.35); } }
+@keyframes opening-flap { to { transform: rotateX(180deg); } }
+@keyframes opening-letter { to { transform: translateY(130%); } }
+@keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
+@keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

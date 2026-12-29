@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
 const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
 const switchTab = async (page: Page, name: "Sửa" | "Xem") => {

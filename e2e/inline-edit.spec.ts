@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 const showInvitation = async (page: Page) => {
   const tab = page.getByRole("button", { name: "Xem", exact: true });
   if (await tab.isVisible()) await tab.click();
