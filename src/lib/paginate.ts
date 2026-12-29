@@ -1,9 +1,15 @@
-/** Cắt danh sách theo trang. Số trang sai hoặc quá lớn thì đưa về trang gần nhất. */
-export function paginate<T>(items: readonly T[], requested: string | undefined, size: number) {
-  const pages = Math.max(1, Math.ceil(items.length / size));
+/** Trang cần xem trong `total` mục. Số trang sai hoặc quá lớn thì đưa về trang gần nhất. */
+export function pageOf(total: number, requested: string | undefined, size: number) {
+  const pages = Math.max(1, Math.ceil(total / size));
   const wanted = /^\d{1,6}$/.test(requested ?? "") ? Number(requested) : 1;
   const page = Math.min(pages, Math.max(1, wanted));
-  return { page, pages, items: items.slice((page - 1) * size, page * size) };
+  return { page, pages, start: (page - 1) * size };
+}
+
+/** Cắt danh sách theo trang. */
+export function paginate<T>(items: readonly T[], requested: string | undefined, size: number) {
+  const { page, pages, start } = pageOf(items.length, requested, size);
+  return { page, pages, items: items.slice(start, start + size) };
 }
 
 /** Các số cần hiện: trang đầu, trang cuối và quanh trang đang xem. `null` là dấu ba chấm. */

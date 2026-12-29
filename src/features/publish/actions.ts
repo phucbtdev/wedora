@@ -11,14 +11,14 @@ import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
 import {
-  createPhotoUpload, deletePhotos, ensureWedding, findWeddingByOwner, listPhotoKeys, savePublished, setVisible, withPhotoUrls,
+  createPhotoUpload, deletePhotos, ensureWedding, findWeddingByOwner, listPhotoKeys, savePublished, setListed, setVisible, withPhotoUrls,
   type PhotoUpload,
 } from "./repository";
 
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; published: { weddingId: string; revision: number; slug: string; visible: boolean } | null };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; published: { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean } | null };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -30,7 +30,7 @@ export async function getAccount(): Promise<Account> {
     email: user.email ?? "",
     ...readProfile(user.user_metadata),
     admin: isAdmin(user),
-    published: w && w.revision > 0 && w.slug ? { weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible } : null,
+    published: w && w.revision > 0 && w.slug ? { weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible, listed: w.listed_at !== null } : null,
   };
 }
 
@@ -132,5 +132,12 @@ export async function changeVisibility(visible: unknown): Promise<Failure | { ok
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   await setVisible(user.id, z.boolean().parse(visible));
+  return { ok: true };
+}
+
+export async function changeListing(listed: unknown): Promise<Failure | { ok: true }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  await setListed(user.id, z.boolean().parse(listed));
   return { ok: true };
 }

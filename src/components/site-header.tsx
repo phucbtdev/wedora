@@ -5,6 +5,7 @@ import { Logo } from "./logo";
 
 const links = [
   { href: "/mau-thiep", label: "Mẫu thiệp" },
+  { href: "/cap-doi", label: "Cặp đôi" },
   { href: "/#lien-he", label: "Liên hệ" },
   { href: "/#bang-gia", label: "Bảng giá" },
 ];
@@ -31,7 +32,7 @@ export function SiteHeader({ hideOnPhone = false }: { hideOnPhone?: boolean }) {
           </AccountMenu>
         </div>
       </header>
-      {!hideOnPhone && <Links className="flex justify-center gap-7 px-6 pt-2 pb-1 md:hidden" />}
+      {!hideOnPhone && <Links className="flex justify-center gap-4 px-4 min-[390px]:gap-6 pt-2 pb-1 md:hidden" />}
     </>
   );
 }

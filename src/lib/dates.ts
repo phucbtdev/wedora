@@ -50,3 +50,9 @@ export function formatDateTime(iso: string) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   return parts.format(new Date(iso));
 }
+
+/** Số ngày từ `today` đến `iso`; âm khi đã qua, null khi ngày không hợp lệ. */
+export function daysUntil(today: string, iso: string) {
+  const from = parseDate(today), to = parseDate(iso);
+  return from && to ? Math.round((Date.UTC(to.y, to.m - 1, to.d) - Date.UTC(from.y, from.m - 1, from.d)) / 86_400_000) : null;
+}

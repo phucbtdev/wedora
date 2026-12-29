@@ -11,6 +11,7 @@ import { signOut } from "./actions";
 import { Avatar } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
 import { GoogleSignIn } from "./google-sign-in";
+import { ListingSwitch } from "./listing-switch";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
 
@@ -24,6 +25,7 @@ const Page = ({ title, children }: { title: string; children: ReactNode }) => (
 const Discover = () => (
   <GroupedList>
     <li><Link href="/mau-thiep" className={rowAction}><ActionRow color="rose" icon={<LayoutTemplate />} chevron>Kho mẫu thiệp</ActionRow></Link></li>
+    <li><Link href="/cap-doi" className={rowAction}><ActionRow color="plum" icon={<Heart />} chevron>Các cặp đôi</ActionRow></Link></li>
     <li><Link href="/" className={rowAction}><ActionRow color="gray" icon={<House />} chevron>Trang chủ Wedora</ActionRow></Link></li>
   </GroupedList>
 );
@@ -78,6 +80,7 @@ export function AccountPanel({ failed }: { failed: boolean }) {
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>
+      {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount({ ...account, published: next })} />}
       <Discover />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
       <GroupedList>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
+import { ListingSwitch } from "@/features/publish/listing-switch";
 import { ShareLink } from "@/features/publish/share-link";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
@@ -121,7 +122,7 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -197,6 +198,7 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
       )}
 
       {error && <p role="alert" className="rounded-3xl bg-background p-5 font-medium text-destructive">{error.message}</p>}
+      {published?.visible && !conflict && <ListingSwitch published={published} onChange={onPublished} />}
       {published && !conflict && (
         <div>
           <Button variant="outline" size="lg" className="w-full" onClick={toggleVisible} disabled={pending}>{published.visible ? "Tạm ẩn thiệp" : "Hiện lại thiệp"}</Button>

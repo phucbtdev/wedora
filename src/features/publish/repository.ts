@@ -17,8 +17,9 @@ const rowSchema = z.object({
   template_id: z.string().nullable(),
   content: z.unknown(),
   is_visible: z.boolean(),
+  listed_at: z.string().nullable(),
 });
-const columns = "id, revision, slug, template_id, content, is_visible";
+const columns = "id, revision, slug, template_id, content, is_visible, listed_at";
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
@@ -113,4 +114,10 @@ export async function savePublished(input: { ownerId: string; baseRevision: numb
 export async function setVisible(ownerId: string, visible: boolean) {
   const { error } = await createAdminClient().from("weddings").update({ is_visible: visible }).eq("owner_id", ownerId);
   if (error) throw new Error(`Đổi trạng thái thiệp: ${error.message}`);
+}
+
+/** Đưa thiệp lên hoặc gỡ khỏi trang Các cặp đôi. */
+export async function setListed(ownerId: string, listed: boolean) {
+  const { error } = await createAdminClient().from("weddings").update({ listed_at: listed ? new Date().toISOString() : null }).eq("owner_id", ownerId).gt("revision", 0);
+  if (error) throw new Error(`Đổi trang Các cặp đôi: ${error.message}`);
 }
