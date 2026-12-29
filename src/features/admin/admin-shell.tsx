@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
+import { LogoLoader } from "@/components/logo-loader";
 import { TabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -20,7 +21,7 @@ const nav = [
 export function AdminShell({ children }: { children: ReactNode }) {
   const account = useAccount();
   const path = usePathname();
-  if (account === "loading") return <div role="status" className="min-h-dvh bg-grouped p-4"><span className="sr-only">Đang kiểm tra quyền…</span><Skeleton className="h-11 w-48 rounded-full" /><Skeleton className="mt-6 h-40 rounded-3xl" /></div>;
+  if (account === "loading") return <div role="status" className="min-h-dvh bg-grouped p-4"><span className="sr-only">Đang kiểm tra quyền…</span><LogoLoader /><Skeleton className="h-11 w-48 rounded-full" /><Skeleton className="mt-6 h-40 rounded-3xl" /></div>;
   // Chỉ để hiển thị. Dữ liệu được bảo vệ ở máy chủ, trong từng server action.
   if (account === "error" || account.state !== "signed-in" || !account.admin) return <Denied state={account === "error" ? "error" : account.state} />;
   return (

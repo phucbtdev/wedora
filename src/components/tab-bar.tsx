@@ -3,6 +3,7 @@
 import { Mail, User, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LinkLoader } from "./logo-loader";
 
 export type Tab = { href: string; label: string; icon: LucideIcon };
 
@@ -17,6 +18,7 @@ export function TabBar({ label, tabs }: { label: string; tabs: Tab[] }) {
             <Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-14 flex-col items-center justify-center rounded-full text-sm font-medium aria-[current]:glass-lens aria-[current]:font-semibold aria-[current]:text-primary">
               <Icon aria-hidden="true" className="size-5.5" />
               {name}
+              <LinkLoader />
             </Link>
           </li>
         ))}

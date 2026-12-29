@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LogoLoader } from "@/components/logo-loader";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
@@ -17,7 +18,7 @@ export function FullPreview() {
       </header>
       <main className="flow-root min-h-dvh bg-grouped">
         {status === "loading" ? (
-          <p role="status" className="px-4 py-16 text-center">Đang mở thiệp…</p>
+          <><p role="status" className="sr-only">Đang mở thiệp…</p><LogoLoader /></>
         ) : (
           <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} opening rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
         )}

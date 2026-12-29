@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
+import { LogoLoader } from "@/components/logo-loader";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -34,7 +35,7 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
           ))}
         </ul>
       </nav>
-      <AdminData key={weddingsHref(filters)} load={listWeddings} input={filters} loading={<div className="flex flex-col gap-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
+      <AdminData key={weddingsHref(filters)} load={listWeddings} input={filters} loading={<div className="flex flex-col gap-3"><LogoLoader />{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
         {({ items, total, page, pages }) =>
           total === 0 ? (
             <Empty>

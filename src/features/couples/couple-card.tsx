@@ -1,5 +1,6 @@
 import { Heart } from "lucide-react";
 import Link from "next/link";
+import { LinkLoader } from "@/components/logo-loader";
 import { daysUntil, shortDate, todayInVietnam } from "@/lib/dates";
 import { coverNames } from "@/lib/wedding-view";
 import { findTemplate } from "@/templates";
@@ -23,6 +24,7 @@ export function CoupleCard({ couple: { slug, templateId, content }, index }: { c
   return (
     <li className="w-[calc(var(--cover-w)*1px)] motion-safe:animate-wall-in" style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}>
       <Link href={`/${slug}`} prefetch={false} className="group block rounded-3xl">
+        <LinkLoader />
         <span aria-hidden="true" className={`relative block transition-transform duration-300 motion-safe:group-hover:-translate-y-2 motion-safe:group-hover:rotate-0 ${tilts[index % tilts.length]}`}>
           <span className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.16),0_20px_36px_-14px_rgb(35_26_31/0.5)]">
             <CoverScale><Cover content={content} eager={index < 4} /></CoverScale>

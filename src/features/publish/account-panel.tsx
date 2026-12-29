@@ -3,6 +3,7 @@
 import { ExternalLink, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Table2, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { LinkLoader, LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,7 +39,7 @@ export function AccountPanel({ failed }: { failed: boolean }) {
   const [deleted, setDeleted] = useState("");
 
   if (account === "loading") {
-    return <Page title="Tài khoản"><div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><Skeleton className="h-26 rounded-3xl" /></div></Page>;
+    return <Page title="Tài khoản"><div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><LogoLoader /><Skeleton className="h-26 rounded-3xl" /></div></Page>;
   }
   if (account === "error") {
     return <Page title="Tài khoản"><p role="alert" className={block}>Không kết nối được máy chủ. Hãy kiểm tra mạng rồi tải lại trang.</p></Page>;
@@ -85,9 +86,9 @@ export function AccountPanel({ failed }: { failed: boolean }) {
         </GroupedList>
       )}
       {!many && <GroupedList>
-        <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
+        <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow><LinkLoader /></Link></li>
         {published && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
-        {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
+        {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}

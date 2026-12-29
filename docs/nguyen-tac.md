@@ -182,6 +182,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Ô sửa trên thiệp không được ghi đè chữ khi con trỏ đang ở trong ô, để bộ gõ tiếng Việt không mất dấu.
 - Hành động xoá: cho hoàn tác nếu được; nếu không thì hỏi xác nhận và nói rõ mất gì.
 - Mỗi màn hình có dữ liệu phải thiết kế đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống phải chỉ ra việc nên làm tiếp.
+- Chờ quá nửa giây thì hiện logo chờ (`logo-loader.tsx`), nhanh hơn thì không hiện để khỏi nháy. Trang của khu quản lý có `loading.tsx`. Trang chủ, trang xem thử, trình sửa và `[slug]` thì không, vì nội dung sẽ hiện trễ hơn và link không có thiệp sẽ không còn trả về mã 404; `Link` tới những trang đó dùng `LinkLoader`.
 
 ### Câu chữ
 

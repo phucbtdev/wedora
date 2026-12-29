@@ -4,6 +4,7 @@ import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
+import { LogoLoader } from "@/components/logo-loader";
 import { CoupleTabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
@@ -98,6 +99,7 @@ export function Editor() {
         </div>
       </header>
 
+      {loading && <LogoLoader />}
       <main className="min-h-dvh bg-grouped lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)]">
         <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>

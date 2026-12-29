@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CoupleNameInputs, LiveCover, StartButton } from "@/components/couple-names";
+import { LinkLoader } from "@/components/logo-loader";
 import { Pagination } from "@/components/pagination";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { paginate } from "@/lib/paginate";
@@ -47,6 +48,7 @@ export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requested
                   <span className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_14px_28px_-12px_rgb(35_26_31/0.35)] transition-transform duration-200 motion-safe:group-hover:-translate-y-1.5">
                     <LiveCover templateId={t.id} />
                   </span>
+                  <LinkLoader />
                 </Link>
                 <h2 className="mt-4 text-xl font-semibold">{t.name}</h2>
                 <p className="text-sm text-muted-foreground">{planName(t)}</p>

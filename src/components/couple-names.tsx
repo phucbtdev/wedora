@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
+import { LinkLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,7 +76,7 @@ export function StartButton({ templateId, children, ...props }: { templateId?: s
   const fresh = typeof account === "object" && account.state === "signed-in" && account.admin;
   return (
     <Button {...props} asChild>
-      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId, fresh })}>{children}</Link>
+      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId, fresh })}>{children}<LinkLoader /></Link>
     </Button>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { LinkLoader } from "@/components/logo-loader";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
@@ -73,8 +74,8 @@ function Menu({ account }: { account: SignedInAccount }) {
           </div>
           <ul className="pt-2" onClick={(e) => { if ((e.target as Element).closest("a")) setOpen(false); }}>
             {many && <li><Link href="/quan-ly-thiep" className={item}>Quản lý thiệp ({account.weddings.length})</Link></li>}
-            {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>}
-            {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp</Link></li>}
+            {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp<LinkLoader /></Link></li>}
+            {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp<LinkLoader /></Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}
             {account.weddings.length > 0 && <li><Link href="/khach-moi" className={item}>Khách mời</Link></li>}
             {account.admin && <li><Link href="/quan-tri" className={item}>Quản trị Wedora</Link></li>}

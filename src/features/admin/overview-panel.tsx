@@ -2,6 +2,7 @@
 
 import { EyeOff, MailOpen, UserCheck, Users } from "lucide-react";
 import Link from "next/link";
+import { LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
@@ -16,7 +17,7 @@ const number = new Intl.NumberFormat("vi-VN");
 
 export function OverviewPanel() {
   return (
-    <AdminData load={getOverview} input={undefined} loading={<div className={grid}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44 rounded-3xl" />)}</div>}>
+    <AdminData load={getOverview} input={undefined} loading={<div className={grid}><LogoLoader />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44 rounded-3xl" />)}</div>}>
       {(o) => {
         const cards = [
           ["Tài khoản", <Users key="i" />, "blue", o.users, "Đã đăng nhập ít nhất một lần"],

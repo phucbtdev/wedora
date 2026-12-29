@@ -3,6 +3,7 @@
 import { ExternalLink, Pencil, Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LinkLoader } from "@/components/logo-loader";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { CopyLinkRow } from "@/features/publish/copy-link-row";
@@ -32,7 +33,7 @@ export function WeddingActions({ wedding, open, pending, alert, onClose, onClose
           <GroupedList>
             <li><button type="button" disabled={pending} className={rowAction} onClick={() => onEdit(wedding)}><ActionRow color="plum" icon={<Pencil />} chevron>{pending ? "Đang mở…" : "Sửa thiệp"}</ActionRow></button></li>
             <li><Link href={`/khach-moi?thiep=${wedding.weddingId}`} className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời ({wedding.responses} câu trả lời)</ActionRow></Link></li>
-            {wedding.visible && <li><Link href={`/${wedding.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
+            {wedding.visible && <li><Link href={`/${wedding.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
             {wedding.visible && <CopyLinkRow slug={wedding.slug} />}
           </GroupedList>
           <VisibilitySwitch published={wedding} onChange={onChange} />

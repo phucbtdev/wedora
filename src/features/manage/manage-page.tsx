@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccount } from "@/features/publish/account-store";
@@ -11,7 +12,7 @@ const title = <h1 className="mb-4 flex min-h-11 items-center pl-1 text-title fon
 export const ManageLoading = () => (
   <>
     {title}
-    <div role="status" className="flex flex-col gap-3"><span className="sr-only">Đang tải danh sách thiệp…</span>{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>
+    <div role="status" className="flex flex-col gap-3"><span className="sr-only">Đang tải danh sách thiệp…</span><LogoLoader />{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>
   </>
 );
 

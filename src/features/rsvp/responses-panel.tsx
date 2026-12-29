@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { LogoLoader } from "@/components/logo-loader";
 import { UndoToast } from "@/components/undo-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,7 +41,7 @@ export function ResponsesPanel({ weddingId }: { weddingId: string | undefined })
     return (
       <>
         <Title />
-        <div role="status" className={columns}><span className="sr-only">Đang tải câu trả lời…</span><Skeleton className="h-52 rounded-3xl" /><Skeleton className="h-80 rounded-3xl" /></div>
+        <div role="status" className={columns}><span className="sr-only">Đang tải câu trả lời…</span><LogoLoader /><Skeleton className="h-52 rounded-3xl" /><Skeleton className="h-80 rounded-3xl" /></div>
       </>
     );
   }
