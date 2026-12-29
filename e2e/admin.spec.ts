@@ -38,7 +38,7 @@ test("chỉ quản trị vào được: chưa đăng nhập, người thường 
   const answers: string[] = [];
   admin.on("response", async (r) => { if (r.request().method() === "POST") answers.push(await r.text().catch(() => "")); });
   await admin.goto(`/quan-tri/dam-cuoi?q=${encodeURIComponent(owner.email)}`);
-  await admin.getByRole("button", { name: "Khương & Minh Anh" }).click();
+  await admin.getByRole("button", { name: "Khương & Ngọc Tiền" }).click();
   await expect(sheet(admin).getByText("Khách trả lời")).toBeVisible();
   await expect.poll(() => answers.filter((a) => a.includes(owner.email)).length).toBeGreaterThanOrEqual(2);
   await admin.goto("/quan-tri");
@@ -85,7 +85,7 @@ test("tìm theo tên, email, link cũ; lọc trạng thái; xem chi tiết", asy
   await expect(page.getByRole("heading", { name: "Đám cưới" })).toBeVisible();
   await expect(link).toHaveAttribute("aria-current", "page");
 
-  const couple = page.getByRole("button", { name: `${groom} & Minh Anh` });
+  const couple = page.getByRole("button", { name: `${groom} & Ngọc Tiền` });
   for (const q of [groom, owner.email, slug, `http://localhost:3100/${old}`]) {
     await page.getByLabel("Tìm đám cưới").fill(q);
     await page.getByRole("button", { name: "Tìm", exact: true }).click();

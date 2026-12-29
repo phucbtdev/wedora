@@ -110,3 +110,12 @@ test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yê
   await saved(page);
   await expect(page.getByRole("heading", { name: "Lời cầu hôn" })).toHaveCount(0);
 });
+
+test("tên trên bìa mỗi mẫu nằm gọn mỗi người một dòng", async ({ page }) => {
+  for (const id of ["song-hy", "ruou-vang", "vuon-som"]) {
+    await page.goto(`/mau-thiep/${id}`);
+    await page.evaluate(() => document.fonts.ready);
+    const [name, both] = await page.getByText("Trọng Phúc", { exact: true }).first().evaluate((el) => [el.getBoundingClientRect().height, el.parentElement!.getBoundingClientRect().height]);
+    expect(name! * 2, id).toBeCloseTo(both!, 0);
+  }
+});

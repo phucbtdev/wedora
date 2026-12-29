@@ -17,12 +17,12 @@ const real = (): WeddingContent => ({
 describe("bắt đầu từ trang chủ", () => {
   it("đổi mẫu giữ nguyên nội dung", () => {
     const draft = { ...newDraft(), content: real() };
-    const next = applyStart(draft, { groom: "Quốc Huy", bride: "Tên khác", templateId: "vuon-som" });
+    const next = applyStart(draft, { groom: "Trọng Phúc", bride: "Tên khác", templateId: "vuon-som" });
     expect(next).toEqual({ ...draft, templateId: "vuon-som", changed: true });
   });
   it("tên nhập thử thay tên mẫu", () => {
     const { content } = applyStart(newDraft(), { groom: " Khương ", bride: "" });
-    expect([content.groom.displayName, content.groom.fullName, content.bride.displayName]).toEqual(["Khương", "Khương", "Minh Anh"]);
+    expect([content.groom.displayName, content.groom.fullName, content.bride.displayName]).toEqual(["Khương", "Khương", "Ngọc Tiền"]);
   });
 });
 
@@ -55,4 +55,14 @@ it("file lịch dùng giờ Việt Nam và thoát ký tự đặc biệt", () =>
   expect(file).toContain("DTSTART:20271017T110000Z");
   expect(file).toContain("Bên Sông\\, Quận Hải Châu\\, Đà Nẵng");
   expect(directionsUrl({ ...sampleWedding.events[2]!, address: " " })).toBeNull();
+});
+
+it("tên mẫu của bản trước vẫn bị nhắc, người thật trùng tên mẫu thì không", () => {
+  const named = (displayName: string, fullName: string) =>
+    findIssues({ ...sampleWedding, groom: { ...sampleWedding.groom, displayName, fullName } }, "2027-01-01").some((i) => i.text.includes("Tên chú rể"));
+  expect(named("Quốc Huy", "Trần Quốc Huy")).toBe(true);
+  expect(named("Trọng Phúc", "Lê Hữu Phước")).toBe(true);
+  expect(named("Trọng Phúc", "Lý Trọng Phúc")).toBe(false);
+  const old = { ...newDraft(), content: { ...sampleWedding, groom: { ...sampleWedding.groom, displayName: "Quốc Huy", fullName: "Trần Quốc Huy" } } };
+  expect(applyStart(old, { groom: "Khương" }).content.groom).toMatchObject({ displayName: "Khương", fullName: "Khương" });
 });

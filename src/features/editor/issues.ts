@@ -1,4 +1,4 @@
-import { sampleWedding } from "@/lib/sample-wedding";
+import { isSampleName, sampleWedding } from "@/lib/sample-wedding";
 import { lastEventDate } from "@/lib/rsvp-status";
 import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 
@@ -15,7 +15,8 @@ export function findIssues(content: WeddingContent, today: string): Issue[] {
   for (const [side, label] of [["groom", "chú rể"], ["bride", "cô dâu"]] as const) {
     const { displayName, fullName } = content[side];
     if (!displayName.trim()) add("couple", `Chưa có tên ${label}.`, true);
-    else if (displayName === sample[side].displayName || fullName === sample[side].fullName) add("couple", `Tên ${label} vẫn là tên mẫu.`);
+    // Người thật trùng tên mẫu, đã tự điền họ tên của mình, thì không nhắc nữa.
+    else if (isSampleName(side, fullName) || (isSampleName(side, displayName) && !fullName.trim().endsWith(` ${displayName}`))) add("couple", `Tên ${label} vẫn là tên mẫu.`);
   }
   if (!content.date) add("couple", "Chưa có ngày cưới.", true);
   else if (content.date < today) add("couple", "Ngày cưới đã qua.");

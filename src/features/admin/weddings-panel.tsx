@@ -21,7 +21,7 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
       <Form action="/quan-tri/dam-cuoi" className="flex max-w-xl items-end gap-3">
         <div className="min-w-0 flex-1">
           <Label htmlFor="tim-dam-cuoi">Tìm đám cưới</Label>
-          <Input key={q} id="tim-dam-cuoi" type="search" name="q" defaultValue={q} maxLength={200} placeholder="Ví dụ: Minh Anh" aria-describedby="tim-goi-y" className="mt-1.5" />
+          <Input key={q} id="tim-dam-cuoi" type="search" name="q" defaultValue={q} maxLength={200} placeholder="Ví dụ: Ngọc Tiền" aria-describedby="tim-goi-y" className="mt-1.5" />
         </div>
         {status !== "tat-ca" && <input type="hidden" name="trang-thai" value={status} />}
         <Button type="submit" size="lg">Tìm</Button>

@@ -3,7 +3,7 @@ import { filtersSchema, readSearch, weddingsHref } from "@/features/admin/filter
 
 test("bộ lọc lạ trên URL về mặc định", () => {
   expect(filtersSchema.parse({ q: undefined, status: "xoa", page: "-3" })).toEqual({ q: "", status: "tat-ca", page: 1 });
-  const filters = { q: "Minh Anh", status: "tam-an", page: 2 } as const;
+  const filters = { q: "Ngọc Tiền", status: "tam-an", page: 2 } as const;
   const url = new URL(weddingsHref(filters), "http://x");
   expect(filtersSchema.parse({ q: url.searchParams.get("q"), status: url.searchParams.get("trang-thai"), page: url.searchParams.get("trang") })).toEqual(filters);
 });

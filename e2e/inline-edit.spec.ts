@@ -22,7 +22,7 @@ test("sửa tên trên bìa: form và chân thiệp đổi theo, tải lại v�
   await page.keyboard.type("Hữu Phước");
   await page.keyboard.press("Enter");
   await expect(slot(page, "Tên chú rể")).not.toBeFocused();
-  await expect(invitation(page).locator("footer")).toContainText("Hữu Phước & Minh Anh");
+  await expect(invitation(page).locator("footer")).toContainText("Hữu Phước & Ngọc Tiền");
   await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Hữu Phước");
   await saved(page);
   await page.reload();

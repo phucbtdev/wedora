@@ -39,9 +39,9 @@ test("xuất bản có ảnh, khách không đăng nhập xem được; sửa r�
   const response = await guest.goto(`/${slug}`);
   expect(response?.status()).toBe(200);
   expect(response?.request().redirectedFrom()).toBeNull();
-  await expect(guest.getByRole("article")).toContainText("Khương & Minh Anh");
+  await expect(guest.getByRole("article")).toContainText("Khương & Ngọc Tiền");
   await expect(guest.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(guest.locator('meta[property="og:title"]')).toHaveAttribute("content", "Thiệp cưới Khương & Minh Anh");
+  await expect(guest.locator('meta[property="og:title"]')).toHaveAttribute("content", "Thiệp cưới Khương & Ngọc Tiền");
   const share = await guest.request.get((await guest.locator('meta[property="og:image"]').getAttribute("content"))!);
   expect([share.status(), share.headers()["content-type"]]).toEqual([200, "image/jpeg"]);
   const photo = guest.getByRole("img", { name: "Ảnh cưới 1" });
@@ -207,7 +207,7 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
   await succeeded(page);
 
   const guest = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-  const cover = guest.getByRole("img", { name: "Ảnh cưới của Khương và Minh Anh" });
+  const cover = guest.getByRole("img", { name: "Ảnh cưới của Khương và Ngọc Tiền" });
   const loaded = () => expect.poll(() => cover.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await guest.goto(`/${slug}`);
   await loaded();
@@ -219,7 +219,7 @@ test("ảnh bìa: khách thấy ảnh thật, cập nhật lần nữa không m�
 
   // Cập nhật lần hai không được dọn mất ảnh bìa đang dùng.
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
-  await page.getByLabel("Tên cô dâu trên bìa").fill("Minh Anh ");
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Ngọc Tiền ");
   await publishAs(page, slug);
   await succeeded(page);
   await guest.reload();
