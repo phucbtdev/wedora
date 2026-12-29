@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck } from "lucide-react";
+import Link from "next/link";
 import { useContext, useEffect, useId, useState, useTransition } from "react";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,8 @@ import { refreshAccount, setAccount as shareAccount } from "@/features/publish/a
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
 import { ShareLink } from "@/features/publish/share-link";
+import { managesMany, weddingOfDraft, withWedding, type PublishedWedding } from "@/features/publish/weddings";
+import { coverNames } from "@/lib/wedding-view";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
 import type { Draft } from "./draft";
@@ -20,7 +23,6 @@ import { publishDraft } from "./publish-draft";
 import { UndoContext } from "./use-content";
 
 type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };
-type Published = Extract<Account, { state: "signed-in" }>["published"];
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Nội dung vẫn còn trên máy này; hãy kiểm tra mạng rồi thử lại.";
 
@@ -69,21 +71,22 @@ export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
   return (
     <SignedIn
       email={account.email}
-      published={account.published}
+      published={weddingOfDraft(account, draft.published?.weddingId)}
+      another={managesMany(account) && account.weddings.length > 0}
       draft={draft}
       issues={issues}
       onGoTo={onGoTo}
       onClose={onClose}
-      onPublished={(published) => update({ ...account, published })}
+      onPublished={(published) => update(withWedding(account, published))}
       onReload={() => setAttempt((n) => n + 1)}
       onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
     />
   );
 }
 
-type SignedInProps = Props & { email: string; published: Published; onPublished: (p: Published) => void; onReload: () => void; onSignOut: () => Promise<void> };
+type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, another, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
   const offerUndo = useContext(UndoContext);
   const { content } = draft;
@@ -122,7 +125,7 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & ") });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -133,12 +136,13 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
 
   const openPublished = () =>
     run(async () => {
-      const result = await loadPublished();
+      if (!published) return;
+      const result = await loadPublished(published.weddingId);
       if (!result.ok) return setError({ message: result.message });
       const { templateId, weddingId, revision } = result;
       const mine = currentDraft();
       updateDraft(() => ({ templateId, content: result.content, published: { weddingId, revision }, changed: false }));
-      onPublished(published && { ...published, revision });
+      onPublished({ ...published, revision });
       if (!mine.changed) return;
       // Đóng hộp để người dùng thấy ngay thiệp vừa mở và nút lấy lại bản của mình.
       offerUndo({ label: "Đã thay bản trên máy bằng thiệp đã xuất bản.", restore: () => updateDraft(() => ({ ...mine, published: { weddingId, revision } })) });
@@ -148,7 +152,7 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
   const toggleVisible = () =>
     run(async () => {
       if (!published) return;
-      const result = await changeVisibility(!published.visible);
+      const result = await changeVisibility(published.weddingId, !published.visible);
       if (!result.ok) return setError({ message: result.message });
       setDone(false);
       onPublished({ ...published, visible: !published.visible });
@@ -163,6 +167,8 @@ function SignedIn({ email, published, draft, issues, onGoTo, onClose, onPublishe
 
       {done && <p ref={reveal} role="status" className="flex items-center gap-3 rounded-3xl bg-background p-4 font-semibold text-success"><CircleCheck aria-hidden="true" className="size-6 shrink-0" />Thiệp đã lên mạng. Khách mở link là xem được ngay.</p>}
       {published && (published.visible ? <ShareLink slug={published.slug} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
+
+      {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/dang-nhap" className="font-medium text-primary underline underline-offset-4">Thiệp của tôi</Link>.</p>}
 
       {conflict && !replace ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">

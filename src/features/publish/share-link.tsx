@@ -1,9 +1,11 @@
 "use client";
 
 import { Send } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "./account-store";
+import { managesMany, weddingOfDraft } from "./weddings";
 
 export function useCopyLink(slug: string) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -61,9 +63,20 @@ export function ShareLink({ slug }: { slug: string }) {
   );
 }
 
-/** Link thiệp của người đang đăng nhập. Chưa xuất bản hoặc đang tạm ẩn thì không hiện, vì khách chưa xem được. */
-export function MyShareLink() {
+/** Link của thiệp đang sửa. Chưa xuất bản hoặc đang tạm ẩn thì không hiện, vì khách chưa xem được. */
+export function MyShareLink({ weddingId }: { weddingId: string | undefined }) {
   const account = useAccount();
-  if (typeof account !== "object" || account.state !== "signed-in" || !account.published?.visible) return null;
-  return <div className="mt-4"><ShareLink key={account.published.slug} slug={account.published.slug} /></div>;
+  if (typeof account !== "object" || account.state !== "signed-in") return null;
+  const wedding = weddingOfDraft(account, weddingId);
+  return (
+    <>
+      {managesMany(account) && (
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 pl-1">
+          {wedding ? "Đang sửa một thiệp đã xuất bản." : "Đang soạn một thiệp mới."}
+          <Link href="/dang-nhap" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Thiệp của tôi</Link>
+        </p>
+      )}
+      {wedding?.visible && <div className="mt-4"><ShareLink key={wedding.slug} slug={wedding.slug} /></div>}
+    </>
+  );
 }

@@ -11,6 +11,7 @@ import { ResponsesMenu } from "./responses-menu";
 import { ResponsesSummary } from "./responses-summary";
 import type { RsvpResponse } from "./schema";
 import { eventTotals, toCsv } from "./summary";
+import { WeddingPicker } from "./wedding-picker";
 
 const message = {
   unavailable: { text: "Wedora chưa mở phần này.", href: "/tao-thiep", action: "Về trình sửa thiệp" },
@@ -25,14 +26,14 @@ const Title = ({ children }: { children?: ReactNode }) => (
   <div className="mb-4 flex min-h-11 items-center justify-between gap-3 pl-1"><h1 className="text-title font-semibold">Khách mời</h1>{children}</div>
 );
 
-export function ResponsesPanel() {
+export function ResponsesPanel({ weddingId }: { weddingId: string | undefined }) {
   const [data, setData] = useState<ResponsesResult | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    getResponses().then((d) => active && setData(d), () => active && setData("error"));
+    getResponses(weddingId).then((d) => active && setData(d), () => active && setData("error"));
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, weddingId]);
   const reload = () => setAttempt((n) => n + 1);
 
   if (data === "loading") {
@@ -72,13 +73,13 @@ export function ResponsesPanel() {
 type Ready = Extract<ResponsesResult, { state: "ready" }>;
 
 function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => void; onChange: (r: RsvpResponse[]) => void }) {
-  const { events, responses } = data;
+  const { weddingId, events, responses } = data;
   const [removed, setRemoved] = useState<RsvpResponse | null>(null);
   const [error, setError] = useState("");
 
   async function setDeleted(response: RsvpResponse, deleted: boolean) {
     setError("");
-    const ok = await changeRsvpDeleted(response.id, deleted).catch(() => false);
+    const ok = await changeRsvpDeleted(weddingId, response.id, deleted).catch(() => false);
     if (!ok) return setError(`Chưa ${deleted ? "xoá" : "khôi phục"} được câu trả lời của ${response.guestName}. Hãy tải lại trang rồi thử lại.`);
     onChange(deleted ? responses.filter((r) => r.id !== response.id) : [...responses, response].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
     setRemoved(deleted ? response : null);
@@ -92,10 +93,11 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
 
   return (
     <>
-      <Title><ResponsesMenu onReload={onReload} onDownload={responses.length > 0 ? download : undefined} /></Title>
+      <Title><ResponsesMenu weddingId={weddingId} onReload={onReload} onDownload={responses.length > 0 ? download : undefined} /></Title>
+      <WeddingPicker weddingId={weddingId} />
       {error && <p role="alert" className="mb-4 rounded-3xl bg-background p-5 font-medium text-destructive">{error}</p>}
       <div className={columns}>
-        <ResponsesSummary responses={responses} totals={eventTotals(events, responses)} />
+        <ResponsesSummary weddingId={weddingId} responses={responses} totals={eventTotals(events, responses)} />
         {responses.length === 0 ? (
           <div className={notice}>
             <p className="font-semibold">Chưa có khách nào trả lời</p>

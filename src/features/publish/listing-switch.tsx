@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { SwitchRow } from "@/components/ui/switch";
-import { changeListing, type Account } from "./actions";
-
-type Published = NonNullable<Extract<Account, { state: "signed-in" }>["published"]>;
+import { changeListing } from "./actions";
+import type { PublishedWedding } from "./weddings";
 
 /** Cặp đôi tự quyết định có đưa thiệp lên trang Các cặp đôi hay không. Phải nói rõ người lạ sẽ thấy gì trước khi bật. */
-export function ListingSwitch({ published, onChange }: { published: Published; onChange: (p: Published) => void }) {
+export function ListingSwitch({ published, onChange }: { published: PublishedWedding; onChange: (p: PublishedWedding) => void }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const { listed } = published;
@@ -17,7 +16,7 @@ export function ListingSwitch({ published, onChange }: { published: Published; o
     start(async () => {
       setError("");
       try {
-        const result = await changeListing(!listed);
+        const result = await changeListing(published.weddingId, !listed);
         if (result.ok) onChange({ ...published, listed: !listed });
         else setError(result.message);
       } catch {

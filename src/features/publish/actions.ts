@@ -11,26 +11,25 @@ import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
 import {
-  createPhotoUpload, deletePhotos, ensureWedding, findWeddingByOwner, listPhotoKeys, savePublished, setListed, setVisible, withPhotoUrls,
-  type PhotoUpload,
+  createPhotoUpload, deletePhotos, findOwnedWedding, listPhotoKeys, listPublished, openWedding, savePublished, setListed, setVisible, withPhotoUrls,
+  type PhotoUpload, type PublishedWedding,
 } from "./repository";
 
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; published: { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean } | null };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước. Tài khoản thường có tối đa một. */ weddings: PublishedWedding[] };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
   const user = await currentUser();
   if (!user) return { state: "signed-out" };
-  const w = await findWeddingByOwner(user.id);
   return {
     state: "signed-in",
     email: user.email ?? "",
     ...readProfile(user.user_metadata),
     admin: isAdmin(user),
-    published: w && w.revision > 0 && w.slug ? { weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible, listed: w.listed_at !== null } : null,
+    weddings: await listPublished(user.id),
   };
 }
 
@@ -50,15 +49,16 @@ export async function signOut() {
 }
 
 const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy đăng nhập lại; nội dung của bạn vẫn còn trên máy này.";
+const NOT_FOUND = "Không tìm thấy thiệp này trong tài khoản của bạn. Hãy tải lại trang rồi thử lại.";
 type Failure = { ok: false; message: string };
 
 /** Mã ảnh nào đã có trên máy chủ, và link tải lên cho những ảnh còn thiếu. */
-export async function preparePhotos(input: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
+export async function preparePhotos(input: unknown, weddingId: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + 1).safeParse(input);
   if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa và ${MAX_PHOTOS} ảnh trong album.` };
-  const wedding = await ensureWedding(user.id);
+  const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), isAdmin(user));
   const stored = await listPhotoKeys(wedding.id);
   const missing = keys.data.filter((k) => k === null || !stored.has(k));
   return { ok: true, existing: [...stored], uploads: await Promise.all(missing.map(() => createPhotoUpload(wedding.id))) };
@@ -93,7 +93,8 @@ export async function publish(input: unknown): Promise<PublishResult> {
     return { ok: false, message: "Thiệp cần có tên hai bạn, ngày cưới và ít nhất một lễ." };
   }
 
-  const wedding = await ensureWedding(user.id);
+  // Chỉ quản trị được tạo thêm thiệp; người khác đã có thiệp thì `openWedding` trả lại thiệp đó và bị hỏi ở bước dưới.
+  const wedding = await openWedding(user.id, base?.weddingId ?? null, isAdmin(user));
   const conflict = { ok: false, reason: "conflict", message: "Tài khoản này đã có thiệp mới hơn bản trên máy này." } as const;
   if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
 
@@ -101,7 +102,7 @@ export async function publish(input: unknown): Promise<PublishResult> {
   const used = new Set([...(content.coverPhoto ? [content.coverPhoto] : []), ...content.photos].map((p) => p.key));
   if ([...used].some((key) => !stored.has(key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
 
-  const result = await savePublished({ ownerId: user.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
+  const result = await savePublished({ ownerId: user.id, weddingId: wedding.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
   switch (result.status) {
     case "conflict":
       return conflict;
@@ -120,24 +121,24 @@ export async function publish(input: unknown): Promise<PublishResult> {
   return { ok: true, weddingId: wedding.id, revision: result.revision, slug };
 }
 
-export async function loadPublished(): Promise<Failure | { ok: true; templateId: string; content: WeddingContent; weddingId: string; revision: number }> {
+export async function loadPublished(weddingId: unknown): Promise<Failure | { ok: true; templateId: string; content: WeddingContent; weddingId: string; revision: number }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  const w = await findWeddingByOwner(user.id);
-  if (!w || w.revision === 0 || !w.template_id) return { ok: false, message: "Tài khoản này chưa có thiệp đã xuất bản." };
+  const w = await findOwnedWedding(user.id, z.uuid().parse(weddingId));
+  if (!w || w.revision === 0 || !w.template_id) return { ok: false, message: NOT_FOUND };
   return { ok: true, templateId: w.template_id, content: withPhotoUrls(w.id, publishedContentSchema.parse(w.content)), weddingId: w.id, revision: w.revision };
 }
 
-export async function changeVisibility(visible: unknown): Promise<Failure | { ok: true }> {
+export async function changeVisibility(weddingId: unknown, visible: unknown): Promise<Failure | { ok: true }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  await setVisible(user.id, z.boolean().parse(visible));
-  return { ok: true };
+  const changed = await setVisible(user.id, z.uuid().parse(weddingId), z.boolean().parse(visible));
+  return changed ? { ok: true } : { ok: false, message: NOT_FOUND };
 }
 
-export async function changeListing(listed: unknown): Promise<Failure | { ok: true }> {
+export async function changeListing(weddingId: unknown, listed: unknown): Promise<Failure | { ok: true }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  await setListed(user.id, z.boolean().parse(listed));
-  return { ok: true };
+  const changed = await setListed(user.id, z.uuid().parse(weddingId), z.boolean().parse(listed));
+  return changed ? { ok: true } : { ok: false, message: NOT_FOUND };
 }

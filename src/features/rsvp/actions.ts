@@ -3,7 +3,7 @@
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { findInvitation, findWeddingByOwner } from "@/features/publish/repository";
+import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
 import { todayInVietnam } from "@/lib/dates";
 import { rsvpStatus } from "@/lib/rsvp-status";
 import { isSupabaseConfigured, supabaseConfig } from "@/lib/supabase/config";
@@ -47,22 +47,24 @@ export async function submitRsvp(slug: unknown, input: unknown): Promise<{ ok: b
 
 export type ResponsesResult =
   | { state: "unavailable" | "signed-out" | "unpublished" }
-  | { state: "ready"; events: { id: string; name: string }[]; responses: RsvpResponse[] };
+  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[] };
 
-export async function getResponses(): Promise<ResponsesResult> {
+export async function getResponses(weddingId?: unknown): Promise<ResponsesResult> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
   const user = await currentUser();
   if (!user) return { state: "signed-out" };
-  const wedding = await findWeddingByOwner(user.id);
+  // Mã lấy từ URL: sai hoặc của người khác thì về thiệp mới nhất của chính tài khoản này.
+  const id = z.uuid().safeParse(weddingId).data;
+  const wedding = (id && (await findOwnedWedding(user.id, id))) || (await findOwnedWedding(user.id));
   if (!wedding || wedding.revision === 0 || !wedding.slug) return { state: "unpublished" };
   const { events } = publishedContentSchema.parse(wedding.content);
-  return { state: "ready", events: sortedEvents(events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })), responses: await listRsvps(wedding.id) };
+  return { state: "ready", weddingId: wedding.id, events: sortedEvents(events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })), responses: await listRsvps(wedding.id) };
 }
 
 /** Xoá hoặc hoàn tác xoá. Trả về false khi phiên đăng nhập đã hết. */
-export async function changeRsvpDeleted(id: unknown, deleted: unknown): Promise<boolean> {
+export async function changeRsvpDeleted(weddingId: unknown, id: unknown, deleted: unknown): Promise<boolean> {
   const user = await currentUser();
-  const wedding = user && (await findWeddingByOwner(user.id));
+  const wedding = user && (await findOwnedWedding(user.id, z.uuid().parse(weddingId)));
   if (!wedding) return false;
   await setRsvpDeleted(wedding.id, z.uuid().parse(id), z.boolean().parse(deleted));
   return true;

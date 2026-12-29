@@ -72,16 +72,21 @@ test("không bật được thay cho người khác, kể cả gọi thẳng má
 
   await signIn(context, mine.owner);
   await page.goto("/dang-nhap");
-  const sent = page.waitForRequest((r) => r.method() === "POST" && r.postData() === "[true]");
+  const sent = page.waitForRequest((r) => r.method() === "POST" && r.postData() === JSON.stringify([mine.id, true]));
   await listing(page).click();
   const call = await sent;
   await expect.poll(() => listedAt(mine.id)).not.toBeNull();
   expect(await listedAt(other.id)).toBeNull();
 
+  const headers = { "next-action": call.headers()["next-action"]!, "content-type": call.headers()["content-type"]!, accept: "text/x-component", origin: baseURL! };
+  // Đang đăng nhập nhưng gửi mã thiệp của người khác.
+  expect(await (await page.request.post("/dang-nhap", { data: JSON.stringify([other.id, true]), headers })).text()).toContain("Không tìm thấy thiệp này");
+  expect(await listedAt(other.id)).toBeNull();
+
   // Người chưa đăng nhập gửi lại đúng yêu cầu đó thì bị từ chối.
   await mine.db.from("weddings").update({ listed_at: null }).eq("id", mine.id).throwOnError();
   const anon = await browser.newContext({ baseURL });
-  const answer = await anon.request.post("/dang-nhap", { data: "[true]", headers: { "next-action": call.headers()["next-action"]!, "content-type": call.headers()["content-type"]!, accept: "text/x-component", origin: baseURL! } });
+  const answer = await anon.request.post("/dang-nhap", { data: JSON.stringify([mine.id, true]), headers });
   expect(await answer.text()).toContain("Phiên đăng nhập đã hết");
   expect(await listedAt(mine.id)).toBeNull();
 

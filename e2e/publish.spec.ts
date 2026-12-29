@@ -160,6 +160,7 @@ test("gọi thẳng cơ sở dữ liệu không đọc hay ghi được dữ li�
   const call = { p_owner_id: owner.id, p_base_revision: 0, p_slug: newSlug(), p_template_id: "ruou-vang", p_content: {} };
   for (const client of [anon, mine, theirs]) {
     expect((await client.rpc("publish_invitation", call)).error).not.toBeNull();
+    expect((await client.rpc("open_wedding", { p_owner_id: owner.id, p_unlimited: true })).error).not.toBeNull();
     expect((await client.storage.from("photos").upload(`${wedding.id}/x/480.jpg`, new Blob(["x"], { type: "image/jpeg" }))).error).not.toBeNull();
     expect((await client.storage.from("photos").list(wedding.id)).data ?? []).toEqual([]);
   }

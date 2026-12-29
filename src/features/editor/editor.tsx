@@ -101,7 +101,7 @@ export function Editor() {
         <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
             <h1 className="pt-5 pl-1 text-title font-semibold">Sửa thiệp</h1>
-            <MyShareLink />
+            <MyShareLink weddingId={draft.published?.weddingId} />
             <TemplatePicker templateId={draft.templateId} content={content} />
             <SectionGroup>
               <Section icon={<ImageIcon />} color="rose" id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>

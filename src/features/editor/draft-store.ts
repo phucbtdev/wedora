@@ -24,46 +24,44 @@ function openDb() {
   });
 }
 
-function put(db: IDBDatabase, key: string, value: unknown) {
-  return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(value, key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
+/** Chạy trong một giao dịch: hoặc mọi thay đổi đều được ghi, hoặc không thay đổi nào. */
+async function transact<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T> | void) {
+  const db = await openDb();
+  try {
+    return await new Promise<T | undefined>((resolve, reject) => {
+      const tx = db.transaction(STORE, mode);
+      const request = run(tx.objectStore(STORE));
+      tx.oncomplete = () => resolve(request?.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
+
+/** Đọc một bản nháp cất riêng. Không có hoặc không đọc được thì trả về null. */
+export async function readStashed(key: string): Promise<Draft | null> {
+  return draftSchema.safeParse(await transact("readonly", (s) => s.get(key))).data ?? null;
+}
+
+export const stashedKeys = async () => ((await transact("readonly", (s) => s.getAllKeys())) ?? []).filter((k) => typeof k === "string");
 
 async function readDraft(): Promise<Draft | null> {
-  const db = await openDb();
-  try {
-    const raw = await new Promise<unknown>((resolve, reject) => {
-      const req = db.transaction(STORE).objectStore(STORE).get(KEY);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    if (raw === undefined) return null;
-    const parsed = draftSchema.safeParse(raw);
-    if (parsed.success) return parsed.data;
-    await put(db, "unreadable", raw);
-    throw new Error("Bản nháp đã lưu không đúng cấu trúc");
-  } finally {
-    db.close();
-  }
+  const raw = await transact("readonly", (s) => s.get(KEY));
+  if (raw === undefined) return null;
+  const parsed = draftSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  await transact("readwrite", (s) => void s.put(raw, "unreadable"));
+  throw new Error("Bản nháp đã lưu không đúng cấu trúc");
 }
 
-async function writeDraft(draft: Draft) {
-  const db = await openDb();
-  try {
-    await put(db, KEY, draft);
-  } finally {
-    db.close();
-  }
-}
+const writeDraft = (draft: Draft) => transact("readwrite", (s) => void s.put(draft, KEY));
 
 const initial: State = { status: "loading", draft: newDraft() };
 let state = initial;
 let started = false;
+let loaded: Promise<void> | undefined;
 let dirty = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let queue: Promise<void> = Promise.resolve();
@@ -103,6 +101,21 @@ async function load() {
   takeStart();
 }
 
+/** Chờ bản nháp trên máy mở xong. */
+export const ready = () => (loaded ??= load());
+
+/** Mở bản nháp khác. Bản đang mở được cất dưới `stashKey`, và bản lấy ra từ `from` thôi nằm trong chỗ cất. */
+export async function replaceDraft(next: Draft, { stashKey, from }: { stashKey: string | null; from?: string }) {
+  if (!(await flush())) throw new Error("Bản nháp đang mở chưa lưu được");
+  const previous = state.draft;
+  await transact("readwrite", (s) => {
+    if (from) s.delete(from);
+    if (stashKey) s.put(previous, stashKey);
+    s.put(next, KEY);
+  });
+  setState({ status: "saved", draft: next });
+}
+
 function takeStart() {
   const start = takeStartChoice();
   if (Object.values(start).some(Boolean)) updateDraft((d) => applyStart(d, start));
@@ -120,7 +133,8 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   if (!started) {
     started = true;
-    void load();
+    if (state.status === "loading") void ready();
+    else takeStart();
     window.addEventListener("pagehide", () => void flush());
     document.addEventListener("visibilitychange", () => void (document.hidden ? flush() : refresh()));
   } else if (state.status !== "loading") {

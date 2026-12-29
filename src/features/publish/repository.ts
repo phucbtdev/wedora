@@ -23,16 +23,54 @@ const columns = "id, revision, slug, template_id, content, is_visible, listed_at
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
-export async function findWeddingByOwner(ownerId: string): Promise<StoredWedding | null> {
-  const { data, error } = await createAdminClient().from("weddings").select(columns).eq("owner_id", ownerId).maybeSingle();
+/** Đám cưới của đúng tài khoản này. Không truyền mã thì lấy thiệp mới cập nhật nhất. */
+export async function findOwnedWedding(ownerId: string, weddingId?: string | null): Promise<StoredWedding | null> {
+  let query = createAdminClient().from("weddings").select(columns).eq("owner_id", ownerId);
+  if (weddingId) query = query.eq("id", weddingId);
+  const { data, error } = await query.order("updated_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
   if (error) throw new Error(`Đọc đám cưới: ${error.message}`);
   return data ? rowSchema.parse(data) : null;
 }
 
-export async function ensureWedding(ownerId: string): Promise<StoredWedding> {
-  const { error } = await createAdminClient().from("weddings").upsert({ owner_id: ownerId }, { onConflict: "owner_id", ignoreDuplicates: true });
+/** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string };
+
+const summarySchema = rowSchema.omit({ content: true, template_id: true }).extend({ slug: z.string(), groom: z.string().nullable(), bride: z.string().nullable() });
+const LIST_PAGE = 1000;
+
+/** Mọi thiệp đã xuất bản của tài khoản, mới cập nhật đứng trước. */
+export async function listPublished(ownerId: string): Promise<PublishedWedding[]> {
+  const rows: unknown[] = [];
+  // Supabase trả tối đa 1.000 dòng mỗi lần, mà tài khoản quản trị không giới hạn số thiệp.
+  for (let from = 0; ; from += LIST_PAGE) {
+    const { data, error } = await createAdminClient()
+      .from("weddings")
+      .select("id, revision, slug, is_visible, listed_at, groom:content->groom->>displayName, bride:content->bride->>displayName")
+      .eq("owner_id", ownerId)
+      .gt("revision", 0)
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .range(from, from + LIST_PAGE - 1);
+    if (error) throw new Error(`Đọc danh sách thiệp: ${error.message}`);
+    rows.push(...data);
+    if (data.length < LIST_PAGE) break;
+  }
+  return z.array(summarySchema).parse(rows).map((w) => ({
+    weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible, listed: w.listed_at !== null,
+    couple: [w.groom, w.bride].filter(Boolean).join(" & "),
+  }));
+}
+
+/**
+ * Đám cưới để ghi vào. Đúng mã của tài khoản thì dùng đám cưới đó. Không thì tạo mới; tài khoản thường
+ * đã có một đám cưới sẽ nhận lại đám cưới cũ, và nơi gọi phải hỏi trước khi ghi đè.
+ */
+export async function openWedding(ownerId: string, weddingId: string | null, unlimited: boolean): Promise<StoredWedding> {
+  const owned = weddingId && (await findOwnedWedding(ownerId, weddingId));
+  if (owned) return owned;
+  const { data, error } = await createAdminClient().rpc("open_wedding", { p_owner_id: ownerId, p_unlimited: unlimited });
   if (error) throw new Error(`Tạo đám cưới: ${error.message}`);
-  const wedding = await findWeddingByOwner(ownerId);
+  const wedding = await findOwnedWedding(ownerId, z.uuid().parse(data));
   if (!wedding) throw new Error("Không tạo được đám cưới");
   return wedding;
 }
@@ -99,9 +137,10 @@ export async function deletePhotos(weddingId: string, keys: string[]) {
 
 const publishResult = z.array(z.object({ status: z.enum(["ok", "conflict", "slug_taken", "too_many_slugs", "not_found"]), revision: z.int() })).length(1);
 
-export async function savePublished(input: { ownerId: string; baseRevision: number; slug: string; templateId: string; content: PublishedContent }) {
+export async function savePublished(input: { ownerId: string; weddingId: string; baseRevision: number; slug: string; templateId: string; content: PublishedContent }) {
   const { data, error } = await createAdminClient().rpc("publish_invitation", {
     p_owner_id: input.ownerId,
+    p_wedding_id: input.weddingId,
     p_base_revision: input.baseRevision,
     p_slug: input.slug,
     p_template_id: input.templateId,
@@ -111,13 +150,14 @@ export async function savePublished(input: { ownerId: string; baseRevision: numb
   return publishResult.parse(data)[0]!;
 }
 
-export async function setVisible(ownerId: string, visible: boolean) {
-  const { error } = await createAdminClient().from("weddings").update({ is_visible: visible }).eq("owner_id", ownerId);
+/** Đổi một đám cưới đã xuất bản của tài khoản này. Trả về false khi không có đám cưới đó. */
+async function change(ownerId: string, weddingId: string, values: { is_visible: boolean } | { listed_at: string | null }) {
+  const { data, error } = await createAdminClient().from("weddings").update(values).eq("owner_id", ownerId).eq("id", weddingId).gt("revision", 0).select("id");
   if (error) throw new Error(`Đổi trạng thái thiệp: ${error.message}`);
+  return data.length > 0;
 }
 
+export const setVisible = (ownerId: string, weddingId: string, visible: boolean) => change(ownerId, weddingId, { is_visible: visible });
+
 /** Đưa thiệp lên hoặc gỡ khỏi trang Các cặp đôi. */
-export async function setListed(ownerId: string, listed: boolean) {
-  const { error } = await createAdminClient().from("weddings").update({ listed_at: listed ? new Date().toISOString() : null }).eq("owner_id", ownerId).gt("revision", 0);
-  if (error) throw new Error(`Đổi trang Các cặp đôi: ${error.message}`);
-}
+export const setListed = (ownerId: string, weddingId: string, listed: boolean) => change(ownerId, weddingId, { listed_at: listed ? new Date().toISOString() : null });

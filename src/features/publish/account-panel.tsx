@@ -12,6 +12,8 @@ import { Avatar } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
+import { WeddingManager } from "./wedding-manager";
+import { managesMany, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
 
@@ -64,7 +66,8 @@ export function AccountPanel({ failed }: { failed: boolean }) {
       </Page>
     );
   }
-  const { published } = account;
+  const many = managesMany(account);
+  const published = many ? undefined : account.weddings[0];
   return (
     <Page title="Tài khoản">
       <div className="flex items-center gap-4 rounded-3xl bg-background p-5">
@@ -74,13 +77,14 @@ export function AccountPanel({ failed }: { failed: boolean }) {
           <p className="text-muted-foreground">{account.email}</p>
         </div>
       </div>
-      <GroupedList>
+      {many && <WeddingManager account={account} />}
+      {!many && <GroupedList>
         <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
         {published && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
-      </GroupedList>
-      {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount({ ...account, published: next })} />}
+      </GroupedList>}
+      {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
       <Discover />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
       <GroupedList>

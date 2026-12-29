@@ -7,13 +7,14 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { useAccount } from "@/features/publish/account-store";
 import { CopyLinkRow } from "@/features/publish/copy-link-row";
+import { managesMany } from "@/features/publish/weddings";
 
 /** Các việc ít dùng, gom sau nút ba chấm. `onDownload` để trống khi chưa có gì để tải. */
-export function ResponsesMenu({ onReload, onDownload }: { onReload: () => void; onDownload?: () => void }) {
+export function ResponsesMenu({ weddingId, onReload, onDownload }: { weddingId: string; onReload: () => void; onDownload?: () => void }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const account = useAccount();
-  const published = typeof account === "object" && account.state === "signed-in" ? account.published : null;
+  const published = typeof account === "object" && account.state === "signed-in" ? account.weddings.find((w) => w.weddingId === weddingId) : undefined;
   const closeThen = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -29,7 +30,7 @@ export function ResponsesMenu({ onReload, onDownload }: { onReload: () => void; 
         <GroupedList>
           {published?.visible && <CopyLinkRow slug={published.slug} />}
           {published?.visible && <li><a href={`/${published.slug}`} target="_blank" rel="noreferrer" className={rowAction}><ActionRow color="rose" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></a></li>}
-          <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
+          <li><Link href={typeof account === "object" && account.state === "signed-in" && managesMany(account) ? "/dang-nhap" : "/tao-thiep"} className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
         </GroupedList>
       </BottomSheet>
     </>

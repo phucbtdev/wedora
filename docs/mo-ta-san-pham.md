@@ -108,7 +108,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Mở thiệp** hoặc **Bật nhạc** mới phát. Chưa cho tải nhạc riêng lên vì vướng bản quyền.
 - **Đã làm (màn mở thiệp):** khách bấm link thì thấy thiệp đang đóng, có tên hai bạn và nút **Mở thiệp**. Song Hỷ mở hai cánh cửa, Rượu Vang mở phong bì, Vườn Sớm rẽ cành lá. Lần nào vào link cũng có màn này, và nhạc phát từ cú bấm đó. Cặp đôi tắt được ở mục **Nhạc và hiệu ứng**.
 - **Đã làm (tài khoản):** đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
-- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link. Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
+- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link; tài khoản quản trị không giới hạn số đám cưới (mục 7). Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
 - **Đã làm (link thiệp):** nút **Sao chép link** ở đầu trang sửa thiệp, trang khách mời, menu tài khoản và hộp xuất bản. Máy có bảng chia sẻ thì có thêm nút **Gửi link** để chọn thẳng Zalo, Messenger. Thiệp chưa xuất bản hoặc đang tạm ẩn thì không hiện.
 - **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, xoá tài khoản, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
@@ -170,6 +170,8 @@ Tất cả con số là **[Giả định]**.
 | Dòng "Tạo bằng Wedora" | Có | Tắt được |
 | Thời hạn sau ngày cưới cuối | 3 tháng | 24 tháng |
 
+- **Số thiệp:** tài khoản thường có một đám cưới. Tài khoản quản trị Wedora tạo **không giới hạn**, để làm thiệp mẫu và làm hộ cặp đôi; mọi quy định khác vẫn như tài khoản thường. Máy chủ quyết định theo `app_metadata`, và `open_wedding` trong cơ sở dữ liệu chặn việc tạo trùng. Mất quyền quản trị thì vẫn sửa được các thiệp đã có, chỉ không tạo thêm được.
+- **Đã làm (nhiều thiệp):** trang Tài khoản có danh sách **Thiệp của tôi** và **Bản nháp trên máy này**. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
 - Báo trước 30 ngày và 7 ngày khi sắp hết hạn, cho tải dữ liệu về.
 - Mẫu trả phí được dùng thử trong trình sửa; chỉ cần trả tiền khi xuất bản.

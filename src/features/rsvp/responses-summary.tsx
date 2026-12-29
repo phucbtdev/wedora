@@ -9,10 +9,10 @@ import { EventIcon } from "./event-icon";
 import type { RsvpResponse } from "./schema";
 import type { EventTotal } from "./summary";
 
-export function ResponsesSummary({ responses, totals }: { responses: RsvpResponse[]; totals: EventTotal[] }) {
+export function ResponsesSummary({ weddingId, responses, totals }: { weddingId: string; responses: RsvpResponse[]; totals: EventTotal[] }) {
   const account = useAccount();
   const coming = responses.filter((r) => r.attending);
-  const published = typeof account === "object" && account.state === "signed-in" ? account.published : null;
+  const published = typeof account === "object" && account.state === "signed-in" ? account.weddings.find((w) => w.weddingId === weddingId) : undefined;
   return (
     <div>
       <div className="rounded-3xl bg-background p-5">

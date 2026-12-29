@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
+import { managesMany } from "./weddings";
 import { useCopyLink } from "./share-link";
 
 /** Ảnh đại diện và menu tài khoản. `children` hiện khi chưa đăng nhập. */
@@ -26,7 +27,8 @@ function Menu({ account }: { account: SignedInAccount }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
-  const { published } = account;
+  const many = managesMany(account);
+  const published = many ? null : account.weddings[0];
 
   useEffect(() => {
     if (!open) return;
@@ -70,10 +72,11 @@ function Menu({ account }: { account: SignedInAccount }) {
             <p className="text-sm text-muted-foreground">{account.email}</p>
           </div>
           <ul className="pt-2" onClick={(e) => { if ((e.target as Element).closest("a")) setOpen(false); }}>
-            <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>
+            {many && <li><Link href="/dang-nhap" className={item}>Thiệp của tôi ({account.weddings.length})</Link></li>}
+            {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>}
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp</Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}
-            {published && <li><Link href="/khach-moi" className={item}>Khách mời</Link></li>}
+            {account.weddings.length > 0 && <li><Link href="/khach-moi" className={item}>Khách mời</Link></li>}
             {account.admin && <li><Link href="/quan-tri" className={item}>Quản trị Wedora</Link></li>}
             <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={leave} className={item}>Đăng xuất</button></li>
           </ul>

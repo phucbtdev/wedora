@@ -10,7 +10,7 @@ export async function publishDraft(slug: string, base: Draft["published"], onPro
   const photos = [...(before.coverPhoto ? [before.coverPhoto] : []), ...before.photos];
   const nameOf = (id: string) => (id === before.coverPhoto?.id ? "Ảnh bìa" : `Ảnh ${before.photos.findIndex((p) => p.id === id) + 1}`);
   if (photos.length > 0) {
-    const prepared = await preparePhotos(photos.map((p) => p.key ?? null));
+    const prepared = await preparePhotos(photos.map((p) => p.key ?? null), base?.weddingId ?? null);
     if (!prepared.ok) return prepared;
     const existing = new Set(prepared.existing);
     const missing = photos.filter((p) => !p.key || !existing.has(p.key));
