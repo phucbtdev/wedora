@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HelpButton } from "@/components/help-button";
 import { SiteHeader } from "@/components/site-header";
 import { CoupleWall } from "@/features/couples/couple-wall";
 import { listCouples } from "@/features/couples/repository";
@@ -13,6 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <SiteHeader />
       <main className="pt-3"><CoupleWall {...result} /></main>
+      <HelpButton />
     </>
   );
 }

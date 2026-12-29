@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HelpButton } from "@/components/help-button";
 import { SiteHeader } from "@/components/site-header";
 import { readPlan } from "@/features/gallery/filters";
 import { TemplateGallery } from "@/features/gallery/template-gallery";
@@ -11,6 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <SiteHeader />
       <main><TemplateGallery plan={readPlan(goi)} requestedPage={typeof trang === "string" ? trang : undefined} /></main>
+      <HelpButton />
     </>
   );
 }

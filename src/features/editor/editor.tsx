@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
+import { HelpButton } from "@/components/help-button";
 import { CoupleTabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
@@ -80,7 +81,7 @@ export function Editor() {
             <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
           </div>
-          <div className="order-3 lg:order-none"><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
+          <div className="order-3 flex items-center gap-2 lg:order-none"><HelpButton kind="inline" /><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
         </div>
         {status === "error" && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-2 text-destructive lg:px-6">

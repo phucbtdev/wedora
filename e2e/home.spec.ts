@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { site } from "../src/lib/site";
 
 /** Phần tử có chữ nào tràn ra ngoài khung bìa thiệp không. */
 const overflowingCovers = (page: Page) =>
@@ -57,6 +58,7 @@ test("mọi link nội bộ đều mở được", async ({ page, request }) => 
 });
 
 test("form liên hệ báo lỗi tại ô, giữ nội dung và không báo thành công giả", async ({ page }) => {
+  test.skip(!!site.zalo, "Có số Zalo thì nút chat thay cho form");
   await page.getByLabel("Tên của bạn").fill("Lan");
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
   await expect(page.getByText("Hãy nhập câu hỏi của bạn.")).toBeVisible();

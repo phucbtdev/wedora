@@ -82,6 +82,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 - Trang chủ cho nhập tên hai người và xem tên đó trên các mẫu.
 - Cuộn qua màn hình đầu của trang chủ thì có nút **Lên đầu trang** ở góc dưới bên phải.
+- **Hỗ trợ qua Zalo:** trang chủ, kho mẫu, Các cặp đôi, trình sửa, Khách mời, Tài khoản và Quản lý thiệp có nút mở khung chat Zalo của Wedora ở tab mới. Trang thiệp của khách không có, vì khách cần hỏi cô dâu, chú rể. Số Zalo đặt ở `src/lib/site.ts`; để trống thì nút tự ẩn.
 - Mỗi mẫu có trang xem thử đầy đủ, ghi rõ miễn phí hay trả phí.
 - Có bảng giá và câu hỏi thường gặp.
 - **Đã làm:** kho mẫu `/mau-thiep` lọc theo gói, 12 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 13 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.

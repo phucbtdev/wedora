@@ -2,8 +2,9 @@
 
 import { ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { zaloLink } from "@/lib/site";
 
-/** Nút về đầu trang, chỉ hiện khi đã cuộn qua hết màn hình đầu. */
+/** Nút về đầu trang, nằm trên nút hỗ trợ, chỉ hiện khi đã cuộn qua hết màn hình đầu. */
 export function BackToTop() {
   const firstScreen = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(false);
@@ -29,7 +30,7 @@ export function BackToTop() {
         aria-label="Lên đầu trang"
         title="Lên đầu trang"
         onClick={goUp}
-        className={`fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 grid size-12 place-items-center rounded-full glass glass-thick transition-[opacity,visibility] motion-reduce:transition-none md:right-6 md:bottom-6 ${shown ? "" : "invisible opacity-0"}`}
+        className={`fixed right-4 ${zaloLink ? "bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-[84px]" : "bottom-[calc(16px+env(safe-area-inset-bottom))] md:bottom-6"} z-20 grid size-12 place-items-center rounded-full glass glass-thick transition-[opacity,visibility] motion-reduce:transition-none md:right-6 ${shown ? "" : "invisible opacity-0"}`}
       >
         <ArrowUp aria-hidden="true" className="size-5.5" />
       </button>
