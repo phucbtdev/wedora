@@ -229,3 +229,23 @@ test("tìm, lọc, sắp xếp, phân trang và tạm ẩn khi có nhiều thi�
   expect((await db.from("weddings").select("slug").eq("owner_id", user.id).eq("is_visible", false).throwOnError()).data).toEqual([{ slug: slugs[4] }]);
   expect(await page.evaluate(() => [...document.querySelectorAll("main *")].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
 });
+
+test("quản trị bấm Dùng mẫu là bắt đầu thiệp mới đủ nội dung mẫu, bản đang sửa vẫn còn", async ({ page, context }) => {
+  await signIn(context, await createUser({}, true));
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await groom(page).fill("Đang Dở");
+  await saved(page);
+  // Trang xem thử hỏi máy chủ về tài khoản rồi mới biết đây là quản trị.
+  const account = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/mau-thiep/vuon-som"));
+  await page.goto("/mau-thiep/vuon-som");
+  await (await account).finished();
+  await page.getByRole("link", { name: "Dùng mẫu" }).click();
+  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+  await expect(groom(page)).toHaveValue("Trọng Phúc");
+  await saved(page);
+  await openManage(page);
+  await page.getByRole("link", { name: /^Bản nháp/ }).click();
+  await page.getByRole("button", { name: "Đang Dở" }).click();
+  await expect(groom(page)).toHaveValue("Đang Dở");
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { applyStart, draftSchema, newDraft, type Draft } from "./draft";
+import { applyStart, draftSchema, newDraft, stashKeyOf, type Draft } from "./draft";
 import { takeStartChoice } from "./start-choice";
 
 // Bản nháp nằm trong IndexedDB của trình duyệt; localStorage quá nhỏ cho ảnh.
@@ -98,7 +98,7 @@ async function load() {
   } catch {
     setState({ status: "unreadable", draft: newDraft() });
   }
-  takeStart();
+  await takeStart();
 }
 
 /** Chờ bản nháp trên máy mở xong. */
@@ -116,9 +116,18 @@ export async function replaceDraft(next: Draft, { stashKey, from }: { stashKey: 
   setState({ status: "saved", draft: next });
 }
 
-function takeStart() {
+async function takeStart() {
   const start = takeStartChoice();
-  if (Object.values(start).some(Boolean)) updateDraft((d) => applyStart(d, start));
+  if (!Object.values(start).some(Boolean)) return;
+  if (start.fresh) {
+    try {
+      return await replaceDraft(applyStart(newDraft(), start), { stashKey: stashKeyOf(state.draft) });
+    } catch {
+      // Chưa cất được bản đang mở thì không ghi đè nó; trình sửa báo lỗi lưu như thường.
+      return setState({ ...state, status: "error" });
+    }
+  }
+  updateDraft((d) => applyStart(d, start));
 }
 
 /** Quay lại tab: lấy thay đổi có thể đã được lưu từ tab khác. */
@@ -134,12 +143,12 @@ function subscribe(listener: () => void) {
   if (!started) {
     started = true;
     if (state.status === "loading") void ready();
-    else takeStart();
+    else void takeStart();
     window.addEventListener("pagehide", () => void flush());
     document.addEventListener("visibilitychange", () => void (document.hidden ? flush() : refresh()));
   } else if (state.status !== "loading") {
     // Vào lại từ trang chủ mà không tải lại trang: vẫn nhận tên và mẫu vừa chọn.
-    takeStart();
+    void takeStart();
   }
   return () => {
     listeners.delete(listener);

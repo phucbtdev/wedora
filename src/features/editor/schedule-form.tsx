@@ -4,17 +4,21 @@ import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { fullDate } from "@/lib/dates";
+import { isDemoSchedule } from "@/lib/demo-wedding";
 import { MAX_SCHEDULE, sortedEvents, type ScheduleItem, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
+import { DemoNotice } from "./demo-notice";
 import { TextField } from "./fields";
 import { suggestSchedule } from "./suggest-schedule";
-import { newId, patchScheduleItem, setSchedule, UndoContext } from "./use-content";
+import { newId, patchScheduleItem, setSchedule, UndoContext, useClearDemo } from "./use-content";
 
 /** Các mốc giờ của từng lễ. Giữ thứ tự đã thêm, vì xếp lại lúc đang chọn giờ sẽ làm ô nhảy chỗ. */
 export function ScheduleForm({ content }: { content: WeddingContent }) {
+  const { clearSchedule } = useClearDemo();
   if (content.events.length === 0) return <p className="text-muted-foreground">Hãy thêm một lễ ở phần Lễ và tiệc trước.</p>;
   return (
     <>
       <p className="text-muted-foreground">Cho khách biết mấy giờ có việc gì, để đến đúng lúc. Trên thiệp, các mốc tự xếp theo giờ.</p>
+      {content.events.some(isDemoSchedule) && <DemoNotice text="Đây là lịch trình mẫu. Hãy sửa theo giờ của gia đình bạn, hoặc xoá đi." action="Xoá lịch trình mẫu" onClear={clearSchedule} />}
       <ul className="flex flex-col gap-3">
         {sortedEvents(content.events).map((e) => <li key={e.id} className="rounded-2xl bg-grouped p-4"><EventScheduleEditor event={e} /></li>)}
       </ul>

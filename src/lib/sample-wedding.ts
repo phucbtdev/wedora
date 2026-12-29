@@ -2,7 +2,7 @@ import type { WeddingContent } from "./wedding";
 
 /**
  * Đám cưới giả, dùng để minh hoạ mẫu thiệp và làm điểm bắt đầu cho bản nháp mới.
- * Không có lịch trình, câu chuyện, ảnh hay số tài khoản giả, để chúng không lọt vào thiệp thật.
+ * Lịch trình và câu chuyện mẫu nằm ở `demo-wedding`. Không có ảnh hay số tài khoản giả, để chúng không lọt vào thiệp thật.
  */
 export const sampleWedding: WeddingContent = {
   groom: { displayName: "Trọng Phúc", fullName: "Trần Trọng Phúc", rank: "Trưởng nam", father: "Ông Trần Văn Bình", mother: "Bà Lê Thị Hoa", hometown: "Đà Nẵng" },

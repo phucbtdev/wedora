@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveStartChoice } from "@/features/editor/start-choice";
+import { useAccount } from "@/features/publish/account-store";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { coverNames } from "@/lib/wedding-view";
 import { templates } from "@/templates";
@@ -69,9 +70,12 @@ export function LiveCover({ templateId, width }: { templateId: string; width?: n
 /** Nút mở trình sửa, mang theo tên vừa nhập và mẫu được chọn (nếu có). */
 export function StartButton({ templateId, children, ...props }: { templateId?: string; children: ReactNode } & Omit<ComponentProps<typeof Button>, "asChild">) {
   const { names } = useNames();
+  const account = useAccount();
+  // Quản trị làm nhiều thiệp: chọn mẫu là bắt đầu thiệp mới, không đổi mẫu của thiệp đang sửa dở.
+  const fresh = typeof account === "object" && account.state === "signed-in" && account.admin;
   return (
     <Button {...props} asChild>
-      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId })}>{children}</Link>
+      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId, fresh })}>{children}</Link>
     </Button>
   );
 }

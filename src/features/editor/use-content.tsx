@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { isDemoSchedule, isDemoStory } from "@/lib/demo-wedding";
 import type { ScheduleItem, WeddingContent } from "@/lib/wedding";
-import { updateDraft } from "./draft-store";
+import { currentDraft, updateDraft } from "./draft-store";
 
 export const setContent = (change: (c: WeddingContent) => WeddingContent) => updateDraft((d) => ({ ...d, changed: true, content: change(d.content) }));
 
@@ -38,6 +39,23 @@ export const moveItem = (key: ListKey, id: string, step: -1 | 1) =>
 
 export type Undo = { label: string; restore: () => void };
 export const UndoContext = createContext<(undo: Undo) => void>(() => {});
+
+/** Xoá hết lịch trình và câu chuyện mẫu còn y nguyên; phần đã sửa thì giữ. */
+export function useClearDemo() {
+  const offerUndo = useContext(UndoContext);
+  return {
+    clearStory() {
+      const before = currentDraft().content.story;
+      replaceList("story", (items) => items.filter((s) => !isDemoStory(s)));
+      offerUndo({ label: "Đã xoá chuyện mẫu.", restore: () => replaceList("story", (items) => [...before.filter(isDemoStory), ...items]) });
+    },
+    clearSchedule() {
+      const before = currentDraft().content.events.filter(isDemoSchedule);
+      for (const e of before) setSchedule(e.id, () => []);
+      offerUndo({ label: "Đã xoá lịch trình mẫu.", restore: () => before.forEach((e) => setSchedule(e.id, (items) => [...e.schedule, ...items])) });
+    },
+  };
+}
 
 /** Xoá một mục và cho hoàn tác. Hoàn tác chỉ chèn lại mục đó, nên không làm mất những gì sửa sau khi xoá. */
 export function useRemoveItem() {

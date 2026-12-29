@@ -25,6 +25,7 @@ async function fillTimeline(page: Page) {
   await page.goto("/tao-thiep");
   await saved(page);
   await page.locator("#phan-schedule > summary").click();
+  await page.getByRole("button", { name: "Xoá lịch trình mẫu" }).click();
   const party = page.locator("#phan-schedule li", { has: page.getByRole("heading", { name: "Tiệc cưới" }) });
   await party.getByRole("button", { name: "Dùng gợi ý" }).click();
   await expect(party.getByLabel("Giờ")).toHaveCount(3);
@@ -33,6 +34,8 @@ async function fillTimeline(page: Page) {
   await party.getByLabel("Việc diễn ra").last().fill("Chụp ảnh lưu niệm");
   await page.locator("#phan-story > summary").click();
   const story = page.locator("#phan-story");
+  await story.getByRole("button", { name: "Xoá chuyện mẫu" }).click();
+  await expect(story.getByRole("listitem")).toHaveCount(0);
   for (const [when, title] of [["Mùa xuân 2022", "Bắt đầu hẹn hò"], ["Tháng 9, 2021", "Lần đầu gặp nhau tại Nguyễn Thuỷ Nghiêng Coffee"]] as const) {
     await story.getByRole("button", { name: "Thêm mốc thời gian" }).click();
     await story.getByLabel("Thời gian").last().fill(when);
@@ -102,7 +105,7 @@ test("khách thấy lịch trình đúng thứ tự, mốc bỏ trống thì kh�
   await expect(guest.getByRole("heading", { name: "Bắt đầu hẹn hò" })).toBeVisible();
 });
 
-test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yêu, không lọt vào thiệp của người dùng", async ({ page }) => {
+test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yêu, bấm Dùng mẫu thì bản nháp cũng có", async ({ page }) => {
   for (const id of ["song-hy", "ruou-vang", "vuon-som"]) {
     await page.goto(`/mau-thiep/${id}`);
     await expect(page.getByRole("heading", { name: "Lịch trình" })).toBeVisible();
@@ -111,7 +114,31 @@ test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yê
   }
   await page.getByRole("link", { name: "Dùng mẫu" }).click();
   await saved(page);
-  await expect(page.getByRole("heading", { name: "Lời cầu hôn" })).toHaveCount(0);
+  await switchTab(page, "Xem");
+  await expect(invitation(page).locator("h3", { hasText: "Lời cầu hôn" })).toBeVisible();
+  await expect(invitation(page).getByText("Rước dâu")).toBeVisible();
+
+  // Hộp xuất bản nhắc phần còn mẫu; xoá nhanh được và hoàn tác được.
+  await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(page.getByRole("dialog").getByText("lịch trình vẫn là lịch mẫu")).toHaveCount(3);
+  await page.getByRole("listitem").filter({ hasText: "Chuyện tình yêu vẫn còn mốc mẫu" }).getByRole("button", { name: "Sửa" }).click();
+  const story = page.locator("#phan-story");
+  await story.getByLabel("Tiêu đề").first().fill("Chuyện Thật Của Mình");
+  await story.getByRole("button", { name: "Xoá chuyện mẫu" }).click();
+  await expect(story.getByLabel("Tiêu đề")).toHaveCount(1);
+  await expect(story.getByLabel("Tiêu đề")).toHaveValue("Chuyện Thật Của Mình");
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(story.getByLabel("Tiêu đề")).toHaveCount(5);
+  await story.getByRole("button", { name: "Xoá chuyện mẫu" }).click();
+  await saved(page);
+
+  // Đã có nội dung của mình thì chọn mẫu khác không chèn lại chuyện mẫu.
+  await page.goto("/mau-thiep/ruou-vang");
+  await page.getByRole("link", { name: "Dùng mẫu" }).click();
+  await expect(page.getByRole("radio", { name: /Rượu Vang/ })).toBeChecked();
+  await switchTab(page, "Xem");
+  await expect(invitation(page).locator("h3", { hasText: "Chuyện Thật Của Mình" })).toBeVisible();
+  await expect(invitation(page).locator("h3", { hasText: "Lời cầu hôn" })).toHaveCount(0);
 });
 
 test("tên trên bìa mỗi mẫu nằm gọn mỗi người một dòng", async ({ page }) => {

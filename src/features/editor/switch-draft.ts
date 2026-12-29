@@ -1,15 +1,10 @@
 import { loadPublished } from "@/features/publish/actions";
 import { coverNames } from "@/lib/wedding-view";
-import { newDraft, type Draft } from "./draft";
+import { isDisposable, NEW_DRAFT, newDraft, stashKeyOf, weddingKey, type Draft } from "./draft";
 import { currentDraft, readStashed, ready, replaceDraft, stashedKeys } from "./draft-store";
 
 // Trình sửa chỉ mở một bản nháp mỗi lúc. Chuyển sang thiệp khác thì bản đang dở được cất lại trên máy, không bao giờ bị ghi đè.
-const NEW = "moi:";
-const weddingKey = (id: string) => `thiep:${id}`;
-
-/** Chỗ cất bản đang mở; null khi không có gì để mất, vì khách đang thấy đúng bản đó hoặc chưa sửa gì. */
-const stashKeyOf = (d: Draft) => (!d.changed ? null : d.published ? weddingKey(d.published.weddingId) : `${NEW}${crypto.randomUUID()}`);
-const isNew = (d: Draft) => d.changed && !d.published;
+const isNew = (d: Draft) => !d.published && !isDisposable(d);
 
 export type LocalDraft = { key: string; couple: string };
 const CURRENT = "dang-mo";
@@ -21,7 +16,7 @@ export async function listNewDrafts(): Promise<LocalDraft[]> {
   const current = currentDraft();
   const list = isNew(current) ? [describe(CURRENT, current)] : [];
   for (const key of await stashedKeys()) {
-    const draft = key.startsWith(NEW) && (await readStashed(key));
+    const draft = key.startsWith(NEW_DRAFT) && (await readStashed(key));
     if (draft) list.push(describe(key, draft));
   }
   return list;

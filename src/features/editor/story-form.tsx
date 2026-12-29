@@ -2,16 +2,20 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { isDemoStory } from "@/lib/demo-wedding";
 import { MAX_STORY, type WeddingContent } from "@/lib/wedding-view";
+import { DemoNotice } from "./demo-notice";
 import { TextAreaField, TextField } from "./fields";
-import { addItem, moveItem, newId, patchItem, useRemoveItem } from "./use-content";
+import { addItem, moveItem, newId, patchItem, useClearDemo, useRemoveItem } from "./use-content";
 
 export function StoryForm({ content }: { content: WeddingContent }) {
   const removeItem = useRemoveItem();
+  const { clearStory } = useClearDemo();
   const { story } = content;
   return (
     <>
       <p className="text-muted-foreground">Kể theo từng mốc: lần đầu gặp, ngày hẹn hò, lời cầu hôn. Mỗi mẫu có một kiểu dòng thời gian riêng.</p>
+      {story.some(isDemoStory) && <DemoNotice text="Đây là chuyện mẫu để bạn xem cách trình bày. Hãy sửa thành chuyện của hai bạn, hoặc xoá đi." action="Xoá chuyện mẫu" onClear={clearStory} />}
       {story.length > 0 && (
         <ul className="flex flex-col gap-3">
           {story.map((s, i) => (

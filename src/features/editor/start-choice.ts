@@ -21,7 +21,7 @@ export function takeStartChoice(): StartChoice {
       const v = (value as Record<string, unknown>)[key];
       return typeof v === "string" ? v : undefined;
     };
-    return { groom: text("groom"), bride: text("bride"), templateId: text("templateId") };
+    return { groom: text("groom"), bride: text("bride"), templateId: text("templateId"), fresh: (value as Record<string, unknown>).fresh === true };
   } catch {
     return {};
   }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applyStart, draftSchema, newDraft } from "@/features/editor/draft";
+import { applyStart, draftSchema, isDisposable, newDraft } from "@/features/editor/draft";
 import { findIssues } from "@/features/editor/issues";
 import { todayInVietnam } from "@/lib/dates";
 import { calendarFile, directionsUrl } from "@/lib/event-links";
+import { withDemo } from "@/lib/demo-wedding";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { sortedEvents, type WeddingContent } from "@/lib/wedding";
 
@@ -23,6 +24,36 @@ describe("bắt đầu từ trang chủ", () => {
   it("tên nhập thử thay tên mẫu", () => {
     const { content } = applyStart(newDraft(), { groom: " Khương ", bride: "" });
     expect([content.groom.displayName, content.groom.fullName, content.bride.displayName]).toEqual(["Khương", "Khương", "Ngọc Tiền"]);
+  });
+});
+
+describe("nội dung mẫu trong bản nháp", () => {
+  const old = () => ({ ...newDraft(), content: structuredClone(sampleWedding), changed: true });
+  it("bản nháp mới có lịch trình và chuyện mẫu, không có ảnh hay số tài khoản", () => {
+    const { content } = newDraft();
+    expect([content.story.length > 0, content.events.every((e) => e.schedule.length > 0), content.photos, content.gifts]).toEqual([true, true, [], []]);
+    expect(draftSchema.parse(newDraft())).toEqual(newDraft());
+  });
+  it("bản nháp cũ chưa điền gì thì được thêm, đã điền thì không", () => {
+    expect(applyStart(old(), { templateId: "vuon-som" }).content).toEqual(withDemo(sampleWedding));
+    const typed = { ...old(), content: { ...sampleWedding, invitation: "Lời của tôi" } };
+    expect(applyStart(typed, { templateId: "vuon-som" }).content).toEqual(typed.content);
+    const cleared = { ...newDraft(), content: { ...withDemo(sampleWedding), story: [] } };
+    expect(applyStart(cleared, { templateId: "vuon-som" }).content.story).toEqual([]);
+    const published = { ...old(), published: { weddingId: crypto.randomUUID(), revision: 1 } };
+    expect(applyStart(published, { templateId: "vuon-som" }).content).toEqual(published.content);
+  });
+  it("chỉ bản còn nguyên mẫu mới được bỏ mà không cất lại", () => {
+    expect(isDisposable(old())).toBe(true);
+    expect(isDisposable(applyStart(newDraft(), { groom: "Khương" }))).toBe(false);
+    expect(isDisposable({ ...old(), content: real() })).toBe(false);
+  });
+  it("nhắc phần còn mẫu, ẩn đi hoặc sửa rồi thì thôi", () => {
+    const sections = (c: WeddingContent) => findIssues(c, "2027-01-01").map((i) => i.section).filter((s) => s === "story" || s === "schedule");
+    const demo = withDemo(sampleWedding);
+    expect(sections(demo)).toEqual(["schedule", "schedule", "schedule", "story"]);
+    expect(sections({ ...demo, hidden: ["story", "schedule"] })).toEqual([]);
+    expect(sections({ ...demo, events: [], story: demo.story.map((s) => ({ ...s, text: "Chuyện thật" })) })).toEqual([]);
   });
 });
 
