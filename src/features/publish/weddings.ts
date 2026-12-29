@@ -19,3 +19,5 @@ export const withWedding = (account: SignedIn, next: PublishedWedding): SignedIn
   ...account,
   weddings: account.weddings.some((w) => w.weddingId === next.weddingId) ? account.weddings.map((w) => (w.weddingId === next.weddingId ? next : w)) : [next, ...account.weddings],
 });
+
+export const withoutWedding = (account: SignedIn, weddingId: string): SignedIn => ({ ...account, weddings: account.weddings.filter((w) => w.weddingId !== weddingId) });

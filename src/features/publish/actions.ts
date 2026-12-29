@@ -11,7 +11,7 @@ import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
 import {
-  createPhotoUpload, deletePhotos, findOwnedWedding, listPhotoKeys, listPublished, openWedding, savePublished, setListed, setVisible, withPhotoUrls,
+  createPhotoUpload, deletePhotos, findOwnedWedding, listPhotoKeys, listPublished, openWedding, removeWedding, savePublished, setListed, setVisible, withPhotoUrls,
   type PhotoUpload, type PublishedWedding,
 } from "./repository";
 
@@ -88,7 +88,7 @@ export async function publish(input: unknown): Promise<PublishResult> {
 
   const template = templates.find((t) => t.id === templateId);
   if (!template) return { ok: false, message: "Mẫu này không còn nữa. Hãy chọn mẫu khác." };
-  if (!template.free) return { ok: false, message: `Mẫu ${template.name} thuộc gói trả phí và chưa mở thanh toán. Hãy chọn mẫu Song Hỷ để xuất bản.` };
+  if (!template.free && !isAdmin(user)) return { ok: false, message: `Mẫu ${template.name} thuộc gói trả phí và chưa mở thanh toán. Hãy chọn mẫu Song Hỷ để xuất bản.` };
   if (!content.groom.displayName.trim() || !content.bride.displayName.trim() || !content.date || content.events.length === 0) {
     return { ok: false, message: "Thiệp cần có tên hai bạn, ngày cưới và ít nhất một lễ." };
   }
@@ -141,4 +141,10 @@ export async function changeListing(weddingId: unknown, listed: unknown): Promis
   if (!user) return { ok: false, message: SIGNED_OUT };
   const changed = await setListed(user.id, z.uuid().parse(weddingId), z.boolean().parse(listed));
   return changed ? { ok: true } : { ok: false, message: NOT_FOUND };
+}
+
+export async function deleteWedding(weddingId: unknown): Promise<Failure | { ok: true }> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGNED_OUT };
+  return (await removeWedding(user.id, z.uuid().parse(weddingId))) ? { ok: true } : { ok: false, message: NOT_FOUND };
 }

@@ -72,6 +72,7 @@ export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
     <SignedIn
       email={account.email}
       published={weddingOfDraft(account, draft.published?.weddingId)}
+      admin={account.admin}
       another={managesMany(account) && account.weddings.length > 0}
       draft={draft}
       issues={issues}
@@ -84,9 +85,9 @@ export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
   );
 }
 
-type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
+type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, another, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
   const offerUndo = useContext(UndoContext);
   const { content } = draft;
@@ -178,7 +179,7 @@ function SignedIn({ email, published, another, draft, issues, onGoTo, onClose, o
           <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
-      ) : !template.free ? (
+      ) : !template.free && !admin ? (
         <p className="rounded-3xl bg-background p-5">Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
       ) : (
         <>

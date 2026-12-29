@@ -109,3 +109,62 @@ test("xem khách mời bằng mã thiệp của người khác thì không thấ
   await expect(page.getByText("Bạn chưa xuất bản thiệp")).toBeVisible();
   await expect(page.getByText("Khách Người Khác")).toHaveCount(0);
 });
+
+test("quản trị xuất bản được mẫu trả phí", async ({ page, context }) => {
+  await signIn(context, await createUser({}, true));
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  const slug = newSlug();
+  await publish(page, slug);
+  expect((await page.goto(`/${slug}`))?.status()).toBe(200);
+  await expect(page.getByRole("article")).toContainText("Trọng Phúc");
+});
+
+for (const admin of [true, false]) {
+  test(`${admin ? "quản trị" : "tài khoản thường"} xoá hẳn thiệp: mất link, ảnh và câu trả lời, không đụng thiệp khác`, async ({ page, context, browser, baseURL }) => {
+    const db = createClient(url, secret);
+    const user = await createUser({}, admin);
+    await signIn(context, user);
+    await page.goto("/tao-thiep");
+    await saved(page);
+    await groom(page).fill("Sẽ Xoá");
+    const slug = newSlug();
+    await publish(page, slug);
+    const { data } = await db.from("weddings").select("id").eq("owner_id", user.id).single().throwOnError();
+    const id = data!.id as string;
+    const photo = `${id}/${randomUUID()}/480.jpg`;
+    expect((await db.storage.from("photos").upload(photo, new Blob(["x"], { type: "image/jpeg" }))).error).toBeNull();
+    await db.from("rsvps").insert({ id: randomUUID(), wedding_id: id, guest_name: "Khách", side: "groom", attending: false, party_size: 0 }).throwOnError();
+
+    await openAccount(page);
+    if (admin) await page.getByRole("button", { name: "Sẽ Xoá" }).click();
+    await page.getByRole("button", { name: "Xoá thiệp" }).click();
+    await page.getByRole("button", { name: "Giữ lại thiệp" }).click();
+    expect((await page.request.get(`/${slug}`)).status()).toBe(200);
+    await page.getByRole("button", { name: "Xoá thiệp" }).click();
+    const sent = page.waitForRequest((r) => r.method() === "POST" && r.postData() === JSON.stringify([id]));
+    await page.getByRole("button", { name: "Xoá hẳn thiệp" }).click();
+    const headers = (await sent).headers();
+    await expect(page.getByText("Đã xoá thiệp Sẽ Xoá")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Xoá (hẳn )?thiệp/ })).toHaveCount(0);
+    expect((await page.request.get(`/${slug}`)).status()).toBe(404);
+    expect((await db.from("weddings").select("id").eq("id", id).throwOnError()).data).toEqual([]);
+    expect((await db.from("rsvps").select("id").eq("wedding_id", id).throwOnError()).data).toEqual([]);
+    expect((await db.storage.from("photos").list(id)).data).toEqual([]);
+    await page.goto("/tao-thiep");
+    await saved(page);
+    await expect(groom(page)).toHaveValue("Trọng Phúc");
+    // Xuất bản lại được, kể cả bằng đúng đường link cũ.
+    await publish(page, slug);
+
+    // Gửi lại đúng yêu cầu xoá từ tài khoản khác, hoặc khi chưa đăng nhập, thì không xoá được.
+    const again = (await db.from("weddings").select("id").eq("owner_id", user.id).single().throwOnError()).data!.id as string;
+    const post = { data: JSON.stringify([again]), headers: { "next-action": headers["next-action"]!, "content-type": headers["content-type"]!, accept: "text/x-component", origin: baseURL! } };
+    const stranger = await browser.newContext({ baseURL });
+    expect(await (await stranger.request.post("/dang-nhap", post)).text()).toContain("Phiên đăng nhập đã hết");
+    await signIn(stranger, await createUser({}, true));
+    expect(await (await stranger.request.post("/dang-nhap", post)).text()).toContain("Không tìm thấy thiệp này");
+    expect((await page.request.get(`/${slug}`)).status()).toBe(200);
+  });
+}

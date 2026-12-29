@@ -11,8 +11,9 @@ import type { LocalDraft } from "@/features/editor/switch-draft";
 import { setAccount } from "./account-store";
 import type { SignedInAccount } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
+import { DeleteWedding } from "./delete-wedding";
 import { ListingSwitch } from "./listing-switch";
-import { withWedding } from "./weddings";
+import { withoutWedding, withWedding, type PublishedWedding } from "./weddings";
 
 // Bản nháp nằm trong trình duyệt và cần cả phần kiểm tra nội dung, nên chỉ tải khi tài khoản có nhiều thiệp.
 const drafts = () => import("@/features/editor/switch-draft");
@@ -23,12 +24,13 @@ const heading = "mb-2 px-4 font-semibold text-muted-foreground";
 export function WeddingManager({ account }: { account: SignedInAccount }) {
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [shownId, setShownId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  // Giữ riêng thiệp đang xem, để tấm trượt không trống trơn lúc đang đóng sau khi xoá.
+  const [shown, setShown] = useState<PublishedWedding | null>(null);
+  const [deleted, setDeleted] = useState("");
   const [unpublished, setUnpublished] = useState<LocalDraft[]>([]);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const shown = account.weddings.find((w) => w.weddingId === shownId);
 
   useEffect(() => {
     let active = true;
@@ -50,7 +52,8 @@ export function WeddingManager({ account }: { account: SignedInAccount }) {
   return (
     <>
       <Button size="lg" disabled={pending} onClick={() => edit((d) => d.startNewDraft())}><Plus aria-hidden="true" className="size-5" />Tạo thiệp mới</Button>
-      {!openId && alert}
+      {!open && alert}
+      {deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
 
       <section aria-labelledby="thiep-cua-toi">
         <h2 id="thiep-cua-toi" className={heading}>Thiệp của tôi ({account.weddings.length})</h2>
@@ -60,7 +63,7 @@ export function WeddingManager({ account }: { account: SignedInAccount }) {
           <GroupedList>
             {account.weddings.map((w) => (
               <li key={w.weddingId}>
-                <button type="button" aria-haspopup="dialog" className={rowAction} onClick={(e) => { trigger.current = e.currentTarget; setError(""); setShownId(w.weddingId); setOpenId(w.weddingId); }}>
+                <button type="button" aria-haspopup="dialog" className={rowAction} onClick={(e) => { trigger.current = e.currentTarget; setError(""); setDeleted(""); setShown(w); setOpen(true); }}>
                   <ActionRow color={w.visible ? "rose" : "gray"} icon={<MailOpen />} chevron>
                     <span className="block wrap-anywhere">{w.couple}</span>
                     <span className="block text-sm font-normal wrap-anywhere text-muted-foreground">{!w.visible && "Đang tạm ẩn, "}/{w.slug}</span>
@@ -83,7 +86,7 @@ export function WeddingManager({ account }: { account: SignedInAccount }) {
         </section>
       )}
 
-      <BottomSheet open={openId !== null} onClose={() => setOpenId(null)} title={shown?.couple ?? ""} onClosed={() => trigger.current?.focus({ preventScroll: true })}>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={shown?.couple ?? ""} onClosed={() => trigger.current?.focus({ preventScroll: true })}>
         {shown && (
           <>
             {alert}
@@ -93,7 +96,8 @@ export function WeddingManager({ account }: { account: SignedInAccount }) {
               {shown.visible && <li><Link href={`/${shown.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
               {shown.visible && <CopyLinkRow slug={shown.slug} />}
             </GroupedList>
-            {shown.visible ? <ListingSwitch published={shown} onChange={(next) => setAccount(withWedding(account, next))} /> : <p className="px-1">Thiệp đang tạm ẩn. Muốn hiện lại, bấm Sửa thiệp rồi Cập nhật thiệp.</p>}
+            {shown.visible ? <ListingSwitch published={shown} onChange={(next) => { setShown(next); setAccount(withWedding(account, next)); }} /> : <p className="px-1">Thiệp đang tạm ẩn. Muốn hiện lại, bấm Sửa thiệp rồi Cập nhật thiệp.</p>}
+            <DeleteWedding key={shown.weddingId} wedding={shown} onDeleted={() => { setOpen(false); setDeleted(shown.couple); setAccount(withoutWedding(account, shown.weddingId)); }} />
           </>
         )}
       </BottomSheet>

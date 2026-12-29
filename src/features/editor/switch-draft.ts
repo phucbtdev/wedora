@@ -59,3 +59,11 @@ export async function openPublishedDraft(weddingId: string) {
   await replaceDraft({ templateId, content, published: { weddingId, revision }, changed: false }, { stashKey: stashKeyOf(current) });
   return "";
 }
+
+/** Bỏ mọi phần sửa dở của thiệp vừa bị xoá, để không còn bản nháp trỏ tới ảnh và đường link đã mất. */
+export async function forgetWedding(weddingId: string) {
+  await ready();
+  const current = currentDraft();
+  const mine = current.published?.weddingId === weddingId;
+  await replaceDraft(mine ? newDraft() : current, { stashKey: null, from: weddingKey(weddingId) });
+}

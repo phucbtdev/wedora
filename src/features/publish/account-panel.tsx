@@ -10,10 +10,11 @@ import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
+import { DeleteWedding } from "./delete-wedding";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
 import { WeddingManager } from "./wedding-manager";
-import { managesMany, withWedding } from "./weddings";
+import { managesMany, withoutWedding, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
 
@@ -35,6 +36,7 @@ const Discover = () => (
 export function AccountPanel({ failed }: { failed: boolean }) {
   const account = useAccount();
   const [error, setError] = useState(false);
+  const [deleted, setDeleted] = useState("");
 
   if (account === "loading") {
     return <Page title="Tài khoản"><div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><Skeleton className="h-26 rounded-3xl" /></div></Page>;
@@ -85,6 +87,8 @@ export function AccountPanel({ failed }: { failed: boolean }) {
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
+      {published && <DeleteWedding wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
+      {!many && !published && deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
       <Discover />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
       <GroupedList>

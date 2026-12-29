@@ -161,3 +161,14 @@ export const setVisible = (ownerId: string, weddingId: string, visible: boolean)
 
 /** Đưa thiệp lên hoặc gỡ khỏi trang Các cặp đôi. */
 export const setListed = (ownerId: string, weddingId: string, listed: boolean) => change(ownerId, weddingId, { listed_at: listed ? new Date().toISOString() : null });
+
+/** Xoá đám cưới của tài khoản này; đường link và câu trả lời của khách mất theo. Trả về false khi không có đám cưới đó. */
+export async function removeWedding(ownerId: string, weddingId: string) {
+  // Ẩn trước, xoá ảnh, rồi mới xoá đám cưới: hỏng giữa chừng thì khách không thấy thiệp vỡ, và bấm lại là xoá tiếp được.
+  // Xoá đám cưới trước mà ảnh lỗi thì ảnh riêng tư nằm lại trên mạng, không còn ai xoá được.
+  if (!(await setVisible(ownerId, weddingId, false))) return false;
+  await deletePhotos(weddingId, [...(await listPhotoKeys(weddingId))]);
+  const { error } = await createAdminClient().from("weddings").delete().eq("owner_id", ownerId).eq("id", weddingId);
+  if (error) throw new Error(`Xoá đám cưới: ${error.message}`);
+  return true;
+}

@@ -10,6 +10,8 @@ const buttonVariants = cva(
       variant: {
         default: "glass-tint bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
         outline: "glass-control font-medium text-foreground hover:brightness-95",
+        /** Bước cuối của việc xoá không hoàn tác được */
+        destructive: "glass-tint bg-destructive font-semibold text-primary-foreground hover:bg-destructive/90",
         ghost: "font-medium text-foreground hover:bg-foreground/5",
         /** Nút chính khi nằm trên nền đỏ mận */
         inverse: "glass-thumb font-semibold text-primary hover:brightness-95",
