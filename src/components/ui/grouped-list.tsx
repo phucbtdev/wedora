@@ -19,12 +19,12 @@ export const rowAction = "block w-full font-medium hover:bg-muted active:bg-mute
 
 const tileVariants = cva("grid size-9 shrink-0 place-items-center rounded-xl text-primary-foreground [&>svg]:size-5", {
   variants: {
-    color: { plum: "bg-primary", rose: "bg-tile-rose", blue: "bg-tile-blue", gold: "bg-warning", green: "bg-success", gray: "bg-muted-foreground", red: "bg-destructive" },
+    color: { plum: "bg-primary", rose: "bg-tile-rose", blue: "bg-tile-blue", gold: "bg-warning", green: "bg-success", gray: "bg-muted-foreground", red: "bg-destructive", /** Dùng khi màn hình có nhiều dòng, để màu không tranh nhau */ soft: "bg-primary/10 text-primary" },
   },
   defaultVariants: { color: "plum" },
 });
 
-export const IconTile = ({ color, children }: VariantProps<typeof tileVariants> & { children: ReactNode }) => <span aria-hidden="true" className={tileVariants({ color })}>{children}</span>;
+export const IconTile = ({ color, children }: VariantProps<typeof tileVariants> & { children: ReactNode }) => <span aria-hidden="true" className={cn(tileVariants({ color }))}>{children}</span>;
 
 /** Một dòng để bấm: biểu tượng, chữ và mũi tên nếu dẫn sang trang khác. Đặt trong nút hoặc link có lớp `rowAction`. */
 export const ActionRow = ({ color, icon, chevron = false, children }: VariantProps<typeof tileVariants> & { icon: ReactNode; chevron?: boolean; children: ReactNode }) => (

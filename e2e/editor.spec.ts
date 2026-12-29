@@ -130,3 +130,23 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
     expect(cut, name).toEqual([]);
   }
 });
+
+test("thẻ tiến độ dẫn tới phần kế tiếp và giảm dần khi sửa xong", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  const card = page.getByRole("region", { name: "Tiến độ" });
+  await expect(card).toContainText("Cần xem 6 phần");
+  await page.getByLabel("Tên chú rể trên bìa").fill("Tâm");
+  await page.getByLabel("Họ tên đầy đủ của chú rể").fill("Lê Tâm");
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Hạnh");
+  await page.getByLabel("Họ tên đầy đủ của cô dâu").fill("Đỗ Hạnh");
+  await page.getByLabel("Ngày cưới", { exact: true }).fill("2028-03-05");
+  await expect(card).toContainText("Cần xem 5 phần");
+  await card.getByRole("button", { name: "Sửa lễ và tiệc" }).click();
+  await expect(page.getByRole("button", { name: "Thêm lễ" })).toBeVisible();
+  const heading = page.locator("#phan-events").getByRole("heading", { name: "Lễ và tiệc" });
+  await expect(heading).toBeInViewport();
+  // Tiêu đề phần vừa tới không bị đầu trang cố định che mất.
+  const header = (await page.getByRole("banner").boundingBox())!;
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+});

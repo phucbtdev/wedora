@@ -3,7 +3,7 @@
 import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
 import { HelpButton } from "@/components/help-button";
 import { CoupleTabBar } from "@/components/tab-bar";
@@ -28,6 +28,7 @@ import { useEventOrder } from "./use-event-order";
 import { findIssues, type EditorSection } from "./issues";
 import { MoodForm } from "./mood-form";
 import { PhotosForm } from "./photos-form";
+import { ProgressCard } from "./progress-card";
 import { PublishDialog } from "./publish-dialog";
 import { Section, SectionGroup } from "./section";
 import { ScheduleForm } from "./schedule-form";
@@ -72,16 +73,18 @@ export function Editor() {
   return (
     <UndoContext value={setUndo}>
       <header className="sticky top-0 z-20 glass-bar max-lg:pb-2">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 lg:px-6">
-          <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 items-center"><Logo /></Link>
-          {/* Ngắt dòng: trên điện thoại, trạng thái lưu và tài khoản nằm ở dòng thứ hai. */}
-          <div aria-hidden="true" className="order-2 basis-full lg:hidden" />
-          <p role="status" className="order-3 min-w-0 flex-1 text-sm text-muted-foreground lg:order-none lg:flex-none">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
-          <div className="ml-auto flex items-center gap-3">
-            <Button asChild variant="outline" className="max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
+        <div className="flex items-center gap-3 px-4 py-2 lg:px-6">
+          <Link href="/" aria-label="Wedora, về trang chủ" className="flex min-h-11 min-w-11 items-center">
+            {/* Trên điện thoại chỉ còn biểu tượng, để đầu trang gọn trong một hàng. */}
+            <LogoMark className="h-6 w-8.5 text-primary lg:hidden" />
+            <span className="max-lg:hidden"><Logo /></span>
+          </Link>
+          <Button asChild variant="outline" className="ml-auto max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
+          <div className="flex items-center gap-2 max-lg:ml-auto lg:gap-3">
+            <HelpButton kind="inline" />
             <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
+            <AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4 max-md:hidden">Khách mời</Link>}</AccountMenu>
           </div>
-          <div className="order-3 flex items-center gap-2 lg:order-none"><HelpButton kind="inline" /><AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4">Khách mời</Link>}</AccountMenu></div>
         </div>
         {status === "error" && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-t border-border bg-background px-4 py-2 text-destructive lg:px-6">
@@ -101,32 +104,38 @@ export function Editor() {
       </header>
 
       {loading && <LogoLoader />}
-      <main className="min-h-dvh bg-grouped lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)]">
-        <div ref={form} className={`px-4 pb-28 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
+      <main className="min-h-dvh bg-grouped lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(440px,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="px-4 pt-4 lg:px-6 lg:pt-6">
+          <div className="mx-auto flex max-w-[620px] flex-wrap items-baseline justify-between gap-x-3 px-1">
+            <h1 className={`text-title font-semibold ${tab === "view" ? "max-lg:hidden" : ""}`}>Sửa thiệp</h1>
+            <p role="status" className="text-sm text-muted-foreground">{statusText[status]}{status === "saved" && draft.published && draft.changed && ", khách chưa thấy thay đổi mới"}</p>
+          </div>
+        </div>
+        <div ref={form} className={`px-4 pb-28 lg:col-start-1 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
-            <h1 className="pt-5 pl-1 text-title font-semibold">Sửa thiệp</h1>
             <MyShareLink weddingId={draft.published?.weddingId} />
+            {!loading && <ProgressCard issues={issues} onGoTo={goTo} />}
             <TemplatePicker templateId={draft.templateId} content={content} />
-            <SectionGroup>
-              <Section icon={<ImageIcon />} color="rose" id="cover" title="Ảnh bìa" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
-              <Section icon={<Heart />} color="plum" id="couple" title="Hai bạn" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
-              <Section icon={<CalendarHeart />} color="gold" id="events" title="Lễ và tiệc" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
-              <Section icon={<Clock />} color="blue" id="schedule" title="Lịch trình" summary={steps ? `${steps} mốc` : "Chưa thêm"} {...section}><ScheduleForm content={content} /></Section>
-              <Section icon={<UserCheck />} color="green" id="rsvp" title="Xác nhận tham dự" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
-              <Section icon={<HouseHeart />} color="plum" id="families" title="Gia đình hai bên" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
-              <Section icon={<MailOpen />} color="rose" id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
+            <SectionGroup title="Thông tin chính">
+              <Section icon={<Heart />} id="couple" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
+              <Section icon={<CalendarHeart />} id="events" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
+              <Section icon={<HouseHeart />} id="families" summary="Đã xem" {...section}><FamiliesForm content={content} /></Section>
+              <Section icon={<MailOpen />} id="invitation" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
             </SectionGroup>
-            <SectionGroup>
-              <Section icon={<Images />} color="blue" id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh${content.photos.some(isDemoPhoto) ? " mẫu" : ""}` : "Chưa thêm"} {...section}><PhotosForm content={content} templateId={draft.templateId} /></Section>
-              <Section icon={<BookHeart />} color="rose" id="story" title="Chuyện tình yêu" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
-              <Section icon={<Gift />} color="gold" id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
+            <SectionGroup title="Ảnh và câu chuyện">
+              <Section icon={<ImageIcon />} id="cover" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
+              <Section icon={<Images />} id="photos" summary={content.photos.length ? `${content.photos.length} ảnh${content.photos.some(isDemoPhoto) ? " mẫu" : ""}` : "Chưa thêm"} {...section}><PhotosForm content={content} templateId={draft.templateId} /></Section>
+              <Section icon={<BookHeart />} id="story" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
+              <Section icon={<Clock />} id="schedule" summary={steps ? `${steps} mốc` : "Chưa thêm"} {...section}><ScheduleForm content={content} /></Section>
             </SectionGroup>
-            <SectionGroup>
-              <Section icon={<Music />} color="plum" id="mood" title="Nhạc và hiệu ứng" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
+            <SectionGroup title="Tuỳ chọn">
+              <Section icon={<UserCheck />} id="rsvp" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
+              <Section icon={<Gift />} id="gifts" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
+              <Section icon={<Music />} id="mood" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
             </SectionGroup>
             <Button
-              variant="outline"
-              className="mt-5 min-h-14 w-full bg-background text-destructive"
+              variant="ghost"
+              className="mt-6 w-full text-destructive"
               onClick={() => {
                 if (!window.confirm("Xoá toàn bộ nội dung và ảnh đã nhập, rồi bắt đầu lại từ thiệp mẫu? Không thể hoàn tác.")) return;
                 setUndo(null);
@@ -137,8 +146,8 @@ export function Editor() {
             </Button>
           </fieldset>
         </div>
-        <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[65px] lg:h-[calc(100dvh-65px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
-          <p className="mx-auto max-w-[480px] px-4 py-3 text-sm lg:w-[390px] lg:px-0 lg:pt-0">Bấm vào chữ, ngày hoặc giờ có viền nét đứt để sửa ngay trên thiệp. Bấm vào ảnh trong album để đổi chỗ hoặc xoá. Thêm lễ, mốc giờ hay chuyện tình yêu thì vào phần Sửa.</p>
+        <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[61px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-61px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
+          <p className="mx-auto max-w-[480px] px-5 pt-1 pb-3 text-sm text-muted-foreground lg:w-[390px] lg:px-0 lg:pt-0 lg:text-center">Bấm vào chữ hoặc ảnh để sửa ngay trên thiệp.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
             <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>

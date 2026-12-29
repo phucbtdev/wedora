@@ -90,6 +90,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 ### 6.2 Trình sửa thiệp
 
+Đầu form có thẻ tiến độ: còn mấy phần cần xem lại và nút tới phần kế tiếp. Các phần chia ba nhóm: Thông tin chính, Ảnh và câu chuyện, Tuỳ chọn.
+
 | Phần | Nội dung | Bắt buộc |
 |---|---|---|
 | Hai bạn | Tên đầy đủ, tên gọi trên thiệp, ảnh bìa | Tên |

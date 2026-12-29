@@ -175,7 +175,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 
 - Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến, chỉnh theo màu, cỡ chữ và vùng bấm ở trên, và bỏ phần chưa dùng.
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
-- Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng.
+- Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng. Màn hình có nhiều dòng như trình sửa thì dùng một màu nhạt (`soft`) cho mọi ô.
 - Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
