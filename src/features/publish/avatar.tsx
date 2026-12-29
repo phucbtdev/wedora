@@ -5,7 +5,7 @@ import type { Account } from "./actions";
 
 export type SignedInAccount = Extract<Account, { state: "signed-in" }>;
 
-export function Avatar({ account, large = false }: { account: SignedInAccount; large?: boolean }) {
+export function Avatar({ account, large = false }: { account: Pick<SignedInAccount, "name" | "email" | "photo">; large?: boolean }) {
   const [broken, setBroken] = useState(false);
   const size = large ? "size-16 text-title" : "size-9";
   if (account.photo && !broken) {

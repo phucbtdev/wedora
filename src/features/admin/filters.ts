@@ -19,6 +19,9 @@ export function weddingsHref({ q, status, page }: Filters) {
   return `/quan-tri/dam-cuoi${query.size ? `?${query}` : ""}`;
 }
 
+/** Bỏ dấu và chữ hoa, để gõ không dấu vẫn tìm được. */
+export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLowerCase();
+
 /** Tách ô tìm kiếm thành phần so với email, tên và đường link. Dán cả link thiệp vào cũng tìm được. */
 export function readSearch(q: string) {
   if (q.includes("@")) return { email: q.toLowerCase(), name: "", slug: "" };
@@ -27,6 +30,6 @@ export function readSearch(q: string) {
     email: "",
     // Bỏ ký tự có nghĩa riêng trong câu truy vấn, như % _ " ( ) và dấu phẩy.
     name: q.includes("/") ? "" : q.normalize("NFC").replace(/[^\p{L}\p{N} .'-]/gu, " ").trim(),
-    slug: last.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    slug: fold(last).replace(/[^a-z0-9-]/g, ""),
   };
 }

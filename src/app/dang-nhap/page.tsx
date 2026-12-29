@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   return (
     <div className="flow-root min-h-dvh bg-grouped">
       <SiteHeader hideOnPhone />
-      <main className="mx-auto max-w-[560px] px-4 pt-4 pb-40 md:pt-8 md:pb-24"><AccountPanel failed={loi !== undefined} /></main>
+      <main className="mx-auto max-w-[560px] px-4 pt-4 pb-40 md:pt-8 md:pb-24"><AccountPanel failed={loi !== undefined} locked={loi === "khoa"} /></main>
       <HelpButton kind="aboveTabs" />
       <CoupleTabBar />
     </div>

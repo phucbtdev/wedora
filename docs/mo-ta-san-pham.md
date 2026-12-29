@@ -159,7 +159,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 - Tìm đám cưới, xem gói và đơn hàng, xử lý thiệp bị báo cáo.
 - Nhân viên không xem danh sách khách và số tài khoản, trừ khi cặp đôi đồng ý để được hỗ trợ. Mỗi lần xem đều được ghi lại.
-- **Đã làm:** `/quan-tri` có trang Tổng quan (số tài khoản, thiệp, câu trả lời, thiệp cập nhật gần đây) và trang Đám cưới (tìm theo tên, email, đường link kể cả link cũ; lọc trạng thái; xem chi tiết). Chỉ xem, không sửa; không gửi tên khách và số tài khoản về trình duyệt. Quyền quản trị là `role: "admin"` trong `app_metadata` của tài khoản Supabase.
+- **Đã làm:** `/quan-tri` có trang Tổng quan (số tài khoản, thiệp, câu trả lời, thiệp cập nhật gần đây) và trang Đám cưới (tìm theo tên, email, đường link kể cả link cũ; lọc trạng thái; xem chi tiết). Hai trang này chỉ xem, không sửa; không gửi tên khách và số tài khoản về trình duyệt. Quyền quản trị là `role: "admin"` trong `app_metadata` của tài khoản Supabase.
+- **Đã làm (tài khoản):** trang Tài khoản tìm theo tên không cần dấu hoặc email, lọc quản trị và đang khoá, xem ngày tạo, lần đăng nhập gần nhất và số đám cưới. Khoá, mở khoá, cấp và bỏ quyền quản trị đều hỏi lại trước. Khoá có hiệu lực ngay cả với phiên đang mở, nhưng thiệp đã gửi vẫn mở để khách của họ không bị ảnh hưởng. Không ai tự khoá hay tự bỏ quyền của mình được, và phải bỏ quyền quản trị trước khi khoá, nên luôn còn ít nhất một quản trị. Chưa xoá tài khoản được từ đây.
 - **Chưa làm:** khoá thiệp bị báo cáo, gói và đơn hàng.
 
 ## 7. Gói sử dụng

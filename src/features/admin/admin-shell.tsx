@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, House, LayoutDashboard, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Heart, House, LayoutDashboard, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -16,6 +16,7 @@ import { useAccount } from "@/features/publish/account-store";
 const nav = [
   { href: "/quan-tri", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/quan-tri/dam-cuoi", label: "Đám cưới", icon: Heart },
+  { href: "/quan-tri/tai-khoan", label: "Tài khoản", icon: Users },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {

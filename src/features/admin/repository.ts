@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { publishedContentSchema } from "@/lib/wedding";
 import { templates } from "@/templates";
+import { scanUsers } from "./accounts-repository";
 import { readSearch, type Filters, type Status } from "./filters";
 
 // Mọi hàm ở đây bỏ qua Row Level Security: chỉ gọi sau khi đã kiểm tra quyền quản trị.
@@ -55,16 +56,7 @@ async function toItem(row: unknown) {
 }
 export type WeddingItem = Awaited<ReturnType<typeof toItem>>;
 
-/** Supabase không cho lọc tài khoản theo email, nên phải đọc lần lượt từng trang. */
-async function ownersByEmail(email: string) {
-  const ids: string[] = [];
-  for (let page = 1; ; page++) {
-    const { data, error } = await createAdminClient().auth.admin.listUsers({ page, perPage: 1000 });
-    fail("Tìm tài khoản", error);
-    ids.push(...data.users.filter((u) => u.email?.toLowerCase().includes(email)).map((u) => u.id));
-    if (data.users.length < 1000 || ids.length >= 100) return ids.slice(0, 100);
-  }
-}
+const ownersByEmail = async (email: string) => (await scanUsers((u) => u.email?.toLowerCase().includes(email) ?? false)).slice(0, 100).map((u) => u.id);
 
 /** Tìm cả đường link cũ, vì link bị báo cáo có thể là link trước khi đổi. */
 async function weddingsBySlug(slug: string) {

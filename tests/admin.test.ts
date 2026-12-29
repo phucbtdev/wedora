@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { accountFiltersSchema, matches, refusal } from "@/features/admin/account-filters";
 import { filtersSchema, readSearch, weddingsHref } from "@/features/admin/filters";
 
 test("bộ lọc lạ trên URL về mặc định", () => {
@@ -14,4 +15,20 @@ test("tìm theo tên, email, đường link; ký tự đặc biệt không lọt
   expect(readSearch("https://wedora.vn/minhanh-quochuy?a=1")).toEqual({ email: "", name: "", slug: "minhanh-quochuy" });
   expect(readSearch('%",id.gt.0)_\\').name).toBe("id.gt.0");
   expect(readSearch("%%%")).toEqual({ email: "", name: "", slug: "" });
+});
+
+test("tài khoản: tìm không dấu, lọc theo trạng thái", () => {
+  const an = { name: "Đặng Thuỷ An", email: "an@example.com", admin: true, locked: false };
+  expect(matches(an, { q: "dang thuy", status: "tat-ca" })).toBe(true);
+  expect(matches(an, { q: "AN@EX", status: "quan-tri" })).toBe(true);
+  expect(matches(an, { q: "", status: "dang-khoa" })).toBe(false);
+  expect(accountFiltersSchema.parse({ q: 1, status: "la", page: "x" })).toEqual({ q: "", status: "tat-ca", page: 1 });
+});
+
+test("không tự đổi mình, không khoá quản trị, không cấp quyền cho tài khoản đang khoá", () => {
+  const plain = { admin: false, locked: false, self: false };
+  for (const c of ["lock", "unlock", "grant", "revoke"] as const) expect(refusal(c, { ...plain, self: true })).not.toBe("");
+  expect(refusal("lock", { ...plain, admin: true })).not.toBe("");
+  expect(refusal("grant", { ...plain, locked: true })).not.toBe("");
+  expect([refusal("lock", plain), refusal("grant", plain), refusal("revoke", { ...plain, admin: true }), refusal("unlock", { ...plain, locked: true })]).toEqual(["", "", "", ""]);
 });
