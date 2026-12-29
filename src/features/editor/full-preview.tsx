@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
+import { trackOf, type MusicLibrary } from "@/lib/music";
 import { findTemplate } from "@/templates";
 import { Invitation } from "@/templates/invitation";
 import { useDraft } from "./draft-store";
 
-export function FullPreview() {
+export function FullPreview({ library }: { library: MusicLibrary }) {
   const { status, draft } = useDraft();
   const template = findTemplate(draft.templateId);
   return (
@@ -20,7 +21,7 @@ export function FullPreview() {
         {status === "loading" ? (
           <><p role="status" className="sr-only">Đang mở thiệp…</p><LogoLoader /></>
         ) : (
-          <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} opening rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
+          <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} music={trackOf(library, template, draft.content.music)?.src ?? null} opening rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
         )}
       </main>
     </>

@@ -6,6 +6,8 @@ import { StartButton } from "@/components/couple-names";
 import { planName } from "@/features/gallery/filters";
 import { LiveInvitation } from "@/features/gallery/live-invitation";
 import { getCatalog } from "@/lib/supabase/catalog";
+import { templateTrack } from "@/lib/music";
+import { getMusic } from "@/lib/supabase/music";
 import { templates } from "@/templates";
 
 type Props = { params: Promise<{ id: string }> };
@@ -39,7 +41,7 @@ export default async function Page({ params }: Props) {
         </div>
       </header>
       <main className="min-h-dvh lg:py-10">
-        <div className="mx-auto max-w-[480px] overflow-clip lg:rounded-3xl"><LiveInvitation templateId={template.id} /></div>
+        <div className="mx-auto max-w-[480px] overflow-clip lg:rounded-3xl"><LiveInvitation templateId={template.id} music={templateTrack(await getMusic(), template).src} /></div>
       </main>
     </>
   );

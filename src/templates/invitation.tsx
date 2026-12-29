@@ -5,7 +5,7 @@ import { InvitationBody } from "./shared/invitation-body";
 import { CoverEffect } from "./shared/cover-effect";
 import { Opening } from "./shared/opening";
 import { MusicButton } from "./shared/music-button";
-import { musicSrc, type InvitationTemplate } from ".";
+import type { InvitationTemplate } from ".";
 
 /**
  * Toàn bộ một tấm thiệp: bìa và phần nội dung.
@@ -14,9 +14,8 @@ import { musicSrc, type InvitationTemplate } from ".";
  * `opening` bật màn mở thiệp, ở những nơi xem thiệp như khách.
  * `rsvp` và `report` (nút báo cáo, chỉ có ở trang của khách) do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
+export function Invitation({ template, content, music, rsvp, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; /** Địa chỉ bản nhạc, null khi không có nhạc */ music: string | null; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
   const { Cover, Marker, OpeningArt, theme, effect } = template;
-  const music = musicSrc(template, content.music);
   return (
     // Không làm chữ trượt khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
     <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>

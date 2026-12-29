@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import type { MusicChoice, MusicTrack } from "@/lib/wedding-view";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { RuouVangMarker } from "./ruou-vang/marker";
 import { RuouVangOpening } from "./ruou-vang/opening";
@@ -28,8 +27,8 @@ export type InvitationTemplate = {
   /** Tranh che thiệp trước khi khách bấm mở */
   OpeningArt: ComponentType;
   theme: TemplateTheme;
-  /** Bản nhạc và hiệu ứng hợp với mẫu */
-  music: MusicTrack;
+  /** Mã bản nhạc hợp với mẫu, dùng khi quản trị chưa chọn bản khác. Nơi phát nhạc phải hỏi kho nhạc (`lib/music.ts`). */
+  music: string;
   effect: CoverEffectStyle;
   /** Màu ảnh hiện khi gửi link qua Zalo, Messenger */
   share: { background: string; names: string; text: string };
@@ -81,7 +80,3 @@ export const templates = [songHy, ruouVang, vuonSom];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
-
-/** Địa chỉ bản nhạc của thiệp, hoặc null khi cặp đôi tắt nhạc. */
-export const musicSrc = (template: InvitationTemplate, choice: MusicChoice) =>
-  choice === "off" ? null : `/nhac/${choice === "auto" ? template.music : choice}.mp3`;

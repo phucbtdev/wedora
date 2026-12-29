@@ -4,6 +4,8 @@ import { findInvitation } from "@/features/publish/repository";
 import { ReportForm } from "@/features/reports/report-form";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { fullDate } from "@/lib/dates";
+import { trackOf } from "@/lib/music";
+import { getMusic } from "@/lib/supabase/music";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, sortedEvents } from "@/lib/wedding";
 import { findTemplate } from "@/templates";
@@ -51,7 +53,7 @@ export default async function Page({ params }: Props) {
   return (
     <main className={`min-h-dvh ${template.theme.page}`}>
       {review && <p role="status" className="bg-background p-4 text-center font-medium text-foreground">Thiệp đang bị khoá, chỉ quản trị xem được.</p>}
-      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} opening={!review} report={review ? undefined : <ReportForm slug={invitation.slug} />} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: review ? undefined : { slug: invitation.slug, weddingId: invitation.weddingId } })} /></div>
+      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} music={trackOf(await getMusic(), template, invitation.content.music)?.src ?? null} opening={!review} report={review ? undefined : <ReportForm slug={invitation.slug} />} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: review ? undefined : { slug: invitation.slug, weddingId: invitation.weddingId } })} /></div>
     </main>
   );
 }

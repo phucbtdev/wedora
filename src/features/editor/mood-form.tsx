@@ -2,35 +2,40 @@
 
 import Link from "next/link";
 import { SwitchRow } from "@/components/ui/switch";
-import { musicTracks, type MusicChoice, type WeddingContent } from "@/lib/wedding-view";
-import { findTemplate, musicSrc } from "@/templates";
+import { templateTrack, trackOf, type MusicLibrary } from "@/lib/music";
+import type { WeddingContent } from "@/lib/wedding-view";
+import { findTemplate } from "@/templates";
 import { MusicButton } from "@/templates/shared/music-button";
 import { setContent } from "./use-content";
 
-export function MoodForm({ content, templateId }: { content: WeddingContent; templateId: string }) {
+export function MoodForm({ content, templateId, library }: { content: WeddingContent; templateId: string; library: MusicLibrary }) {
   const template = findTemplate(templateId);
-  const src = musicSrc(template, content.music);
-  const options: [MusicChoice, string, string][] = [
-    ["auto", "Theo mẫu thiệp", `Đang là bản ${musicTracks[template.music].name}, đổi mẫu thì nhạc đổi theo`],
-    ...(Object.keys(musicTracks) as (keyof typeof musicTracks)[]).map((id): [MusicChoice, string, string] => [id, musicTracks[id].name, musicTracks[id].note]),
+  const track = trackOf(library, template, content.music);
+  // Bản vừa bị ẩn mà thiệp đang dùng thì vẫn hiện, để lựa chọn không biến mất dưới tay người dùng.
+  const choices = library.tracks.filter((t) => t.visible || t.id === content.music);
+  const options = [
+    ["auto", "Theo mẫu thiệp", `Đang là bản ${templateTrack(library, template).name}, đổi mẫu thì nhạc đổi theo`],
+    ...choices.map((t) => [t.id, t.name, t.note]),
     ["off", "Không có nhạc", "Khách không thấy nút nhạc"],
-  ];
+  ] as [string, string, string][];
+  // Bản đã chọn không còn trong kho thì thiệp đang phát nhạc của mẫu.
+  const selected = options.some(([id]) => id === content.music) ? content.music : "auto";
   return (
     <>
       <fieldset className="min-w-0">
         <legend className="mb-1.5 text-sm font-medium">Nhạc nền</legend>
         {options.map(([id, name, note]) => (
           <label key={id} className="flex min-h-14 cursor-pointer items-center gap-3 border-b border-border py-2">
-            <input type="radio" name="music" className="size-5 shrink-0 accent-primary" checked={content.music === id} onChange={() => setContent((c) => ({ ...c, music: id }))} />
+            <input type="radio" name="music" className="size-5 shrink-0 accent-primary" checked={selected === id} onChange={() => setContent((c) => ({ ...c, music: id }))} />
             <span className="min-w-0">
               <span className="block font-medium">{name}</span>
-              <span className="block text-sm text-muted-foreground">{note}</span>
+              {note && <span className="block text-sm text-muted-foreground">{note}</span>}
             </span>
           </label>
         ))}
       </fieldset>
-      {src && <div className="flex"><MusicButton key={src} src={src} className="rounded-full glass-control font-medium" /></div>}
-      <p className="text-sm text-muted-foreground">Nhạc phát khi khách bấm Mở thiệp hoặc Bật nhạc. Các bản nhạc do Wedora tự soạn, bạn dùng thoải mái.</p>
+      {track && <div className="flex"><MusicButton key={track.src} src={track.src} className="rounded-full glass-control font-medium" /></div>}
+      <p className="text-sm text-muted-foreground">Nhạc phát khi khách bấm Mở thiệp hoặc Bật nhạc. Wedora có quyền dùng các bản nhạc này, bạn chọn thoải mái.</p>
       <SwitchRow checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }}>Hiệu ứng chuyển động trên thiệp</SwitchRow>
       {content.effects && <SwitchRow checked={content.opening} onChange={(e) => { const opening = e.target.checked; setContent((c) => ({ ...c, opening })); }}>Màn mở thiệp</SwitchRow>}
       {content.effects && content.opening && (

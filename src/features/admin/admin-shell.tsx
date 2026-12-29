@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, LayoutDashboard, LayoutTemplate, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, Heart, LayoutDashboard, LayoutTemplate, Music, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -18,7 +18,10 @@ const nav = [
   { href: "/quan-tri/dam-cuoi", label: "Đám cưới", icon: Heart },
   { href: "/quan-tri/tai-khoan", label: "Tài khoản", icon: Users },
   { href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: LayoutTemplate },
+  { href: "/quan-tri/nhac", label: "Nhạc", icon: Music },
 ];
+// Thanh tab ở màn hình 360px chỉ đủ bốn mục; trang Nhạc vào từ thanh chọn trong mục Mẫu thiệp.
+const tabs = nav.filter((t) => t.href !== "/quan-tri/nhac").map((t) => (t.href === "/quan-tri/mau-thiep" ? { ...t, also: "/quan-tri/nhac" } : t));
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const account = useAccount();
@@ -50,7 +53,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </header>
         <main className="w-full max-w-[1200px] px-4 pt-2 pb-28 md:px-6 md:pb-12">{children}</main>
       </SidebarInset>
-      <TabBar label="Menu quản trị" tabs={nav} />
+      <TabBar label="Menu quản trị" tabs={tabs} />
     </SidebarProvider>
   );
 }

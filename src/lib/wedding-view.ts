@@ -1,16 +1,10 @@
-import type { MusicTrack, ScheduleItem, WeddingContent, WeddingEvent } from "./wedding";
+import type { ScheduleItem, WeddingContent, WeddingEvent } from "./wedding";
 
 // Phần không cần Zod, tách riêng để trang chủ, kho mẫu và mẫu thiệp không phải tải Zod về trình duyệt.
-export type { CoverPhoto, Gift, MusicChoice, MusicTrack, Person, Photo, ScheduleItem, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
+export type { CoverPhoto, Gift, Person, Photo, ScheduleItem, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
 
 export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
 export const sectionNames = { families: "Gia đình hai bên", schedule: "Lịch trình", rsvp: "Xác nhận tham dự", story: "Chuyện tình yêu", photos: "Album", gifts: "Mừng cưới" } as const;
-/** File nằm ở `public/nhac`, soạn bằng `scripts/compose-music.py`. */
-export const musicTracks: Record<MusicTrack, { name: string; note: string }> = {
-  "tram-nam": { name: "Trăm năm", note: "Đàn gảy và sáo, âm hưởng Á Đông" },
-  "dem-tiec": { name: "Đêm tiệc", note: "Piano chậm, ấm" },
-  "nang-som": { name: "Nắng sớm", note: "Guitar và chuông, tươi sáng" },
-};
 export const MAX_PHOTOS = 10;
 export const MAX_EVENTS = 6;
 export const MAX_SCHEDULE = 10;

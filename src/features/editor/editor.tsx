@@ -13,7 +13,7 @@ import { UndoToast } from "@/components/undo-toast";
 import { MyShareLink } from "@/features/publish/share-link";
 import { shortDate, todayInVietnam } from "@/lib/dates";
 import { isDemoPhoto } from "@/lib/demo-wedding";
-import { musicTracks } from "@/lib/wedding-view";
+import { trackOf, type MusicLibrary } from "@/lib/music";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
@@ -46,13 +46,14 @@ const statusText: Record<SaveStatus, string> = {
   unreadable: "Không mở được bản nháp cũ",
 };
 
-export function Editor({ catalog }: { catalog: CatalogItem[] }) {
+export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: MusicLibrary }) {
   const { status, draft } = useDraft();
   const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
   const [undo, setUndo] = useState<Undo | null>(null);
   const form = useRef<HTMLDivElement>(null);
   const { content } = draft;
+  const track = trackOf(library, template, content.music);
   const eventOrder = useEventOrder(content.events);
   const album = useAlbumEdit(content.photos);
   const loading = status === "loading";
@@ -133,7 +134,7 @@ export function Editor({ catalog }: { catalog: CatalogItem[] }) {
             <SectionGroup title="Tuỳ chọn">
               <Section icon={<UserCheck />} id="rsvp" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
               <Section icon={<Gift />} id="gifts" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
-              <Section icon={<Music />} id="mood" summary={content.music === "auto" ? "Theo mẫu" : content.music === "off" ? "Không có nhạc" : musicTracks[content.music].name} {...section}><MoodForm content={content} templateId={draft.templateId} /></Section>
+              <Section icon={<Music />} id="mood" summary={content.music === "auto" ? "Theo mẫu" : (track?.name ?? "Không có nhạc")} {...section}><MoodForm library={library} content={content} templateId={draft.templateId} /></Section>
             </SectionGroup>
             <Button
               variant="ghost"
@@ -151,7 +152,7 @@ export function Editor({ catalog }: { catalog: CatalogItem[] }) {
         <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[61px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-61px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <p className="mx-auto max-w-[480px] px-5 pt-1 pb-3 text-sm text-muted-foreground lg:w-[390px] lg:px-0 lg:pt-0 lg:text-center">Bấm vào chữ hoặc ảnh để sửa ngay trên thiệp.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
-            <Invitation template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
+            <Invitation music={track?.src ?? null} template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>

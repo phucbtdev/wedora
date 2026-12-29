@@ -3,19 +3,13 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOG_TAG } from "@/lib/supabase/catalog";
-import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { accountFiltersSchema, changeSchema } from "./account-filters";
 import { applyChange, findAccounts } from "./accounts-repository";
+import { currentAdmin } from "./current-admin";
 import { filtersSchema, moderationSchema } from "./filters";
 import { catalogSchema, toSettings } from "./template-settings";
 import { readTemplates, writeTemplates } from "./templates-repository";
 import { findWeddings, moderate, readOverview, readWedding } from "./repository";
-
-// Ai cũng gọi thẳng được server action, nên từng hàm tự kiểm tra quyền chứ không dựa vào việc trang đã ẩn.
-const currentAdmin = async () => {
-  const user = await currentUser();
-  return user && isAdmin(user) ? user : null;
-};
 
 export const getOverview = async () => ((await currentAdmin()) ? await readOverview() : null);
 
