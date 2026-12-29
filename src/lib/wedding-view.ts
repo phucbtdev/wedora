@@ -20,6 +20,9 @@ export const MAX_GIFTS = 4;
 /** Tên trên bìa; có chữ thay thế để bìa không bị trống khi đang gõ. */
 export const coverNames = (c: WeddingContent): [string, string] => [c.groom.displayName.trim() || "Chú rể", c.bride.displayName.trim() || "Cô dâu"];
 
+/** Mọi ảnh cặp đôi tải lên: bìa, album, mã QR. Ảnh nào thiếu ở đây sẽ không được tải lên và bị dọn khỏi máy chủ. */
+export const allPhotos = <P>(c: { coverPhoto: P | null; photos: P[]; gifts: { qr: P | null }[] }): P[] => [c.coverPhoto, ...c.photos, ...c.gifts.map((g) => g.qr)].filter((p) => p !== null);
+
 /** Xếp theo thời gian; lễ chưa có ngày nằm cuối. */
 export const sortedEvents = (events: WeddingEvent[]) =>
   [...events].sort((a, b) => `${a.date || "9999"}T${a.time || "99"}`.localeCompare(`${b.date || "9999"}T${b.time || "99"}`));

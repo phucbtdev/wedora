@@ -1,50 +1,18 @@
 "use client";
 
 import { ImagePlus, Trash2 } from "lucide-react";
-import { useContext, useId, useRef, useState } from "react";
+import { useContext, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { compressImage } from "@/lib/compress-image";
 import type { WeddingContent } from "@/lib/wedding-view";
 import { findTemplate } from "@/templates";
 import { CoverScale } from "@/templates/cover-scale";
-import { newId, setContent, UndoContext } from "./use-content";
+import { setContent, UndoContext } from "./use-content";
+import { useImageInput } from "./use-image-input";
 
-function useCoverPhotoInput() {
-  const ref = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function choose(file: File) {
-    setBusy(true);
-    setError("");
-    try {
-      const photo = await compressImage(file);
-      // Ảnh dọc thường có mặt người ở nửa trên, nên giữ phần trên nhiều hơn.
-      const coverPhoto = { id: newId(), ...photo, focus: photo.height > photo.width ? 30 : 50 };
-      setContent((c) => ({ ...c, coverPhoto }));
-    } catch {
-      setError(`Không đọc được ${file.name}. Hãy chọn ảnh JPG hoặc PNG.`);
-    }
-    setBusy(false);
-  }
-
-  const input = (
-    <input
-      ref={ref}
-      type="file"
-      accept="image/*"
-      hidden
-      aria-label="Chọn ảnh bìa"
-      onChange={(e) => {
-        const file = e.target.files?.[0];
-        e.target.value = "";
-        if (file) void choose(file);
-      }}
-    />
-  );
-  return { input, busy, error, open: () => ref.current?.click() };
-}
+const useCoverPhotoInput = () =>
+  // Ảnh dọc thường có mặt người ở nửa trên, nên giữ phần trên nhiều hơn.
+  useImageInput("Chọn ảnh bìa", (photo) => setContent((c) => ({ ...c, coverPhoto: { ...photo, focus: photo.height > photo.width ? 30 : 50 } })));
 
 export function CoverPhotoForm({ content, templateId }: { content: WeddingContent; templateId: string }) {
   const { input, busy, error, open } = useCoverPhotoInput();

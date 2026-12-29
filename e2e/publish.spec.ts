@@ -384,3 +384,51 @@ test("gửi link mở bảng chia sẻ của máy; tự đóng thì không báo 
   await send.click();
   await expect(alert).toBeVisible();
 });
+
+test("ảnh QR mừng cưới: khách bấm mới thấy, cập nhật lần nữa không mất, xoá thì phần này ẩn", async ({ page, context, browser }) => {
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 900; c.height = 1800;
+    c.getContext("2d")!.fillRect(0, 0, 900, 1800);
+    return c.toDataURL("image/png").split(",")[1]!;
+  });
+  const gifts = page.locator("#phan-gifts");
+  await gifts.locator("summary").click();
+  await gifts.getByLabel("Chọn ảnh QR mới").setInputFiles({ name: "qr.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+  await expect(gifts.getByRole("img", { name: "Ảnh QR đã chọn" })).toBeVisible();
+  await expect(gifts.locator("summary")).toContainText("1 tài khoản");
+  const slug = newSlug();
+  await publishAs(page, slug);
+  await succeeded(page);
+
+  const guest = await (await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" })).newPage();
+  const qr = guest.getByRole("img", { name: "Mã QR chuyển khoản" });
+  const check = async () => {
+    await guest.goto(`/${slug}`);
+    await expect(qr).toBeHidden();
+    // Màn mở thiệp che trang cho đến khi khách bấm.
+    const open = guest.getByRole("button", { name: "Mở thiệp" });
+    if (await open.isVisible()) await open.click();
+    await guest.getByText("Xem mã QR mừng cưới").click();
+    await qr.scrollIntoViewIfNeeded();
+    await expect.poll(() => qr.evaluate((i: HTMLImageElement) => i.naturalHeight), "ảnh cỡ lớn để quét được").toBe(1600);
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  };
+  await check();
+  await expect(guest.getByRole("button", { name: /Sao chép/ }), "không có số tài khoản thì không có nút sao chép").toHaveCount(0);
+
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.getByLabel("Tên cô dâu trên bìa").fill("Ngọc Tiền ");
+  await publishAs(page, slug);
+  await succeeded(page);
+  await check();
+
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await gifts.getByRole("button", { name: "Xoá tài khoản này" }).click();
+  await publishAs(page, slug);
+  await succeeded(page);
+  await guest.goto(`/${slug}`);
+  await expect(guest.getByText("Mừng cưới", { exact: true })).toHaveCount(0);
+});

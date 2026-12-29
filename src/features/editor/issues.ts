@@ -54,7 +54,7 @@ export function findIssues(content: WeddingContent, today: string): Issue[] {
   }
   if (!content.hidden.includes("gifts")) {
     for (const g of content.gifts) {
-      if (!g.owner.trim() || !g.bank.trim() || !g.account.trim()) add("gifts", "Có tài khoản chưa điền đủ tên, ngân hàng và số tài khoản.");
+      if (!g.qr && (!g.owner.trim() || !g.bank.trim() || !g.account.trim())) add("gifts", "Có tài khoản chưa có ảnh QR và chưa điền đủ tên, ngân hàng, số tài khoản.");
     }
   }
   return issues;

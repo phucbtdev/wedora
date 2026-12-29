@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fullDate, lunarDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
-import { eventHosts, MAX_EVENTS, MAX_GIFTS, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
+import { eventHosts, MAX_EVENTS, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
 import { ChoiceField, TextAreaField, TextField } from "./fields";
 import { addItem, newId, patchItem, setContent, useRemoveItem } from "./use-content";
 
@@ -129,28 +129,6 @@ export function InvitationForm({ content }: Props) {
     <>
       <TextAreaField label="Lời mời" value={content.invitation} onValue={set} />
       {!content.invitation.trim() && <Button variant="outline" className="self-start" onClick={() => set(sampleWedding.invitation)}>Dùng lời mời gợi ý</Button>}
-    </>
-  );
-}
-
-export function GiftsForm({ content }: Props) {
-  const removeItem = useRemoveItem();
-  return (
-    <>
-      <p className="text-muted-foreground">Khách bấm mới thấy số tài khoản. Hãy kiểm tra kỹ từng số.</p>
-      <ul className="flex flex-col gap-3">
-        {content.gifts.map((g, i) => (
-          <li key={g.id} className="flex flex-col gap-4 rounded-2xl bg-grouped p-4">
-            <TextField label="Chủ tài khoản" value={g.owner} onValue={(owner) => patchItem("gifts", g.id, { owner })} />
-            <TextField label="Ngân hàng" value={g.bank} onValue={(bank) => patchItem("gifts", g.id, { bank })} />
-            <TextField label="Số tài khoản" inputMode="numeric" maxLength={30} value={g.account} onValue={(account) => patchItem("gifts", g.id, { account })} />
-            <Button variant="outline" className="self-start" onClick={() => removeItem("gifts", g, i, "một tài khoản")}><Trash2 aria-hidden="true" className="size-5" />Xoá tài khoản này</Button>
-          </li>
-        ))}
-      </ul>
-      {content.gifts.length < MAX_GIFTS && (
-        <Button variant="outline" className="self-start" onClick={() => addItem("gifts", { id: newId(), owner: "", bank: "", account: "" })}><Plus aria-hidden="true" className="size-5" />Thêm tài khoản</Button>
-      )}
     </>
   );
 }

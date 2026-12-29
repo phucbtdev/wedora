@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from "react";
 import { coverNames, eventHosts, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
-import { CopyButton } from "./copy-button";
 import { plainText, type AlbumEdit, type EditText } from "./edit-text";
 import { EventItem } from "./event-item";
+import { Gifts } from "./gifts";
 import type { TemplateTheme } from "./theme";
 import { EventSchedule, StoryTimeline } from "./timeline";
 
@@ -32,7 +32,7 @@ export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder,
   const events = eventOrder ? [...content.events].sort((a, b) => eventOrder.indexOf(a.id) - eventOrder.indexOf(b.id)) : sortedEvents(content.events);
   const scheduled = events.filter((e) => e.schedule.some((s) => edit || s.title.trim()));
   const story = content.story.filter((s) => edit || `${s.title}${s.text}`.trim());
-  const gifts = content.gifts.filter((g) => edit || g.account.trim());
+  const gifts = content.gifts.filter((g) => edit || g.qr || g.account.trim());
   const families = [
     <Family key="groom" side="groom" person={content.groom} theme={theme} edit={edit} />,
     <Family key="bride" side="bride" person={content.bride} theme={theme} edit={edit} />,
@@ -95,19 +95,7 @@ export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder,
         <section className={`px-6 py-11 text-center ${theme.alt}`}>
           <h2 className={`${title} ${theme.heading} ${theme.altAccent}`}>Mừng cưới</h2>
           <p className="mt-3 mb-5">Nếu ở xa, bạn có thể gửi lời mừng đến hai chúng tôi.</p>
-          <details>
-            <summary className="mx-auto flex min-h-12 w-fit items-center rounded border border-current px-6">Xem thông tin chuyển khoản</summary>
-            <ul className="mt-6 flex flex-col gap-7">
-              {gifts.map((g) => (
-                <li key={g.id} className="flex flex-col items-center gap-1 wrap-break-word">
-                  <p className="font-semibold">{text({ item: "gifts", id: g.id, field: "owner" }, g.owner)}</p>
-                  <p>{text({ item: "gifts", id: g.id, field: "bank" }, g.bank)}</p>
-                  <p className={`mb-2 text-2xl font-semibold break-all ${edit ? "" : "select-all"}`}>{text({ item: "gifts", id: g.id, field: "account" }, g.account)}</p>
-                  <CopyButton text={g.account.replace(/\s/g, "")} label={`số tài khoản của ${g.owner}`} />
-                </li>
-              ))}
-            </ul>
-          </details>
+          <Gifts items={gifts} edit={edit} />
         </section>
       )}
       <footer className={`px-6 pt-9 pb-12 text-center text-base ${theme.page}`}>

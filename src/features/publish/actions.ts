@@ -8,7 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { readProfile } from "@/lib/supabase/profile";
 import { createSessionClient } from "@/lib/supabase/session";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
-import { MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
+import { allPhotos, MAX_GIFTS, MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
 import {
   createPhotoUpload, deletePhotos, findOwnedWedding, listPhotoKeys, listPublished, openWedding, removeWedding, savePublished, setListed, setVisible, withPhotoUrls,
@@ -56,8 +56,8 @@ type Failure = { ok: false; message: string };
 export async function preparePhotos(input: unknown, weddingId: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + 1).safeParse(input);
-  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa và ${MAX_PHOTOS} ảnh trong album.` };
+  const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + MAX_GIFTS + 1).safeParse(input);
+  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh trong album và ${MAX_GIFTS} ảnh QR.` };
   const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), isAdmin(user));
   const stored = await listPhotoKeys(wedding.id);
   const missing = keys.data.filter((k) => k === null || !stored.has(k));
@@ -99,7 +99,7 @@ export async function publish(input: unknown): Promise<PublishResult> {
   if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
 
   const stored = await listPhotoKeys(wedding.id);
-  const used = new Set([...(content.coverPhoto ? [content.coverPhoto] : []), ...content.photos].map((p) => p.key));
+  const used = new Set(allPhotos<{ key: string }>(content).map((p) => p.key));
   if ([...used].some((key) => !stored.has(key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
 
   const result = await savePublished({ ownerId: user.id, weddingId: wedding.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });

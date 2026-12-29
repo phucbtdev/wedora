@@ -48,6 +48,15 @@ const coverPhotoSchema = photoSchema.extend({
   focus: z.int().min(0).max(100),
 });
 
+const giftSchema = z.object({
+  id,
+  owner: line,
+  bank: line,
+  account: line,
+  /** Ảnh mã QR nhận tiền. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
+  qr: photoSchema.nullable().default(null),
+});
+
 /** Nội dung đám cưới, tách khỏi mẫu thiệp: đổi mẫu không bao giờ sửa dữ liệu này. */
 export const weddingContentSchema = z.object({
   groom: personSchema,
@@ -60,7 +69,7 @@ export const weddingContentSchema = z.object({
   /** Để trống thì bìa dùng tranh của mẫu. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
   coverPhoto: coverPhotoSchema.nullable().default(null),
   photos: z.array(photoSchema).max(MAX_PHOTOS),
-  gifts: z.array(z.object({ id, owner: line, bank: line, account: line })).max(MAX_GIFTS),
+  gifts: z.array(giftSchema).max(MAX_GIFTS),
   /** Hạn trả lời; để trống thì nhận đến hết ngày cưới. Có mặc định để nội dung lưu trước đây vẫn đọc được. */
   rsvp: z.object({ deadline: optionalDate }).default({ deadline: "" }),
   /** "auto": bản nhạc đi theo mẫu. Khách luôn phải bấm mới nghe. */
@@ -71,10 +80,13 @@ export const weddingContentSchema = z.object({
   hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "gifts"])).max(6),
 });
 
+const storedPhotoSchema = photoSchema.pick({ id: true, width: true, height: true }).extend({ key: z.uuid() });
+
 /** Nội dung lưu trên máy chủ: ảnh chỉ còn mã, địa chỉ được ghép khi đọc để sau này đổi nơi lưu ảnh dễ dàng. */
 export const publishedContentSchema = weddingContentSchema.extend({
   coverPhoto: coverPhotoSchema.pick({ id: true, width: true, height: true, focus: true }).extend({ key: z.uuid() }).nullable().default(null),
-  photos: z.array(photoSchema.pick({ id: true, width: true, height: true }).extend({ key: z.uuid() })).max(MAX_PHOTOS),
+  photos: z.array(storedPhotoSchema).max(MAX_PHOTOS),
+  gifts: z.array(giftSchema.extend({ qr: storedPhotoSchema.nullable().default(null) })).max(MAX_GIFTS),
 });
 
 export type WeddingContent = z.infer<typeof weddingContentSchema>;

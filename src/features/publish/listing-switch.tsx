@@ -38,7 +38,7 @@ export function ListingSwitch({ published, onChange }: Props) {
   return (
     <ServerSwitch label="Hiện trên trang Các cặp đôi" checked={listed} change={(next) => changeListing(weddingId, next)} onChanged={(next) => onChange({ ...published, listed: next })}>
       <p className="text-sm text-muted-foreground">
-        {listed ? "Đang bật. " : ""}Khi bật, <strong className="font-semibold text-foreground">ai vào Wedora cũng mở được thiệp của bạn</strong>, thấy địa chỉ, tên cha mẹ, số tài khoản mừng cưới nếu có, và gửi được câu trả lời. Tắt lúc nào cũng được.
+        {listed ? "Đang bật. " : ""}Khi bật, <strong className="font-semibold text-foreground">ai vào Wedora cũng mở được thiệp của bạn</strong>, thấy địa chỉ, tên cha mẹ, số tài khoản và mã QR mừng cưới nếu có, và gửi được câu trả lời. Tắt lúc nào cũng được.
       </p>
       {listed && <Link href="/cap-doi" className="mt-1 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Xem trang Các cặp đôi</Link>}
     </ServerSwitch>

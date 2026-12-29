@@ -1,5 +1,6 @@
 import { preparePhotos, publish, type PublishResult } from "@/features/publish/actions";
 import { resizeToJpeg } from "@/lib/compress-image";
+import { allPhotos, type Photo } from "@/lib/wedding-view";
 import type { Draft } from "./draft";
 import { currentDraft, flush, updateDraft } from "./draft-store";
 
@@ -7,8 +8,8 @@ import { currentDraft, flush, updateDraft } from "./draft-store";
 export async function publishDraft(slug: string, base: Draft["published"], onProgress: (text: string) => void): Promise<PublishResult> {
   onProgress("Đang chuẩn bị…");
   const before = currentDraft().content;
-  const photos = [...(before.coverPhoto ? [before.coverPhoto] : []), ...before.photos];
-  const nameOf = (id: string) => (id === before.coverPhoto?.id ? "Ảnh bìa" : `Ảnh ${before.photos.findIndex((p) => p.id === id) + 1}`);
+  const photos = allPhotos<Photo>(before);
+  const nameOf = (id: string) => (id === before.coverPhoto?.id ? "Ảnh bìa" : before.gifts.some((g) => g.qr?.id === id) ? "Ảnh QR mừng cưới" : `Ảnh ${before.photos.findIndex((p) => p.id === id) + 1}`);
   if (photos.length > 0) {
     const prepared = await preparePhotos(photos.map((p) => p.key ?? null), base?.weddingId ?? null);
     if (!prepared.ok) return prepared;
@@ -29,15 +30,21 @@ export async function publishDraft(slug: string, base: Draft["published"], onPro
       if (sent.includes(false)) return { ok: false, message: `${nameOf(photo.id)} chưa tải lên được. Hãy kiểm tra mạng rồi thử lại.` };
       // Ghi mã ngay, để lần thử lại không tải ảnh này thêm lần nữa.
       const addKey = <P extends { id: string }>(p: P) => (p.id === photo.id ? { ...p, key: upload.key } : p);
-      updateDraft((d) => ({ ...d, content: { ...d.content, coverPhoto: d.content.coverPhoto && addKey(d.content.coverPhoto), photos: d.content.photos.map(addKey) } }));
+      updateDraft((d) => ({ ...d, content: { ...d.content, coverPhoto: d.content.coverPhoto && addKey(d.content.coverPhoto), photos: d.content.photos.map(addKey), gifts: d.content.gifts.map((g) => ({ ...g, qr: g.qr && addKey(g.qr) })) } }));
     }
   }
 
   onProgress("Đang đưa thiệp lên mạng…");
   const { content, templateId } = currentDraft();
+  const stored = ({ id, key, width, height }: Photo) => ({ id, key, width, height });
   const cover = content.coverPhoto;
-  const coverPhoto = cover && { id: cover.id, key: cover.key, width: cover.width, height: cover.height, focus: cover.focus };
-  const result = await publish({ slug, templateId, base, content: { ...content, coverPhoto, photos: content.photos.map(({ id, key, width, height }) => ({ id, key, width, height })) } });
+  const slim = {
+    ...content,
+    coverPhoto: cover && { ...stored(cover), focus: cover.focus },
+    photos: content.photos.map(stored),
+    gifts: content.gifts.map((g) => ({ ...g, qr: g.qr && stored(g.qr) })),
+  };
+  const result = await publish({ slug, templateId, base, content: slim });
   if (result.ok) {
     updateDraft((d) => ({
       ...d,

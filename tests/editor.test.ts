@@ -116,3 +116,11 @@ it("tên mẫu của bản trước vẫn bị nhắc, người thật trùng t�
   const old = { ...newDraft(), content: { ...sampleWedding, groom: { ...sampleWedding.groom, displayName: "Quốc Huy", fullName: "Trần Quốc Huy" } } };
   expect(applyStart(old, { groom: "Khương" }).content.groom).toMatchObject({ displayName: "Khương", fullName: "Khương" });
 });
+
+it("mừng cưới: có ảnh QR thì không nhắc điền số tài khoản", () => {
+  const gift = { id: "g", owner: "", bank: "", account: "", qr: null };
+  const reminded = (qr: { id: string; src: string; width: number; height: number } | null) =>
+    findIssues({ ...sampleWedding, gifts: [{ ...gift, qr }] }, "2027-01-01").some((i) => i.section === "gifts");
+  expect(reminded(null)).toBe(true);
+  expect(reminded({ id: "q", src: "data:image/jpeg;base64,AA==", width: 1, height: 1 })).toBe(false);
+});

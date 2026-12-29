@@ -102,7 +102,7 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
   // Bản trên máy này không nối tiếp bản đã xuất bản: người dùng phải tự chọn giữ bản nào.
   const conflict = published !== null && (draft.published?.weddingId !== published.weddingId || draft.published.revision !== published.revision);
   const mine = content.photos.filter((p) => !isDemoPhoto(p)).length;
-  const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", mine > 0 && `${mine} ảnh trong album`].filter(Boolean).join(" và ");
+  const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", mine > 0 && `${mine} ảnh trong album`, content.gifts.some((g) => g.qr) && "ảnh QR mừng cưới"].filter(Boolean).join(", ");
   const template = findTemplate(draft.templateId);
   const required = issues.filter((i) => i.required);
 

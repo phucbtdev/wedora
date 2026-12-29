@@ -9,7 +9,7 @@ const content = {
   ...sample,
   events: sample.events.map((e) => (e.id === "tiec" ? { ...e, schedule: [{ id: "m", time: "18:00", title: "" }] } : e)),
   story: [{ id: "s", when: "", title: "", text: "" }],
-  gifts: [{ id: "g", owner: "", bank: "", account: "" }],
+  gifts: [{ id: "g", owner: "", bank: "", account: "", qr: null }],
 };
 const person = ["displayName", "fullName", "father", "mother", "hometown", "rank"] as const;
 const targets: TextTarget[] = [

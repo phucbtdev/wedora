@@ -86,7 +86,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Mỗi mẫu có trang xem thử đầy đủ, ghi rõ miễn phí hay trả phí.
 - Có bảng giá và câu hỏi thường gặp.
 - **Đã làm:** kho mẫu `/mau-thiep` lọc theo gói (bộ lọc tự hiện khi có từ 7 mẫu), 12 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 13 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.
-- **Đã làm (Các cặp đôi):** trang công khai `/cap-doi` trưng bìa thiệp, tên, ngày cưới và số ngày còn lại của những cặp đôi **tự bật** mục **Hiện trên trang Các cặp đôi** (mặc định tắt, ở hộp xuất bản và trang Tài khoản). Bấm vào là mở cả thiệp, nên chỗ bật nói rõ người lạ sẽ thấy địa chỉ, tên cha mẹ và số tài khoản. Cặp mới bật đứng đầu, 12 cặp mỗi trang. Thiệp tạm ẩn thì tự rời trang. Trang đặt `noindex`.
+- **Đã làm (Các cặp đôi):** trang công khai `/cap-doi` trưng bìa thiệp, tên, ngày cưới và số ngày còn lại của những cặp đôi **tự bật** mục **Hiện trên trang Các cặp đôi** (mặc định tắt, ở hộp xuất bản và trang Tài khoản). Bấm vào là mở cả thiệp, nên chỗ bật nói rõ người lạ sẽ thấy địa chỉ, tên cha mẹ, số tài khoản và mã QR. Cặp mới bật đứng đầu, 12 cặp mỗi trang. Thiệp tạm ẩn thì tự rời trang. Trang đặt `noindex`.
 
 ### 6.2 Trình sửa thiệp
 
@@ -105,9 +105,10 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 | Giao diện | Mẫu, bộ màu, phông, nhạc, ẩn/hiện và thứ tự các phần | Có mặc định |
 
 - Âm lịch tự tính theo ngày dương; cặp đôi sửa lại được.
-- **Đã làm (bản dùng thử):** mọi phần ở trên, trừ ảnh QR, sửa tay âm lịch, bộ màu, phông và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
+- **Đã làm (bản dùng thử):** mọi phần ở trên, trừ sửa tay âm lịch, bộ màu, phông và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
 - **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, lịch trình, chuyện tình yêu, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link qua Zalo, Messenger có ảnh bìa bên trái, tên và ngày bên phải; không có ảnh bìa thì chỉ có tên và ngày.
+- **Đã làm (ảnh QR mừng cưới):** tối đa 4 tài khoản, mỗi tài khoản một ảnh mã QR do cặp đôi lưu từ ứng dụng ngân hàng. Có ảnh QR thì tên, ngân hàng và số tài khoản không bắt buộc. Khách bấm **Xem mã QR mừng cưới** mới thấy, kèm cách lưu ảnh để quét; Wedora không đọc hay kiểm tra mã trong ảnh.
 - **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa. Bản nháp mới có sẵn lịch trình, câu chuyện và ba ảnh mẫu trong album giống trang xem thử, để bấm **Dùng mẫu này** là thấy thiệp đủ các phần; ảnh mẫu là tranh vẽ theo phong cách từng mẫu, đổi mẫu thì đổi theo và tự nhường chỗ khi có ảnh thật; mỗi phần có nút xoá nhanh nội dung mẫu, và hộp xuất bản nhắc khi còn sót. Đã điền nội dung của mình rồi thì chọn mẫu khác chỉ đổi mẫu, không chèn thêm nội dung mẫu. Tài khoản quản trị bấm **Dùng mẫu này** là bắt đầu một thiệp mới, bản đang sửa dở được cất lại.
 - **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Mở thiệp** hoặc **Bật nhạc** mới phát. Chưa cho tải nhạc riêng lên vì vướng bản quyền.
 - **Đã làm (màn mở thiệp):** khách bấm link thì thấy thiệp đang đóng, có tên hai bạn và nút **Mở thiệp**. Song Hỷ mở hai cánh cửa, Rượu Vang mở phong bì, Vườn Sớm rẽ cành lá. Lần nào vào link cũng có màn này, và nhạc phát từ cú bấm đó. Cặp đôi tắt được ở mục **Nhạc và hiệu ứng**.

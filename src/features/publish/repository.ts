@@ -82,8 +82,9 @@ export async function openWedding(ownerId: string, weddingId: string | null, unl
 /** Ghép địa chỉ ảnh vào nội dung đã lưu. */
 export function withPhotoUrls(weddingId: string, content: PublishedContent): WeddingContent {
   const bucket = createAdminClient().storage.from(BUCKET);
+  const address = (key: string, size: number) => bucket.getPublicUrl(photoPath(weddingId, key, size)).data.publicUrl;
   const withUrls = <P extends { key: string; width: number; height: number }>(p: P) => {
-    const url = (size: number) => bucket.getPublicUrl(photoPath(weddingId, p.key, size)).data.publicUrl;
+    const url = (size: number) => address(p.key, size);
     const longSide = Math.max(p.width, p.height);
     const srcSet = PHOTO_SIZES.map((size) => `${url(size)} ${Math.max(1, Math.round((p.width * Math.min(size, longSide)) / longSide))}w`);
     // Ảnh gốc nhỏ thì vài cỡ trùng bề rộng; bỏ bớt để srcset hợp lệ.
@@ -94,6 +95,8 @@ export function withPhotoUrls(weddingId: string, content: PublishedContent): Wed
     ...content,
     coverPhoto: content.coverPhoto && withUrls(content.coverPhoto),
     photos: content.photos.map(withUrls),
+    // Mã QR luôn dùng cỡ lớn nhất: khách lưu ảnh về quét, bản nhỏ có thể không đọc được.
+    gifts: content.gifts.map((g) => ({ ...g, qr: g.qr && { ...g.qr, src: address(g.qr.key, 1600) } })),
   };
 }
 
