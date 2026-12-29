@@ -56,19 +56,19 @@ test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", as
   await expect(invitation(page)).not.toHaveAttribute("data-reveal");
 });
 
-test("mỗi mẫu có hiệu ứng riêng; cuộn tới đâu nội dung hiện rõ tới đó; giảm chuyển động thì tắt", async ({ page }) => {
+test("mỗi mẫu có hiệu ứng riêng; chữ không bao giờ bị mờ; giảm chuyển động thì tắt", async ({ page }) => {
   for (const [id, kind] of [["song-hy", "confetti"], ["ruou-vang", "glow"], ["vuon-som", "petals"]] as const) {
     await page.goto(`/mau-thiep/${id}`);
     await openCard(page);
     await expect(invitation(page).locator(`[data-cover-effect=${kind}]`)).toBeVisible();
   }
   const items = invitation(page).locator(".reveal");
+  // Safari từng giữ hiệu ứng ở điểm đầu, nên cả chữ chưa cuộn tới cũng phải rõ.
+  expect(await items.evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length)).toBe(0);
   for (const item of await items.all()) {
     await item.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    await expect.poll(() => item.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    await expect.poll(() => item.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
   }
-  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-  await expect.poll(() => items.last().evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(invitation(page).locator("[data-cover-effect]")).toBeHidden();
   expect(await items.first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");

@@ -220,14 +220,16 @@
   to { transform: rotate(140deg) rotateY(160deg); }
 }
 
+/* Chỉ trượt, không làm mờ: trình duyệt nào chạy sai hiệu ứng theo cuộn thì chữ vẫn đọc được. */
 @keyframes reveal {
-  from { opacity: 0; transform: translateY(28px); }
+  from { transform: translateY(28px); }
 }
 
 /* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] .reveal {
+    /* Chờ thiệp mở rồi mới gắn: Safari không chạy hiệu ứng theo cuộn nếu lúc gắn phần này đang ẩn. */
+    [data-reveal]:not(:has(> [data-opening]:not([data-state]))) .reveal {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0px entry 140px;

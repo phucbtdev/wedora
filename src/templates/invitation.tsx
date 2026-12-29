@@ -18,7 +18,7 @@ export function Invitation({ template, content, rsvp, edit, eventOrder, album, c
   const { Cover, Marker, OpeningArt, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
-    // Không làm chữ mờ dần khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
+    // Không làm chữ trượt khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
     <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>
       {opening && content.effects && content.opening && (
         // Phải đứng đầu, vì màn này che và khoá mọi phần nằm sau nó.
