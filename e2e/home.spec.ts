@@ -25,10 +25,10 @@ test.beforeEach(async ({ page }) => {
 test("tên vừa nhập hiện trên mọi mẫu, kể cả tên dài", async ({ page }) => {
   await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
   await page.getByLabel("Cô dâu").fill("Công Tằng Tôn Nữ Thuỷ Nghiêng");
-  await expect(page.getByRole("img", { name: /Phước Khương và Công Tằng/ })).toHaveCount(6);
+  await expect(page.getByRole("img", { name: /Phước Khương và Công Tằng/ })).toHaveCount(3);
   expect(await overflowingCovers(page)).toEqual([]);
   await page.getByLabel("Chú rể").fill("");
-  await expect(page.getByRole("img", { name: /với tên Chú rể/ })).toHaveCount(6);
+  await expect(page.getByRole("img", { name: /với tên Chú rể/ })).toHaveCount(3);
 });
 
 test("bìa thiệp không bị khung chứa ép hẹp", async ({ page }) => {

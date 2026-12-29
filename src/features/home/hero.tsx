@@ -1,33 +1,38 @@
-import { ruouVang, songHy, vuonSom } from "@/templates";
+import Link from "next/link";
 import { CoupleNameInputs, LiveCover, StartButton } from "@/components/couple-names";
+import { LinkLoader } from "@/components/logo-loader";
+import { Button } from "@/components/ui/button";
+import { ruouVang, songHy, vuonSom } from "@/templates";
+
+/** Ba bìa xoè như ba tấm thiệp trên tay: bìa giữa đứng thẳng và lớn hơn, hai bìa bên nghiêng ra. */
+const fan = [
+  { template: ruouVang, className: "-mr-20 translate-y-8 -rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-mr-10 lg:[--cover-w:270]" },
+  { template: songHy, className: "z-10 [--cover-w:230] sm:[--cover-w:270] lg:[--cover-w:310]" },
+  { template: vuonSom, className: "-ml-20 translate-y-8 rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-ml-10 lg:[--cover-w:270]" },
+];
 
 export function Hero() {
   return (
-    <section className="mx-3 max-w-[1320px] overflow-hidden rounded-4xl bg-primary min-[1344px]:mx-auto text-primary-foreground">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 sm:px-8 pt-12 lg:grid-cols-2 lg:pt-14">
-        <div className="min-w-0 lg:pb-12">
-          <h1 className="max-w-[470px] text-title font-semibold md:text-display">Một tấm thiệp cưới online cho cả hai gia đình</h1>
-          <p className="mt-4 mb-7 max-w-[460px]">
-            Chọn mẫu, điền thông tin hai gia đình, gửi link cho khách qua Zalo. Nhập tên để thấy thiệp của mình ngay.
-          </p>
-          <CoupleNameInputs />
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <StartButton variant="inverse" size="lg">Tạo thiệp miễn phí</StartButton>
-            <span className="text-sm">Chưa cần đăng ký</span>
-          </div>
-        </div>
-        <div className="flex h-[426px] min-w-0 items-start justify-center">
-          <div className="-mr-[84px] shrink-0 translate-y-14 -rotate-[7deg] overflow-hidden rounded-3xl">
-            <LiveCover templateId={ruouVang.id} width={250} />
-          </div>
-          <div className="relative z-10 shrink-0 overflow-hidden rounded-3xl shadow-[0_18px_40px_rgb(40_8_22/0.45)]">
-            <LiveCover templateId={songHy.id} width={286} />
-          </div>
-          <div className="-ml-[84px] shrink-0 translate-y-14 rotate-[7deg] overflow-hidden rounded-3xl">
-            <LiveCover templateId={vuonSom.id} width={250} />
-          </div>
+    <section className="overflow-x-clip pt-10 text-center md:pt-16">
+      <div className="mx-auto flex max-w-[760px] flex-col items-center px-6">
+        <h1 className="text-display font-semibold text-balance lg:text-hero"><span className="block">Một tấm thiệp</span> cho cả hai gia đình</h1>
+        <p className="mt-4 max-w-[440px] text-muted-foreground">Thiệp cưới online, gửi khách qua Zalo. Nhập tên hai bạn để xem thử ngay.</p>
+        <div className="mt-8 flex w-full max-w-[620px] flex-col gap-4 text-left md:flex-row md:items-end md:gap-3">
+          <div className="md:flex-1"><CoupleNameInputs /></div>
+          <StartButton size="lg">Tạo thiệp miễn phí</StartButton>
         </div>
       </div>
+      <ul aria-label="Các mẫu thiệp" className="mt-12 flex items-start justify-center pb-8 md:mt-14">
+        {fan.map(({ template, className }) => (
+          <li key={template.id} className={`relative shrink-0 ${className}`}>
+            <Link href={`/mau-thiep/${template.id}`} aria-label={`Xem thử mẫu ${template.name}`} className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_24px_48px_-16px_rgb(35_26_31/0.40)] transition-transform duration-200 motion-safe:hover:-translate-y-2">
+              <LiveCover templateId={template.id} />
+              <LinkLoader />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Button asChild variant="outline" size="lg" className="mt-6"><Link href="/mau-thiep">Xem tất cả mẫu</Link></Button>
     </section>
   );
 }

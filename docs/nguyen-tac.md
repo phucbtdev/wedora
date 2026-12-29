@@ -155,12 +155,13 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 | `tile-blue` | `#2F5F9E` | Chỉ làm nền ô biểu tượng |
 
 - Mỗi màn hình chỉ có **một** nút `primary`.
+- Trang chủ giữ tối giản: nền sáng, chỉ các bìa thiệp và gói Trọn vẹn có màu đậm; mỗi phần một ý, tối đa một câu mô tả. Chỉ quảng cáo tính năng đã có.
 - Bản đầu chỉ làm giao diện sáng.
 
 ### Chữ và khoảng cách
 
 - Một phông: **Be Vietnam Pro**, độ đậm 400, 500, 600.
-- Cỡ chữ: 14 (phụ), 16 (nội dung), 20 (tiêu đề nhỏ), 28 (tiêu đề trang), 40 (trang chủ). Không nhỏ hơn 14px.
+- Cỡ chữ: 14 (phụ), 16 (nội dung), 20 (tiêu đề nhỏ), 28 (tiêu đề trang), 40 (trang chủ), 56 (riêng câu mở đầu trang chủ trên máy tính). Không nhỏ hơn 14px.
 - Khoảng cách theo bội số của 4px: 4, 8, 12, 16, 24, 32, 48, 64.
 - Cả khu Wedora theo phong cách iOS: nền `grouped`, nội dung gom trong khối trắng không viền.
 - Bo góc: nút dạng viên thuốc, ô nhập và khối con 16px, khối trắng 24px, tấm trượt và mảng màu lớn 32px.

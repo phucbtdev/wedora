@@ -12,8 +12,8 @@ const showForm = async (page: Page) => {
 const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
 const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
 
-test("mang tên từ trang chủ, đổi mẫu và tải lại vẫn giữ nội dung", async ({ page }) => {
-  await page.goto("/");
+test("mang tên từ kho mẫu, đổi mẫu và tải lại vẫn giữ nội dung", async ({ page }) => {
+  await page.goto("/mau-thiep");
   await page.getByLabel("Chú rể").fill("Khương");
   await page.getByRole("link", { name: "Dùng mẫu Vườn Sớm" }).click();
   await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
@@ -28,11 +28,11 @@ test("mang tên từ trang chủ, đổi mẫu và tải lại vẫn giữ nội
   await expect(invitation(page)).toContainText("Khương & Thuỷ Nghiêng");
 });
 
-test("nhập tên ở trang chủ không ghi đè tên đã sửa", async ({ page }) => {
+test("nhập tên ở kho mẫu không ghi đè tên đã sửa", async ({ page }) => {
   await page.goto("/tao-thiep");
   await page.getByLabel("Tên chú rể trên bìa").fill("Tâm");
   await saved(page);
-  await page.goto("/");
+  await page.goto("/mau-thiep");
   await page.getByLabel("Chú rể").fill("Người khác");
   await page.getByRole("link", { name: "Dùng mẫu Song Hỷ" }).click();
   await saved(page);
