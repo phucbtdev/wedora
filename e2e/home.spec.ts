@@ -66,3 +66,18 @@ test("form liên hệ báo lỗi tại ô, giữ nội dung và không báo thà
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
   await expect(page.getByRole("status")).toContainText("chưa được gửi");
 });
+
+test("nút lên đầu trang chỉ hiện khi đã cuộn xuống, bấm thì về đầu và ẩn đi", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Lên đầu trang" });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const footer = (await page.locator("footer").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().toJSON(); })) as DOMRect;
+  const box = (await button.boundingBox())!;
+  expect(footer.bottom <= box.y || footer.right <= box.x, "không che chữ cuối trang").toBe(true);
+  await button.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(button).toHaveCount(0);
+  await expect(page.locator("[data-site-header] a").first()).toBeFocused();
+});

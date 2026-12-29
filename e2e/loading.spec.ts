@@ -44,6 +44,8 @@ test("bấm Xem thiệp khi mạng chậm: logo hiện trên cả tấm trượt
 });
 
 test("chuyển trang khi phần của trang chưa tải xong: logo hiện ngay trong trang mới", async ({ page }) => {
+  // Link Đăng nhập chỉ hiện khi máy chủ trả lời được về tài khoản.
+  test.skip(!hasLocalSupabase, needSupabase);
   await page.goto("/khong-co-trang-nay");
   await page.waitForLoadState("networkidle");
   let release = () => {};
