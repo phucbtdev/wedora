@@ -73,7 +73,7 @@ export function MyShareLink({ weddingId }: { weddingId: string | undefined }) {
       {managesMany(account) && (
         <p className="mt-1 flex flex-wrap items-center gap-x-3 pl-1">
           {wedding ? "Đang sửa một thiệp đã xuất bản." : "Đang soạn một thiệp mới."}
-          <Link href="/dang-nhap" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Thiệp của tôi</Link>
+          <Link href="/quan-ly-thiep" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>
         </p>
       )}
       {wedding?.visible && <div className="mt-4"><ShareLink key={wedding.slug} slug={wedding.slug} /></div>}

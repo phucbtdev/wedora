@@ -33,9 +33,12 @@ export async function findOwnedWedding(ownerId: string, weddingId?: string | nul
 }
 
 /** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
-export type PublishedWedding = { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string };
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; visible: boolean; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number };
 
-const summarySchema = rowSchema.omit({ content: true, template_id: true }).extend({ slug: z.string(), groom: z.string().nullable(), bride: z.string().nullable() });
+const summarySchema = rowSchema.omit({ content: true }).extend({
+  slug: z.string(), template_id: z.string(), updated_at: z.string(), groom: z.string().nullable(), bride: z.string().nullable(), date: z.string().nullable(),
+  rsvps: z.array(z.object({ count: z.int() })),
+});
 const LIST_PAGE = 1000;
 
 /** Mọi thiệp đã xuất bản của tài khoản, mới cập nhật đứng trước. */
@@ -45,7 +48,8 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   for (let from = 0; ; from += LIST_PAGE) {
     const { data, error } = await createAdminClient()
       .from("weddings")
-      .select("id, revision, slug, is_visible, listed_at, groom:content->groom->>displayName, bride:content->bride->>displayName")
+      .select("id, revision, slug, template_id, is_visible, listed_at, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)")
+      .is("rsvps.deleted_at", null)
       .eq("owner_id", ownerId)
       .gt("revision", 0)
       .order("updated_at", { ascending: false })
@@ -57,7 +61,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   }
   return z.array(summarySchema).parse(rows).map((w) => ({
     weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible, listed: w.listed_at !== null,
-    couple: [w.groom, w.bride].filter(Boolean).join(" & "),
+    couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0,
   }));
 }
 

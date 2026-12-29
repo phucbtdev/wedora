@@ -1,0 +1,45 @@
+"use client";
+
+import { ExternalLink, Pencil, Users } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
+import { CopyLinkRow } from "@/features/publish/copy-link-row";
+import { DeleteWedding } from "@/features/publish/delete-wedding";
+import { ListingSwitch, VisibilitySwitch } from "@/features/publish/listing-switch";
+import type { PublishedWedding } from "@/features/publish/weddings";
+
+type Props = {
+  wedding: PublishedWedding | null;
+  open: boolean;
+  pending: boolean;
+  alert: ReactNode;
+  onClose: () => void;
+  onClosed: () => void;
+  onEdit: (w: PublishedWedding) => void;
+  onChange: (w: PublishedWedding) => void;
+  onDeleted: (w: PublishedWedding) => void;
+};
+
+/** Mọi việc làm được với một thiệp. */
+export function WeddingActions({ wedding, open, pending, alert, onClose, onClosed, onEdit, onChange, onDeleted }: Props) {
+  return (
+    <BottomSheet open={open} onClose={onClose} title={wedding?.couple ?? ""} onClosed={onClosed}>
+      {wedding && (
+        <>
+          {alert}
+          <GroupedList>
+            <li><button type="button" disabled={pending} className={rowAction} onClick={() => onEdit(wedding)}><ActionRow color="plum" icon={<Pencil />} chevron>{pending ? "Đang mở…" : "Sửa thiệp"}</ActionRow></button></li>
+            <li><Link href={`/khach-moi?thiep=${wedding.weddingId}`} className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời ({wedding.responses} câu trả lời)</ActionRow></Link></li>
+            {wedding.visible && <li><Link href={`/${wedding.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></Link></li>}
+            {wedding.visible && <CopyLinkRow slug={wedding.slug} />}
+          </GroupedList>
+          <VisibilitySwitch published={wedding} onChange={onChange} />
+          {wedding.visible && <ListingSwitch published={wedding} onChange={onChange} />}
+          <DeleteWedding key={wedding.weddingId} wedding={wedding} onDeleted={() => onDeleted(wedding)} />
+        </>
+      )}
+    </BottomSheet>
+  );
+}

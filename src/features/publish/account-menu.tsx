@@ -72,7 +72,7 @@ function Menu({ account }: { account: SignedInAccount }) {
             <p className="text-sm text-muted-foreground">{account.email}</p>
           </div>
           <ul className="pt-2" onClick={(e) => { if ((e.target as Element).closest("a")) setOpen(false); }}>
-            {many && <li><Link href="/dang-nhap" className={item}>Thiệp của tôi ({account.weddings.length})</Link></li>}
+            {many && <li><Link href="/quan-ly-thiep" className={item}>Quản lý thiệp ({account.weddings.length})</Link></li>}
             {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp</Link></li>}
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp</Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}

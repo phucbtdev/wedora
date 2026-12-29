@@ -126,7 +126,7 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & ") });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: true, listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0 });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -169,7 +169,7 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
       {done && <p ref={reveal} role="status" className="flex items-center gap-3 rounded-3xl bg-background p-4 font-semibold text-success"><CircleCheck aria-hidden="true" className="size-6 shrink-0" />Thiệp đã lên mạng. Khách mở link là xem được ngay.</p>}
       {published && (published.visible ? <ShareLink slug={published.slug} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
 
-      {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/dang-nhap" className="font-medium text-primary underline underline-offset-4">Thiệp của tôi</Link>.</p>}
+      {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/quan-ly-thiep" className="font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>.</p>}
 
       {conflict && !replace ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">

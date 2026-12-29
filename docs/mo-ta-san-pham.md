@@ -171,7 +171,7 @@ Tất cả con số là **[Giả định]**.
 | Thời hạn sau ngày cưới cuối | 3 tháng | 24 tháng |
 
 - **Số thiệp:** tài khoản thường có một đám cưới. Tài khoản quản trị Wedora tạo **không giới hạn**, để làm thiệp mẫu và làm hộ cặp đôi, và xuất bản được **mọi mẫu** mà không cần thanh toán; mọi quy định khác vẫn như tài khoản thường. Máy chủ quyết định theo `app_metadata`, và `open_wedding` trong cơ sở dữ liệu chặn việc tạo trùng. Mất quyền quản trị thì vẫn sửa được các thiệp đã có, chỉ không tạo thêm được.
-- **Đã làm (nhiều thiệp):** trang Tài khoản có danh sách **Thiệp của tôi** và **Bản nháp trên máy này**. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.
+- **Đã làm (nhiều thiệp):** trang **Quản lý thiệp** (`/quan-ly-thiep`) là bảng trên máy tính và danh sách trên điện thoại: tìm theo tên không cần dấu hoặc theo link, lọc theo trạng thái, sắp xếp, 20 thiệp mỗi trang, tạm ẩn và hiện lại ngay tại chỗ. Bản nháp trên máy là một nhóm riêng. Từ khoá tìm không đưa lên URL vì là tên người thật. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.
 - **Đã làm (xoá thiệp):** ở trang Tài khoản, mọi chủ thiệp xoá hẳn được thiệp của mình sau một bước hỏi lại nói rõ mất gì. Xoá cả nội dung, ảnh, đường link, câu trả lời của khách và phần sửa dở trên máy. Không hoàn tác được; đường link cũ trở lại thành link chưa ai dùng.
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
 - Báo trước 30 ngày và 7 ngày khi sắp hết hạn, cho tải dữ liệu về.

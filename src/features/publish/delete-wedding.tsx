@@ -33,7 +33,7 @@ export function DeleteWedding({ wedding, onDeleted }: { wedding: PublishedWeddin
     <div role="group" aria-label="Xác nhận xoá thiệp" className="flex flex-col gap-3 rounded-3xl bg-background p-5">
       <p className="font-semibold wrap-anywhere">Xoá hẳn thiệp {wedding.couple}?</p>
       <p>Link /{wedding.slug} sẽ không mở được nữa. Nội dung, ảnh, <strong className="font-semibold">mọi câu trả lời của khách</strong> và phần sửa dở trên máy này đều mất, không lấy lại được.</p>
-      <p className="text-sm text-muted-foreground">Chỉ muốn khách tạm thời không xem được thì dùng Tạm ẩn thiệp trong phần xuất bản.</p>
+      <p className="text-sm text-muted-foreground">Chỉ muốn khách tạm thời không xem được thì hãy tạm ẩn thiệp, không cần xoá.</p>
       <Button autoFocus variant="outline" size="lg" disabled={pending} onClick={() => setAsking(false)}>Giữ lại thiệp</Button>
       <Button variant="destructive" size="lg" disabled={pending} onClick={remove}>{pending ? "Đang xoá…" : "Xoá hẳn thiệp"}</Button>
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}

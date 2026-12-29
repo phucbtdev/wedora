@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { sampleWedding } from "../src/lib/sample-wedding";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -10,6 +11,9 @@ const dialog = (page: Page) => page.getByRole("dialog");
 const groom = (page: Page) => page.getByLabel("Tên chú rể trên bìa");
 const saved = (page: Page) => expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
 const openAccount = (page: Page) => page.goto("/dang-nhap");
+const openManage = (page: Page) => page.goto("/quan-ly-thiep");
+/** Tên cặp đôi trong bảng (máy tính) hoặc danh sách (điện thoại); cái còn lại đang ẩn. */
+const row = (page: Page, couple: string) => page.getByRole("region", { name: "Danh sách thiệp" }).locator("button[aria-haspopup]:visible", { hasText: couple });
 
 async function create(page: Page, name: string) {
   await page.getByRole("button", { name: "Tạo thiệp mới" }).click();
@@ -25,8 +29,8 @@ async function publish(page: Page, slug: string) {
   await expect(dialog(page).getByText("Thiệp đã lên mạng")).toBeVisible({ timeout: 15_000 });
 }
 async function edit(page: Page, couple: string) {
-  await openAccount(page);
-  await page.getByRole("button", { name: couple }).click();
+  await openManage(page);
+  await row(page, couple).click();
   await dialog(page).getByRole("button", { name: "Sửa thiệp" }).click();
   await expect(page).toHaveURL(/\/tao-thiep$/);
 }
@@ -38,7 +42,7 @@ test("quản trị tạo nhiều thiệp; chuyển qua lại không mất phần
   const slugs = [newSlug(), newSlug(), newSlug()];
   await signIn(context, user);
   for (const [i, name] of ["Cặp Một", "Cặp Hai", "Cặp Ba"].entries()) {
-    await openAccount(page);
+    await openManage(page);
     await create(page, name);
     await publish(page, slugs[i]!);
   }
@@ -50,14 +54,15 @@ test("quản trị tạo nhiều thiệp; chuyển qua lại không mất phần
   await expect(groom(page)).toHaveValue("Cặp Một");
   await groom(page).fill("Một Sửa Dở");
   await saved(page);
-  await openAccount(page);
+  await openManage(page);
   await create(page, "Nháp Mới");
   await edit(page, "Cặp Một");
   await expect(groom(page)).toHaveValue("Một Sửa Dở");
   await publish(page, slugs[0]!);
-  await openAccount(page);
-  await expect(page.getByRole("heading", { name: "Thiệp của tôi (3)" })).toBeVisible();
+  await openManage(page);
+  await expect(page.getByRole("link", { name: "Đã xuất bản 3" })).toBeVisible();
   expect(await page.evaluate(() => [...document.querySelectorAll("main button, main a")].every((e) => e.getBoundingClientRect().right <= innerWidth))).toBe(true);
+  await page.getByRole("link", { name: "Bản nháp 1" }).click();
   await page.getByRole("button", { name: "Nháp Mới" }).click();
   await expect(groom(page)).toHaveValue("Nháp Mới");
   await page.goto(`/${slugs[1]}`);
@@ -137,8 +142,8 @@ for (const admin of [true, false]) {
     expect((await db.storage.from("photos").upload(photo, new Blob(["x"], { type: "image/jpeg" }))).error).toBeNull();
     await db.from("rsvps").insert({ id: randomUUID(), wedding_id: id, guest_name: "Khách", side: "groom", attending: false, party_size: 0 }).throwOnError();
 
-    await openAccount(page);
-    if (admin) await page.getByRole("button", { name: "Sẽ Xoá" }).click();
+    await (admin ? openManage(page) : openAccount(page));
+    if (admin) await row(page, "Sẽ Xoá").click();
     await page.getByRole("button", { name: "Xoá thiệp" }).click();
     await page.getByRole("button", { name: "Giữ lại thiệp" }).click();
     expect((await page.request.get(`/${slug}`)).status()).toBe(200);
@@ -168,3 +173,59 @@ for (const admin of [true, false]) {
     expect((await page.request.get(`/${slug}`)).status()).toBe(200);
   });
 }
+
+test("tìm, lọc, sắp xếp, phân trang và tạm ẩn khi có nhiều thiệp", async ({ page, context }) => {
+  const db = createClient(url, secret);
+  const user = await createUser({}, true);
+  const slugs: string[] = [];
+  for (let i = 1; i <= 23; i++) {
+    const { data: id } = await db.rpc("open_wedding", { p_owner_id: user.id, p_unlimited: true }).throwOnError();
+    const slug = newSlug();
+    slugs.push(slug);
+    const name = i === 5 ? "Đặng Hữu Phước" : `Cặp ${String(i).padStart(2, "0")}`;
+    await db.rpc("publish_invitation", { p_owner_id: user.id, p_wedding_id: id, p_base_revision: 0, p_slug: slug, p_template_id: "song-hy", p_content: { ...sampleWedding, groom: { ...sampleWedding.groom, displayName: name }, date: `2027-01-${String(i).padStart(2, "0")}` } }).throwOnError();
+    if (i === 5) await db.from("rsvps").insert({ id: randomUUID(), wedding_id: id, guest_name: "Khách", side: "groom", attending: false, party_size: 0 }).throwOnError();
+  }
+  await signIn(context, user);
+  await openManage(page);
+  const names = row(page, "&");
+  await expect(names).toHaveCount(20);
+  await expect(names.first()).toContainText("Cặp 23");
+  await page.getByRole("link", { name: "Trang 2", exact: true }).click();
+  await expect(names).toHaveCount(3);
+
+  // Gõ không dấu; đang ở trang hai thì về trang đầu.
+  const search = page.getByLabel("Tìm thiệp");
+  await search.pressSequentially("dang huu");
+  await expect(names).toHaveCount(1);
+  await expect(names).toContainText("Đặng Hữu Phước");
+  await expect(page).toHaveURL(/\/quan-ly-thiep$/);
+  await search.fill(`https://wedora.vn/${slugs[6]}?x=1`);
+  await expect(names).toHaveCount(1);
+  await expect(names).toContainText("Cặp 07");
+  await search.fill("không có ai");
+  await expect(page.getByText("Không tìm thấy thiệp")).toBeVisible();
+  await page.getByRole("button", { name: "Bỏ tìm và lọc" }).click();
+  await expect(names).toHaveCount(20);
+  await expect(search).toHaveValue("");
+
+  const select = page.getByLabel("Sắp xếp");
+  const sort = async (option: string, column: string) => ((await select.isVisible()) ? select.selectOption({ label: option }) : page.getByRole("columnheader", { name: column }).getByRole("link").click());
+  await sort("Ngày cưới sớm nhất", "Ngày cưới");
+  await expect(names.first()).toContainText("Cặp 01");
+  await sort("Nhiều trả lời nhất", "Trả lời");
+  await expect(names.first()).toContainText("Đặng Hữu Phước");
+
+  await names.first().click();
+  await dialog(page).getByLabel("Khách xem được thiệp").click();
+  await expect(dialog(page).getByText("Thiệp đang tạm ẩn")).toBeVisible();
+  await expect(dialog(page).getByRole("link", { name: "Xem thiệp" })).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await page.getByRole("link", { name: "Tạm ẩn 1" }).click();
+  await expect(names).toHaveCount(1);
+  await page.reload();
+  await expect(names).toContainText("Đặng Hữu Phước");
+  await expect(page.locator("body")).toContainText("Đang mở22");
+  expect((await db.from("weddings").select("slug").eq("owner_id", user.id).eq("is_visible", false).throwOnError()).data).toEqual([{ slug: slugs[4] }]);
+  expect(await page.evaluate(() => [...document.querySelectorAll("main *")].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
+});

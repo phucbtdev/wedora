@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Users } from "lucide-react";
+import { ExternalLink, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Table2, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { CopyLinkRow } from "./copy-link-row";
 import { DeleteWedding } from "./delete-wedding";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
-import { WeddingManager } from "./wedding-manager";
 import { managesMany, withoutWedding, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
@@ -79,7 +78,12 @@ export function AccountPanel({ failed }: { failed: boolean }) {
           <p className="text-muted-foreground">{account.email}</p>
         </div>
       </div>
-      {many && <WeddingManager account={account} />}
+      {many && (
+        <GroupedList>
+          <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length})</ActionRow></Link></li>
+          {account.weddings.length > 0 && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
+        </GroupedList>
+      )}
       {!many && <GroupedList>
         <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
         {published && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}

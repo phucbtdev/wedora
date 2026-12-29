@@ -30,7 +30,7 @@ export function ResponsesMenu({ weddingId, onReload, onDownload }: { weddingId: 
         <GroupedList>
           {published?.visible && <CopyLinkRow slug={published.slug} />}
           {published?.visible && <li><a href={`/${published.slug}`} target="_blank" rel="noreferrer" className={rowAction}><ActionRow color="rose" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></a></li>}
-          <li><Link href={typeof account === "object" && account.state === "signed-in" && managesMany(account) ? "/dang-nhap" : "/tao-thiep"} className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
+          <li><Link href={typeof account === "object" && account.state === "signed-in" && managesMany(account) ? "/quan-ly-thiep" : "/tao-thiep"} className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow></Link></li>
         </GroupedList>
       </BottomSheet>
     </>
