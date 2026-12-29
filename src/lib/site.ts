@@ -2,7 +2,7 @@
 export const site: { name: string; email: string | null; zalo: string | null } = {
   name: "Wedora",
   email: null,
-  zalo: null,
+  zalo: "0796873908",
 };
 
 export const zaloLink = site.zalo && `https://zalo.me/${site.zalo}`;

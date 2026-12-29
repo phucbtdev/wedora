@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { site } from "../src/lib/site";
 
 /** Phần tử có chữ nào tràn ra ngoài khung bìa thiệp không. */
 const overflowingCovers = (page: Page) =>
@@ -55,18 +54,6 @@ test("menu đưa đến đúng phần", async ({ page }) => {
 test("mọi link nội bộ đều mở được", async ({ page, request }) => {
   const hrefs = await page.locator("a[href^='/']").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);
   for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
-});
-
-test("form liên hệ báo lỗi tại ô, giữ nội dung và không báo thành công giả", async ({ page }) => {
-  test.skip(!!site.zalo, "Có số Zalo thì nút chat thay cho form");
-  await page.getByLabel("Tên của bạn").fill("Lan");
-  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
-  await expect(page.getByText("Hãy nhập câu hỏi của bạn.")).toBeVisible();
-  await expect(page.getByLabel("Tên của bạn")).toHaveValue("Lan");
-  await page.getByLabel("Email hoặc số điện thoại").fill("lan@example.com");
-  await page.getByLabel("Nội dung").fill("Mẫu Song Hỷ có đổi màu được không?");
-  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
-  await expect(page.getByRole("status")).toContainText("chưa được gửi");
 });
 
 test("nút lên đầu trang chỉ hiện khi đã cuộn xuống, bấm thì về đầu và ẩn đi", async ({ page }) => {
