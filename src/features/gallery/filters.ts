@@ -1,4 +1,4 @@
-import type { InvitationTemplate } from "@/templates";
+type Priced = { free: boolean };
 
 /** Chia hết cho cả hai và ba cột, để hàng cuối không bị lẻ. */
 export const PAGE_SIZE = 12;
@@ -8,8 +8,8 @@ export const FILTER_FROM = 7;
 
 export const plans = {
   "tat-ca": { label: "Tất cả", test: () => true },
-  "mien-phi": { label: "Miễn phí", test: (t: InvitationTemplate) => t.free },
-  "tron-ven": { label: "Trọn vẹn", test: (t: InvitationTemplate) => !t.free },
+  "mien-phi": { label: "Miễn phí", test: (t: Priced) => t.free },
+  "tron-ven": { label: "Trọn vẹn", test: (t: Priced) => !t.free },
 };
 export type Plan = keyof typeof plans;
 
@@ -22,4 +22,4 @@ export function galleryHref(plan: Plan, page = 1) {
   return `/mau-thiep${query.size ? `?${query}` : ""}`;
 }
 
-export const planName = (t: InvitationTemplate) => (t.free ? "Miễn phí" : "Gói Trọn vẹn");
+export const planName = (t: Priced) => (t.free ? "Miễn phí" : "Gói Trọn vẹn");

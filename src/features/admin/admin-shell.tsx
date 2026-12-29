@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Heart, House, LayoutDashboard, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, Heart, LayoutDashboard, LayoutTemplate, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
 import { TabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ const nav = [
   { href: "/quan-tri", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/quan-tri/dam-cuoi", label: "Đám cưới", icon: Heart },
   { href: "/quan-tri/tai-khoan", label: "Tài khoản", icon: Users },
+  { href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: LayoutTemplate },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -42,13 +43,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </Sidebar>
       <SidebarInset>
         <header className="flex min-h-16 items-center gap-2 px-4 md:px-6">
+          <Link href="/" aria-label="Về trang chủ Wedora" className="grid size-11 place-items-center text-primary md:hidden"><LogoMark className="h-6 w-8.5" /></Link>
           <SidebarTrigger variant="outline" className="hidden md:inline-flex" />
-          <p className="font-medium text-muted-foreground max-md:pl-1">Quản trị Wedora</p>
+          <p className="font-medium text-muted-foreground">Quản trị Wedora</p>
           <div className="ml-auto"><AccountMenu /></div>
         </header>
         <main className="w-full max-w-[1200px] px-4 pt-2 pb-28 md:px-6 md:pb-12">{children}</main>
       </SidebarInset>
-      <TabBar label="Menu quản trị" tabs={[...nav, { href: "/", label: "Trang chủ", icon: House }]} />
+      <TabBar label="Menu quản trị" tabs={nav} />
     </SidebarProvider>
   );
 }

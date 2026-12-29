@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { StartButton } from "@/components/couple-names";
 import { planName } from "@/features/gallery/filters";
 import { LiveInvitation } from "@/features/gallery/live-invitation";
+import { getCatalog } from "@/lib/supabase/catalog";
 import { templates } from "@/templates";
 
 type Props = { params: Promise<{ id: string }> };
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const template = await find(params);
+  const plan = (await getCatalog()).find((t) => t.id === template.id) ?? template;
   return (
     <>
       <header className="sticky top-0 z-20 glass-bar">
@@ -31,7 +33,7 @@ export default async function Page({ params }: Props) {
           <Link href="/mau-thiep" className="flex min-h-11 shrink-0 items-center gap-1 font-medium"><ChevronLeft aria-hidden="true" className="size-5" />Kho mẫu</Link>
           <div className="min-w-0 text-center">
             <h1 className="truncate font-semibold">{template.name}</h1>
-            <p className="text-sm text-muted-foreground">{planName(template)}</p>
+            <p className="text-sm text-muted-foreground">{planName(plan)}</p>
           </div>
           <StartButton templateId={template.id}>Dùng mẫu</StartButton>
         </div>

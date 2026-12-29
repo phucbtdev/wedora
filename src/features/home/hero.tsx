@@ -2,16 +2,21 @@ import Link from "next/link";
 import { CoupleNameInputs, LiveCover, StartButton } from "@/components/couple-names";
 import { LinkLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
-import { ruouVang, songHy, vuonSom } from "@/templates";
+import { DEFAULT_TEMPLATE, type CatalogItem } from "@/templates/catalog";
 
 /** Ba bìa xoè như ba tấm thiệp trên tay: bìa giữa đứng thẳng và lớn hơn, hai bìa bên nghiêng ra. */
-const fan = [
-  { template: ruouVang, className: "-mr-20 translate-y-8 -rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-mr-10 lg:[--cover-w:270]" },
-  { template: songHy, className: "z-10 [--cover-w:230] sm:[--cover-w:270] lg:[--cover-w:310]" },
-  { template: vuonSom, className: "-ml-20 translate-y-8 rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-ml-10 lg:[--cover-w:270]" },
-];
+const center = "z-10 [--cover-w:230] sm:[--cover-w:270] lg:[--cover-w:310]";
+const left = "-mr-20 translate-y-8 -rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-mr-10 lg:[--cover-w:270]";
+const right = "-ml-20 translate-y-8 rotate-6 [--cover-w:190] sm:[--cover-w:230] lg:-ml-10 lg:[--cover-w:270]";
 
-export function Hero() {
+/** Mẫu mặc định ở giữa, hai mẫu đứng đầu kho ở hai bên. */
+function fanOf(templates: CatalogItem[]) {
+  const main = templates.filter((t) => t.id === DEFAULT_TEMPLATE);
+  const [first, second] = templates.filter((t) => t.id !== DEFAULT_TEMPLATE);
+  return [...(first ? [{ template: first, className: left }] : []), ...main.map((template) => ({ template, className: center })), ...(second ? [{ template: second, className: right }] : [])];
+}
+
+export function Hero({ templates }: { templates: CatalogItem[] }) {
   return (
     <section className="overflow-x-clip pt-10 text-center md:pt-16">
       <div className="mx-auto flex max-w-[760px] flex-col items-center px-6">
@@ -23,7 +28,7 @@ export function Hero() {
         </div>
       </div>
       <ul aria-label="Các mẫu thiệp" className="mt-12 flex items-start justify-center pb-8 md:mt-14">
-        {fan.map(({ template, className }) => (
+        {fanOf(templates).map(({ template, className }) => (
           <li key={template.id} className={`relative shrink-0 ${className}`}>
             <Link href={`/mau-thiep/${template.id}`} aria-label={`Xem thử mẫu ${template.name}`} className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_24px_48px_-16px_rgb(35_26_31/0.40)] transition-transform duration-200 motion-safe:hover:-translate-y-2">
               <LiveCover templateId={template.id} />

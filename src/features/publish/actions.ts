@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { slugSchema, suggestSlug } from "@/lib/slug";
+import { readCatalog } from "@/lib/supabase/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { readProfile } from "@/lib/supabase/profile";
 import { createSessionClient } from "@/lib/supabase/session";
@@ -88,7 +89,9 @@ export async function publish(input: unknown): Promise<PublishResult> {
 
   const template = templates.find((t) => t.id === templateId);
   if (!template) return { ok: false, message: "Mẫu này không còn nữa. Hãy chọn mẫu khác." };
-  if (!template.free && !isAdmin(user)) return { ok: false, message: `Mẫu ${template.name} thuộc gói trả phí và chưa mở thanh toán. Hãy chọn mẫu Song Hỷ để xuất bản.` };
+  // Đọc thẳng cơ sở dữ liệu chứ không qua bản nhớ. Thiệp đã xuất bản bằng mẫu này thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí.
+  const free = (await readCatalog()).some((t) => t.id === templateId && t.free);
+  if (!free && !isAdmin(user) && (!base || (await findOwnedWedding(user.id, base.weddingId))?.template_id !== templateId)) return { ok: false, message: `Mẫu ${template.name} thuộc gói trả phí và chưa mở thanh toán. Hãy chọn mẫu Song Hỷ để xuất bản.` };
   if (!content.groom.displayName.trim() || !content.bride.displayName.trim() || !content.date || content.events.length === 0) {
     return { ok: false, message: "Thiệp cần có tên hai bạn, ngày cưới và ít nhất một lễ." };
   }

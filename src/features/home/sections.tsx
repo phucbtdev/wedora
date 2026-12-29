@@ -68,17 +68,17 @@ export function Highlights() {
   );
 }
 
-const plans = [
-  { name: "Miễn phí", price: "0đ", features: ["Mẫu Song Hỷ", "10 ảnh cưới", "Lưu thiệp 3 tháng sau ngày cưới"], cta: "Bắt đầu miễn phí", featured: false },
+const plansWith = (freeTemplates: string[]) => [
+  { name: "Miễn phí", price: "0đ", features: [`Mẫu ${freeTemplates.join(", ")}`, "10 ảnh cưới", "Lưu thiệp 3 tháng sau ngày cưới"], cta: "Bắt đầu miễn phí", featured: false },
   { name: "Trọn vẹn", price: "199.000đ", features: ["Tất cả các mẫu", "100 ảnh cưới", "Lưu thiệp 24 tháng sau ngày cưới"], cta: "Thử trước, trả sau", featured: true },
 ];
 
-export function Pricing() {
+export function Pricing({ freeTemplates }: { freeTemplates: string[] }) {
   return (
     <section id="bang-gia" className={`${container} scroll-mt-4`}>
       <h2 className={heading}>Trả một lần, không phí hằng tháng</h2>
       <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2">
-        {plans.map((p) => (
+        {plansWith(freeTemplates).map((p) => (
           <div key={p.name} className={`flex flex-col gap-5 rounded-3xl p-6 md:p-8 ${p.featured ? "bg-primary text-primary-foreground" : "bg-background"}`}>
             <div>
               <h3 className="font-semibold">{p.name}</h3>

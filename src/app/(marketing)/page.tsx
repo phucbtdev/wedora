@@ -3,17 +3,19 @@ import { SiteHeader } from "@/components/site-header";
 import { ContactSection } from "@/features/contact/contact-section";
 import { BackToTop } from "@/features/home/back-to-top";
 import { Hero } from "@/features/home/hero";
+import { getCatalog } from "@/lib/supabase/catalog";
 import { Faq, Highlights, Pricing, Steps } from "@/features/home/sections";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const templates = (await getCatalog()).filter((t) => t.visible);
   return (
     <>
       <SiteHeader />
       <main>
-        <Hero />
+        <Hero templates={templates} />
         <Steps />
         <Highlights />
-        <Pricing />
+        <Pricing freeTemplates={templates.filter((t) => t.free).map((t) => t.name)} />
         <Faq />
         <ContactSection />
       </main>

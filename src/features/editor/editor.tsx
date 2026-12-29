@@ -17,6 +17,7 @@ import { musicTracks } from "@/lib/wedding-view";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
 import { findTemplate } from "@/templates";
+import type { CatalogItem } from "@/templates/catalog";
 import { Invitation } from "@/templates/invitation";
 import { GiftsForm } from "./gifts-form";
 import { CoupleForm, EventsForm, FamiliesForm, InvitationForm, RsvpSettingsForm } from "./content-forms";
@@ -45,7 +46,7 @@ const statusText: Record<SaveStatus, string> = {
   unreadable: "Không mở được bản nháp cũ",
 };
 
-export function Editor() {
+export function Editor({ catalog }: { catalog: CatalogItem[] }) {
   const { status, draft } = useDraft();
   const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
@@ -83,7 +84,7 @@ export function Editor() {
           <Button asChild variant="outline" className="ml-auto max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
           <div className="flex items-center gap-2 max-lg:ml-auto lg:gap-3">
             <HelpButton kind="inline" />
-            <PublishDialog draft={draft} issues={issues} onGoTo={goTo} />
+            <PublishDialog draft={draft} templateFree={catalog.some((t) => t.id === template.id && t.free)} issues={issues} onGoTo={goTo} />
             <AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4 max-md:hidden">Khách mời</Link>}</AccountMenu>
           </div>
         </div>
@@ -116,7 +117,7 @@ export function Editor() {
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
             <MyShareLink weddingId={draft.published?.weddingId} />
             {!loading && <ProgressCard issues={issues} onGoTo={goTo} />}
-            <TemplatePicker templateId={draft.templateId} content={content} />
+            <TemplatePicker catalog={catalog} templateId={draft.templateId} content={content} />
             <SectionGroup title="Thông tin chính">
               <Section icon={<Heart />} id="couple" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
               <Section icon={<CalendarHeart />} id="events" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>

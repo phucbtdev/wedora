@@ -7,9 +7,9 @@ import type { Draft } from "./draft";
 import type { EditorSection, Issue } from "./issues";
 import type { PublishPanel } from "./publish-panel";
 
-type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void };
+type Props = { draft: Draft; templateFree: boolean; issues: Issue[]; onGoTo: (section: EditorSection) => void };
 
-export function PublishDialog({ draft, issues, onGoTo }: Props) {
+export function PublishDialog({ draft, templateFree, issues, onGoTo }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const goAfterClose = useRef<EditorSection | null>(null);
   const [open, setOpen] = useState(false);
@@ -54,7 +54,7 @@ export function PublishDialog({ draft, issues, onGoTo }: Props) {
       >
         {Panel === "loading" && <p role="status" className="rounded-3xl bg-background p-5">Đang mở phần xuất bản…</p>}
         {Panel === "error" && <p role="alert" className="rounded-3xl bg-background p-5">Chưa mở được phần xuất bản. Hãy kiểm tra mạng rồi tải lại trang; bản nháp đã lưu vẫn còn.</p>}
-        {typeof Panel === "function" && <Panel key={visit} draft={draft} issues={issues} onClose={close} onGoTo={(section) => { goAfterClose.current = section; close(); }} />}
+        {typeof Panel === "function" && <Panel key={visit} draft={draft} templateFree={templateFree} issues={issues} onClose={close} onGoTo={(section) => { goAfterClose.current = section; close(); }} />}
       </BottomSheet>
     </>
   );

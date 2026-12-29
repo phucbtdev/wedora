@@ -4,13 +4,13 @@ import { LinkLoader } from "@/components/logo-loader";
 import { Pagination } from "@/components/pagination";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { paginate } from "@/lib/paginate";
-import { templates } from "@/templates";
+import type { CatalogItem } from "@/templates/catalog";
 import { FILTER_FROM, galleryHref, PAGE_SIZE, planName, plans, type Plan } from "./filters";
 
 // Bề rộng bìa (px) ở từng cỡ màn hình, vừa khít hai hoặc ba cột.
 export const coverWidth = "[--cover-w:148] min-[390px]:[--cover-w:163] min-[412px]:[--cover-w:174] sm:[--cover-w:184] md:[--cover-w:224] lg:[--cover-w:280]";
 
-export function TemplateGallery({ plan, requestedPage }: { plan: Plan; requestedPage: string | undefined }) {
+export function TemplateGallery({ templates, plan, requestedPage }: { templates: CatalogItem[]; plan: Plan; requestedPage: string | undefined }) {
   const { page, pages, items } = paginate(templates.filter(plans[plan].test), requestedPage, PAGE_SIZE);
   // Ít mẫu thì nhìn là thấy hết, và gói đã ghi dưới từng mẫu. Đang lọc sẵn từ link thì vẫn hiện, để có đường quay lại.
   const showFilter = templates.length >= FILTER_FROM || plan !== "tat-ca";

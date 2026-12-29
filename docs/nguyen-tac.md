@@ -207,6 +207,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 11. Mỗi mẫu có dòng thời gian riêng cho lịch trình và chuyện tình yêu: cách bày và đường nối ở `theme.timeline`, hình đánh dấu mốc ở `marker.tsx`.
 12. Dữ liệu mẫu phải là giả rõ ràng. Bản nháp mới có đủ nội dung mẫu như trang xem thử, gồm ba ảnh album cho mỗi mẫu; ảnh mẫu là tranh vẽ (`scripts/draw-sample-photos.py`), không dùng ảnh người trông như thật; trình sửa phải nhắc ở mọi phần còn nội dung mẫu, và không bao giờ chèn nội dung mẫu vào thiệp đã có nội dung của người dùng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
+13. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu.
+
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 
 - [ ] Tên rất dài và rất ngắn đều không vỡ bố cục

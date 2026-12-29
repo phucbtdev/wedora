@@ -20,6 +20,7 @@ export type InvitationTemplate = {
   id: string;
   name: string;
   description: string;
+  /** Gói lúc phát hành. Quản trị đổi được, nên nơi cần biết gói phải hỏi danh mục (`catalog.ts`). */
   free: boolean;
   Cover: ComponentType<CoverProps>;
   /** Hình đánh dấu mỗi mốc trên dòng thời gian */

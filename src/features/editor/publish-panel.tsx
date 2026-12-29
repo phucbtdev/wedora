@@ -23,14 +23,14 @@ import type { EditorSection, Issue } from "./issues";
 import { publishDraft } from "./publish-draft";
 import { UndoContext } from "./use-content";
 
-type Props = { draft: Draft; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };
+type Props = { draft: Draft; /** Mẫu đang dùng không cần gói Trọn vẹn */ templateFree: boolean; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Nội dung vẫn còn trên máy này; hãy kiểm tra mạng rồi thử lại.";
 
 /** Nút xuất bản nằm cuối tấm, lời báo nằm đầu tấm, nên phải cuộn lên thì người dùng mới thấy. */
 const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
 
-export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
+export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: Props) {
   const [account, setAccount] = useState<Account | "loading" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
 
@@ -76,6 +76,7 @@ export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
       admin={account.admin}
       another={managesMany(account) && account.weddings.length > 0}
       draft={draft}
+      templateFree={templateFree}
       issues={issues}
       onGoTo={onGoTo}
       onClose={onClose}
@@ -88,7 +89,7 @@ export function PublishPanel({ draft, issues, onGoTo, onClose }: Props) {
 
 type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, another, admin, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
   const offerUndo = useContext(UndoContext);
   const { content } = draft;
@@ -181,7 +182,7 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
           <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
-      ) : !template.free && !admin ? (
+      ) : !templateFree && !admin && published?.templateId !== template.id ? (
         <p className="rounded-3xl bg-background p-5">Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
       ) : (
         <>
