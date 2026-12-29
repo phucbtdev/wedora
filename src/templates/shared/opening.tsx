@@ -9,16 +9,14 @@ type Props = {
   names: string[];
   theme: TemplateTheme;
   hasMusic: boolean;
-  /** Có thì máy của khách nhớ là đã mở, lần sau vào thẳng thiệp */
-  rememberAs?: string;
   /** Tranh của mẫu: cánh cửa, phong bì hoặc cành lá */
   children: ReactNode;
 };
 
 /** Màn che thiệp cho đến khi khách bấm mở. Cách hiện, ẩn và chuyển động nằm ở `templates/opening.css`. */
-export function Opening({ names, theme, hasMusic, rememberAs, children }: Props) {
+export function Opening({ names, theme, hasMusic, children }: Props) {
   return (
-    <div ref={(el) => { if (el) bindOpening(el); }} data-opening={rememberAs ? `wedora-da-mo-${rememberAs}` : ""} suppressHydrationWarning className="fixed inset-0 z-[15] overflow-hidden perspective-[1600px]">
+    <div ref={(el) => { if (el) bindOpening(el); }} data-opening="" suppressHydrationWarning className="fixed inset-0 z-[15] overflow-hidden perspective-[1600px]">
       <div aria-hidden="true">{children}</div>
       <div className={`opening-text absolute inset-0 overflow-y-auto overscroll-contain px-6 pb-8 text-center ${theme.opening.text}`}>
         <p className="text-lg">Trân trọng kính mời bạn</p>

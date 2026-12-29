@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
   const template = findTemplate(invitation.templateId);
   return (
     <main className={`min-h-dvh ${template.theme.page}`}>
-      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} opening={{ rememberAs: invitation.slug }} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: { slug: invitation.slug, weddingId: invitation.weddingId } })} /></div>
+      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} opening rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: { slug: invitation.slug, weddingId: invitation.weddingId } })} /></div>
     </main>
   );
 }

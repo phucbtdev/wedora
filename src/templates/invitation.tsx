@@ -14,7 +14,7 @@ import { musicSrc, type InvitationTemplate } from ".";
  * `opening` bật màn mở thiệp, ở những nơi xem thiệp như khách.
  * `rsvp` do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: { rememberAs?: string } }) {
+export function Invitation({ template, content, rsvp, edit, eventOrder, album, coverAction, opening }: { template: InvitationTemplate; content: WeddingContent; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean }) {
   const { Cover, Marker, OpeningArt, theme, effect } = template;
   const music = musicSrc(template, content.music);
   return (
@@ -22,7 +22,7 @@ export function Invitation({ template, content, rsvp, edit, eventOrder, album, c
     <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>
       {opening && content.effects && content.opening && (
         // Phải đứng đầu, vì màn này che và khoá mọi phần nằm sau nó.
-        <Opening key={template.id} names={coverNames(content)} theme={theme} hasMusic={music !== null} rememberAs={opening.rememberAs}><OpeningArt /></Opening>
+        <Opening key={template.id} names={coverNames(content)} theme={theme} hasMusic={music !== null}><OpeningArt /></Opening>
       )}
       <div className="relative">
         <Cover content={content} eager edit={edit} />

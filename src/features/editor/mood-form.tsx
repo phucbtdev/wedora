@@ -34,7 +34,7 @@ export function MoodForm({ content, templateId }: { content: WeddingContent; tem
       <SwitchRow checked={content.effects} onChange={(e) => { const effects = e.target.checked; setContent((c) => ({ ...c, effects })); }}>Hiệu ứng chuyển động trên thiệp</SwitchRow>
       {content.effects && <SwitchRow checked={content.opening} onChange={(e) => { const opening = e.target.checked; setContent((c) => ({ ...c, opening })); }}>Màn mở thiệp</SwitchRow>}
       {content.effects && content.opening && (
-        <p className="text-sm text-muted-foreground">Khách bấm Mở thiệp thì thiệp mở ra và nhạc phát. Mở lại lần sau thì vào thẳng thiệp. <Link href="/tao-thiep/xem" className="font-medium text-foreground underline underline-offset-4">Xem thử như khách</Link></p>
+        <p className="text-sm text-muted-foreground">Mỗi lần vào link, khách bấm Mở thiệp thì thiệp mở ra và nhạc phát. <Link href="/tao-thiep/xem" className="font-medium text-foreground underline underline-offset-4">Xem thử như khách</Link></p>
       )}
     </>
   );

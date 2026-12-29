@@ -7,7 +7,7 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  [data-opening]:not([data-state="open"]) {
+  [data-opening] {
     display: block;
   }
 

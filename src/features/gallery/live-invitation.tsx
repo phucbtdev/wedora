@@ -11,5 +11,5 @@ export function LiveInvitation({ templateId }: { templateId: string }) {
   const sample = useSampleContent();
   const content = { ...sample, events: withDemoSchedule(sample.events), story: demoStory };
   const template = templates.find((t) => t.id === templateId);
-  return template ? <Invitation template={template} content={content} opening={{}} rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
+  return template ? <Invitation template={template} content={content} opening rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
 }

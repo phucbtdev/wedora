@@ -71,16 +71,15 @@ test("tắt trong trình sửa thì không còn; tên dài vẫn thấy nút", a
   await expect(openButton(page)).toHaveCount(0);
 });
 
-test("khách mở thiệp xuất bản từ trước, lần sau vào thẳng; bấm được khi JavaScript chưa tải xong", async ({ page, browser, baseURL }) => {
+test("khách mở thiệp xuất bản từ trước, lần nào vào cũng có màn mở và nhạc; bấm được khi JavaScript chưa tải xong", async ({ page, browser, baseURL }) => {
   test.skip(!hasLocalSupabase, needSupabase);
   const slug = await publish();
-  await page.goto(`/${slug}`);
-  await openButton(page).click();
-  await expect(page.getByLabel("Tên của bạn")).toBeVisible();
-  await page.reload();
-  await expect(page.getByLabel("Tên của bạn")).toBeVisible();
-  await expect(openButton(page)).toBeHidden();
-  await expect(page.getByRole("button", { name: "Bật nhạc" })).toBeVisible();
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto(`/${slug}`);
+    await openButton(page).click();
+    await expect(page.getByLabel("Tên của bạn")).toBeVisible();
+    await expect.poll(() => sounding(page)).toBe(true);
+  }
 
   // Mạng chậm: giữ JavaScript của trang lại cho đến khi khách đã bấm.
   const slow = await (await browser.newContext({ baseURL })).newPage();
