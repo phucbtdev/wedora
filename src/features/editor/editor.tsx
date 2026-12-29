@@ -10,6 +10,7 @@ import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { UndoToast } from "@/components/undo-toast";
 import { MyShareLink } from "@/features/publish/share-link";
 import { shortDate, todayInVietnam } from "@/lib/dates";
+import { isDemoPhoto } from "@/lib/demo-wedding";
 import { musicTracks } from "@/lib/wedding-view";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
@@ -113,7 +114,7 @@ export function Editor() {
               <Section icon={<MailOpen />} color="rose" id="invitation" title="Lời mời" summary={content.invitation.trim() ? "Đã có" : "Để trống"} {...section}><InvitationForm content={content} /></Section>
             </SectionGroup>
             <SectionGroup>
-              <Section icon={<Images />} color="blue" id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh` : "Chưa thêm"} {...section}><PhotosForm content={content} /></Section>
+              <Section icon={<Images />} color="blue" id="photos" title="Album" summary={content.photos.length ? `${content.photos.length} ảnh${content.photos.some(isDemoPhoto) ? " mẫu" : ""}` : "Chưa thêm"} {...section}><PhotosForm content={content} templateId={draft.templateId} /></Section>
               <Section icon={<BookHeart />} color="rose" id="story" title="Chuyện tình yêu" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
               <Section icon={<Gift />} color="gold" id="gifts" title="Mừng cưới" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
             </SectionGroup>

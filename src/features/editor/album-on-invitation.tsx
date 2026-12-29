@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { isDemoPhoto } from "@/lib/demo-wedding";
 import { MAX_PHOTOS, type Photo } from "@/lib/wedding-view";
 import type { AlbumEdit } from "@/templates/shared/edit-text";
 import { useAddPhotos } from "./use-add-photos";
@@ -46,8 +47,8 @@ function PhotoTools({ photo, index, count, selected, onSelect }: PhotoProps) {
   );
 }
 
-function AddPhotos({ count }: { count: number }) {
-  const { input, busy, error, room, open } = useAddPhotos(count, "Chọn ảnh cho album trên thiệp");
+function AddPhotos({ photos }: { photos: Photo[] }) {
+  const { input, busy, error, room, open } = useAddPhotos(photos, "Chọn ảnh cho album trên thiệp");
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-6 text-center text-base">
       {input}
@@ -56,7 +57,8 @@ function AddPhotos({ count }: { count: number }) {
           <ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm ảnh…" : "Thêm ảnh vào album"}
         </button>
       ) : <p>Album đã đủ {MAX_PHOTOS} ảnh.</p>}
-      {count === 0 && <p>Album chưa có ảnh. Khách chỉ thấy phần này khi bạn thêm ảnh.</p>}
+      {photos.some(isDemoPhoto) && <p>Đây là ảnh mẫu. Thêm ảnh của bạn thì ảnh mẫu tự được thay.</p>}
+      {photos.length === 0 && <p>Album chưa có ảnh. Khách chỉ thấy phần này khi bạn thêm ảnh.</p>}
       {error && <p role="alert" className="rounded-2xl bg-background px-3 py-2 font-sans text-sm font-medium wrap-anywhere text-destructive">{error}</p>}
     </div>
   );
@@ -67,6 +69,6 @@ export function useAlbumEdit(photos: Photo[]): AlbumEdit {
   const [selected, setSelected] = useState<string | null>(null);
   return {
     photo: (photo, index) => <PhotoTools photo={photo} index={index} count={photos.length} selected={selected === photo.id} onSelect={setSelected} />,
-    add: <AddPhotos count={photos.length} />,
+    add: <AddPhotos photos={photos} />,
   };
 }

@@ -281,6 +281,25 @@ test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ m�
   await expect(page.locator("img[alt^='Ảnh cưới của']")).toBeVisible();
 });
 
+test("ảnh mẫu còn trong album vẫn xuất bản được, có lời nhắc, khách tải được", async ({ page, context, browser }) => {
+  await signIn(context, await createUser());
+  await openEditor(page, "Khương");
+  const slug = newSlug();
+  await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(dialog(page).getByText("Album vẫn còn ảnh mẫu")).toBeVisible();
+  await dialog(page).getByRole("button", { name: "Đóng" }).click();
+  await publishAs(page, slug);
+  await succeeded(page);
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(`/${slug}`);
+  const photos = guest.getByRole("img", { name: /^Ảnh cưới \d/ });
+  await expect(photos).toHaveCount(3);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => [i.naturalWidth > 0, /\.jpg/.test(i.currentSrc)])).toEqual([true, true]);
+  }
+});
+
 test("sao chép link thiệp ở trang sửa, menu tài khoản và trang khách mời; tạm ẩn thì không còn", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await signIn(context, await createUser());

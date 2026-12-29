@@ -12,6 +12,7 @@ import { changeVisibility, loadPublished, signOut, type Account } from "@/featur
 import { ListingSwitch } from "@/features/publish/listing-switch";
 import { ShareLink } from "@/features/publish/share-link";
 import { managesMany, weddingOfDraft, withWedding, type PublishedWedding } from "@/features/publish/weddings";
+import { isDemoPhoto } from "@/lib/demo-wedding";
 import { coverNames } from "@/lib/wedding-view";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
@@ -100,7 +101,8 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
 
   // Bản trên máy này không nối tiếp bản đã xuất bản: người dùng phải tự chọn giữ bản nào.
   const conflict = published !== null && (draft.published?.weddingId !== published.weddingId || draft.published.revision !== published.revision);
-  const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", content.photos.length > 0 && `${content.photos.length} ảnh trong album`].filter(Boolean).join(" và ");
+  const mine = content.photos.filter((p) => !isDemoPhoto(p)).length;
+  const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", mine > 0 && `${mine} ảnh trong album`].filter(Boolean).join(" và ");
   const template = findTemplate(draft.templateId);
   const required = issues.filter((i) => i.required);
 
@@ -142,7 +144,7 @@ function SignedIn({ email, published, another, admin, draft, issues, onGoTo, onC
       if (!result.ok) return setError({ message: result.message });
       const { templateId, weddingId, revision } = result;
       const mine = currentDraft();
-      updateDraft(() => ({ templateId, content: result.content, published: { weddingId, revision }, changed: false }));
+      updateDraft(() => ({ templateId, content: result.content, published: { weddingId, revision }, changed: false, photosOffered: true }));
       onPublished({ ...published, revision });
       if (!mine.changed) return;
       // Đóng hộp để người dùng thấy ngay thiệp vừa mở và nút lấy lại bản của mình.

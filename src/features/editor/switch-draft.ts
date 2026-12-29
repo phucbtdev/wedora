@@ -51,7 +51,7 @@ export async function openPublishedDraft(weddingId: string) {
   const result = await loadPublished(weddingId);
   if (!result.ok) return result.message;
   const { templateId, content, revision } = result;
-  await replaceDraft({ templateId, content, published: { weddingId, revision }, changed: false }, { stashKey: stashKeyOf(current) });
+  await replaceDraft({ templateId, content, published: { weddingId, revision }, changed: false, photosOffered: true }, { stashKey: stashKeyOf(current) });
   return "";
 }
 

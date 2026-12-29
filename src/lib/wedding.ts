@@ -33,8 +33,8 @@ const eventSchema = z.object({
 
 const photoSchema = z.object({
   id,
-  /** Ảnh trên máy (data URL) hoặc địa chỉ ảnh đã tải lên */
-  src: z.string().regex(/^(data:image\/|https?:\/\/)/),
+  /** Ảnh trên máy (data URL), địa chỉ ảnh đã tải lên, hoặc ảnh mẫu của Wedora */
+  src: z.string().regex(/^(data:image\/|https?:\/\/|\/anh-mau\/[a-z0-9-]+\.svg$)/),
   srcSet: z.string().optional(),
   /** Mã ảnh trên máy chủ, có sau khi tải lên */
   key: z.uuid().optional(),

@@ -2,15 +2,16 @@
 
 import { useRef, useState } from "react";
 import { compressImage } from "@/lib/compress-image";
-import { MAX_PHOTOS } from "@/lib/wedding-view";
+import { isDemoPhoto } from "@/lib/demo-wedding";
+import { MAX_PHOTOS, type Photo } from "@/lib/wedding-view";
 import { newId, setContent } from "./use-content";
 
-/** Thêm ảnh vào album, dùng chung cho form và cho nút ngay trên thiệp. */
-export function useAddPhotos(count: number, label: string) {
+/** Thêm ảnh vào album, dùng chung cho form và cho nút ngay trên thiệp. Có ảnh thật thì ảnh mẫu tự nhường chỗ. */
+export function useAddPhotos(photos: Photo[], label: string) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const room = MAX_PHOTOS - count;
+  const room = MAX_PHOTOS - photos.filter((p) => !isDemoPhoto(p)).length;
 
   async function add(files: File[]) {
     setBusy(true);
@@ -19,7 +20,10 @@ export function useAddPhotos(count: number, label: string) {
     for (const file of files.slice(0, room)) {
       try {
         const photo = { id: newId(), ...(await compressImage(file)) };
-        setContent((c) => (c.photos.length < MAX_PHOTOS ? { ...c, photos: [...c.photos, photo] } : c));
+        setContent((c) => {
+          const mine = c.photos.filter((p) => !isDemoPhoto(p));
+          return mine.length < MAX_PHOTOS ? { ...c, photos: [...mine, photo] } : c;
+        });
       } catch {
         unreadable.push(file.name);
       }

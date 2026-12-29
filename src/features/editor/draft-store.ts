@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { applyStart, draftSchema, newDraft, stashKeyOf, type Draft } from "./draft";
+import { applyStart, newDraft, parseDraft, stashKeyOf, type Draft } from "./draft";
 import { takeStartChoice } from "./start-choice";
 
 // Bản nháp nằm trong IndexedDB của trình duyệt; localStorage quá nhỏ cho ảnh.
@@ -42,7 +42,7 @@ async function transact<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore
 
 /** Đọc một bản nháp cất riêng. Không có hoặc không đọc được thì trả về null. */
 export async function readStashed(key: string): Promise<Draft | null> {
-  return draftSchema.safeParse(await transact("readonly", (s) => s.get(key))).data ?? null;
+  return parseDraft(await transact("readonly", (s) => s.get(key)));
 }
 
 export const stashedKeys = async () => ((await transact("readonly", (s) => s.getAllKeys())) ?? []).filter((k) => typeof k === "string");
@@ -50,8 +50,8 @@ export const stashedKeys = async () => ((await transact("readonly", (s) => s.get
 async function readDraft(): Promise<Draft | null> {
   const raw = await transact("readonly", (s) => s.get(KEY));
   if (raw === undefined) return null;
-  const parsed = draftSchema.safeParse(raw);
-  if (parsed.success) return parsed.data;
+  const parsed = parseDraft(raw);
+  if (parsed) return parsed;
   await transact("readwrite", (s) => void s.put(raw, "unreadable"));
   throw new Error("Bản nháp đã lưu không đúng cấu trúc");
 }

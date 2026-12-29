@@ -29,7 +29,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("thêm, đổi chỗ, xoá và hoàn tác ảnh ngay trên thiệp; tải lại vẫn còn; khách không thấy nút sửa", async ({ page }) => {
-  await expect(album(page)).toContainText("Album chưa có ảnh");
+  // Ba ảnh mẫu đổi theo mẫu, và nhường chỗ khi có ảnh thật.
+  const sources = () => album(page).locator("img").evaluateAll((all) => all.map((i) => i.getAttribute("src")));
+  await expect.poll(sources).toEqual([1, 2, 3].map((i) => `/anh-mau/song-hy-${i}.svg`));
+  await page.locator("label", { hasText: "Vườn Sớm" }).locator("input").evaluate((e: HTMLInputElement) => e.click());
+  await expect.poll(sources).toEqual([1, 2, 3].map((i) => `/anh-mau/vuon-som-${i}.svg`));
   await expect(album(page).getByRole("button", { name: "Thêm ảnh vào album" })).toBeVisible();
   await addPhotos(page, [300, 310, 320, 330]);
   await expect.poll(() => order(page)).toEqual([300, 310, 320, 330]);
@@ -71,7 +75,13 @@ test("ảnh hỏng thì báo ngay tại album; đủ 10 ảnh thì không thêm 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test("không có ảnh thì khách không thấy phần album", async ({ page }) => {
+test("không có ảnh thì khách không thấy phần album; xoá ảnh mẫu rồi thì tải lại không hiện lại", async ({ page }) => {
+  const tab = page.getByRole("button", { name: "Sửa", exact: true });
+  if (await tab.isVisible()) await tab.click();
+  await page.locator("#phan-photos > summary").click();
+  await page.getByRole("button", { name: "Xoá ảnh mẫu" }).click();
+  await expect(page.getByRole("button", { name: "Dùng ảnh mẫu" })).toBeVisible();
+  await saved(page);
   await page.goto("/tao-thiep/xem");
   await expect(invitation(page)).toContainText("Lễ và tiệc");
   await expect(album(page)).toHaveCount(0);

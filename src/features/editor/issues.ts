@@ -1,4 +1,4 @@
-import { isDemoSchedule, isDemoStory } from "@/lib/demo-wedding";
+import { isDemoPhoto, isDemoSchedule, isDemoStory } from "@/lib/demo-wedding";
 import { isSampleName, sampleWedding } from "@/lib/sample-wedding";
 import { lastEventDate } from "@/lib/rsvp-status";
 import { eventHosts, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
@@ -41,6 +41,7 @@ export function findIssues(content: WeddingContent, today: string): Issue[] {
     }
   }
   if (!content.hidden.includes("story") && content.story.some(isDemoStory)) add("story", "Chuyện tình yêu vẫn còn mốc mẫu, không phải chuyện của hai bạn.");
+  if (!content.hidden.includes("photos") && content.photos.some(isDemoPhoto)) add("photos", "Album vẫn còn ảnh mẫu.");
   if (!content.hidden.includes("families")) {
     for (const side of ["groom", "bride"] as const) {
       if ((["father", "mother", "hometown"] as const).some((f) => content[side][f] === sample[side][f])) add("families", `${eventHosts[side]}: vẫn còn thông tin mẫu.`);

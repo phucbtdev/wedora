@@ -8,7 +8,7 @@ import { Invitation } from "@/templates/invitation";
 
 /** Toàn bộ thiệp mẫu, để xem thử trước khi chọn. Ở file riêng để trang chủ và kho mẫu không phải tải phần này. */
 export function LiveInvitation({ templateId }: { templateId: string }) {
-  const content = withDemo(useSampleContent());
+  const content = withDemo(useSampleContent(), templateId);
   const template = templates.find((t) => t.id === templateId);
   return template ? <Invitation template={template} content={content} opening rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
 }

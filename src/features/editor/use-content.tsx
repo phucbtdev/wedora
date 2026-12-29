@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { isDemoSchedule, isDemoStory } from "@/lib/demo-wedding";
+import { isDemoPhoto, isDemoSchedule, isDemoStory } from "@/lib/demo-wedding";
 import type { ScheduleItem, WeddingContent } from "@/lib/wedding";
 import { currentDraft, updateDraft } from "./draft-store";
 
@@ -40,7 +40,7 @@ export const moveItem = (key: ListKey, id: string, step: -1 | 1) =>
 export type Undo = { label: string; restore: () => void };
 export const UndoContext = createContext<(undo: Undo) => void>(() => {});
 
-/** Xoá hết lịch trình và câu chuyện mẫu còn y nguyên; phần đã sửa thì giữ. */
+/** Xoá hết lịch trình, câu chuyện và ảnh mẫu còn y nguyên; phần đã sửa thì giữ. */
 export function useClearDemo() {
   const offerUndo = useContext(UndoContext);
   return {
@@ -48,6 +48,11 @@ export function useClearDemo() {
       const before = currentDraft().content.story;
       replaceList("story", (items) => items.filter((s) => !isDemoStory(s)));
       offerUndo({ label: "Đã xoá chuyện mẫu.", restore: () => replaceList("story", (items) => [...before.filter(isDemoStory), ...items]) });
+    },
+    clearPhotos() {
+      const demo = currentDraft().content.photos.filter(isDemoPhoto);
+      replaceList("photos", (items) => items.filter((p) => !isDemoPhoto(p)));
+      offerUndo({ label: "Đã xoá ảnh mẫu.", restore: () => replaceList("photos", (items) => [...demo, ...items]) });
     },
     clearSchedule() {
       const before = currentDraft().content.events.filter(isDemoSchedule);

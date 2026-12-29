@@ -1,6 +1,6 @@
-import type { StoryItem, WeddingContent, WeddingEvent } from "./wedding-view";
+import type { Photo, StoryItem, WeddingContent, WeddingEvent } from "./wedding-view";
 
-// Lịch trình và câu chuyện mẫu, có ở trang xem thử và trong bản nháp mới. Trình sửa nhắc khi chúng còn sót lại (`isDemoStory`, `isDemoSchedule`).
+// Lịch trình, câu chuyện và ảnh album mẫu, có ở trang xem thử và trong bản nháp mới. Trình sửa nhắc khi chúng còn sót lại (`isDemoStory`, `isDemoSchedule`, `isDemoPhoto`).
 // Không bao giờ thêm số tài khoản mẫu vào đây: khách có thể chuyển tiền nhầm.
 
 const demoStory: StoryItem[] = [
@@ -20,8 +20,20 @@ const steps: Record<string, [string, string][]> = {
 const withDemoSchedule = (events: WeddingEvent[]): WeddingEvent[] =>
   events.map((e) => ({ ...e, schedule: (steps[e.id] ?? []).map(([time, title], i) => ({ id: `${e.id}-${i}`, time, title })) }));
 
-/** Thêm lịch trình và chuyện tình yêu mẫu, để thấy đủ các phần của mẫu. */
-export const withDemo = (content: WeddingContent): WeddingContent => ({ ...content, events: withDemoSchedule(content.events), story: structuredClone(demoStory) });
+const PHOTO_ID = "anh-mau-";
+const demoPhoto = (templateId: string, id: string): Photo => ({ id, src: `/anh-mau/${templateId}-${id.slice(PHOTO_ID.length)}.svg`, width: 1280, height: 1600 });
+
+/** Ba tranh mẫu cho album, vẽ theo phong cách của mẫu (`scripts/draw-sample-photos.py`). */
+export const demoPhotos = (templateId: string) => [1, 2, 3].map((i) => demoPhoto(templateId, PHOTO_ID + i));
+
+/** Nhận theo mã, vì sau khi xuất bản ảnh có địa chỉ mới nhưng mã vẫn giữ. */
+export const isDemoPhoto = ({ id }: { id: string }) => id.startsWith(PHOTO_ID);
+
+/** Đổi mẫu thì ảnh mẫu đổi theo; ảnh của người dùng giữ nguyên. */
+export const matchDemoPhotos = (photos: Photo[], templateId: string) => photos.map((p) => (isDemoPhoto(p) ? demoPhoto(templateId, p.id) : p));
+
+/** Thêm lịch trình, chuyện tình yêu và ảnh mẫu, để thấy đủ các phần của mẫu. */
+export const withDemo = (content: WeddingContent, templateId: string): WeddingContent => ({ ...content, events: withDemoSchedule(content.events), story: structuredClone(demoStory), photos: demoPhotos(templateId) });
 
 /** Mốc chưa sửa chữ nào. */
 export const isDemoStory = (item: StoryItem) => demoStory.some((d) => d.when === item.when && d.title === item.title && d.text === item.text);

@@ -16,7 +16,7 @@ export async function publishDraft(slug: string, base: Draft["published"], onPro
     const missing = photos.filter((p) => !p.key || !existing.has(p.key));
     for (const [i, photo] of missing.entries()) {
       const upload = prepared.uploads[i];
-      if (!upload || !photo.src.startsWith("data:")) {
+      if (!upload || !/^(data:|\/anh-mau\/)/.test(photo.src)) {
         return { ok: false, message: `${nameOf(photo.id)} không còn trên máy chủ. Hãy xoá ảnh đó, thêm lại rồi thử lại.` };
       }
       onProgress(`Đang tải ảnh ${i + 1} trên ${missing.length}…`);
