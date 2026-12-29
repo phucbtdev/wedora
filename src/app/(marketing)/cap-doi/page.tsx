@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <SiteHeader />
-      <main className="pt-3"><CoupleWall {...result} /></main>
+      <main><CoupleWall {...result} /></main>
       <HelpButton />
     </>
   );
