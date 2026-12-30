@@ -1,16 +1,21 @@
+import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
+import { returnPath, signInHref } from "@/lib/sign-in";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createSessionClient } from "@/lib/supabase/session";
+import { createSessionClient, RETURN_COOKIE } from "@/lib/supabase/session";
 
-// Đích đến cố định, không nhận từ URL, để link đăng nhập không bị lợi dụng dẫn sang trang khác.
 const go = (path: string) => new Response(null, { status: 303, headers: { Location: path } });
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
+  // Nơi về lấy từ cookie do máy chủ đặt lúc bấm đăng nhập, không nhận từ URL.
+  const store = await cookies();
+  const next = returnPath(store.get(RETURN_COOKIE)?.value);
+  store.delete(RETURN_COOKIE);
   // Tài khoản bị khoá: Supabase báo ngay trên URL quay về, hoặc lúc đổi mã lấy phiên.
-  if (request.nextUrl.searchParams.get("error_code") === "user_banned") return go("/dang-nhap?loi=khoa");
-  if (!code || !isSupabaseConfigured()) return go("/dang-nhap?loi=1");
+  if (request.nextUrl.searchParams.get("error_code") === "user_banned") return go(signInHref(next, "khoa"));
+  if (!code || !isSupabaseConfigured()) return go(signInHref(next, "1"));
   const { error } = await (await createSessionClient()).auth.exchangeCodeForSession(code);
-  if (error?.code === "user_banned") return go("/dang-nhap?loi=khoa");
-  return go(error ? "/dang-nhap?loi=1" : "/tao-thiep?xuat-ban=1");
+  if (error) return go(signInHref(next, error.code === "user_banned" ? "khoa" : "1"));
+  return go(next);
 }

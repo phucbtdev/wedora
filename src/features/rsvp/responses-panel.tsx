@@ -7,6 +7,7 @@ import { UndoToast } from "@/components/undo-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
+import { signInHref } from "@/lib/sign-in";
 import { ResponseList } from "./response-list";
 import { ResponsesMenu } from "./responses-menu";
 import { ResponsesSummary } from "./responses-summary";
@@ -16,7 +17,7 @@ import { WeddingPicker } from "./wedding-picker";
 
 const message = {
   unavailable: { text: "Wedora chưa mở phần này.", href: "/tao-thiep", action: "Về trình sửa thiệp" },
-  "signed-out": { text: "Hãy đăng nhập để xem khách nào sẽ đến.", href: "/dang-nhap", action: "Đăng nhập" },
+  "signed-out": { text: "Hãy đăng nhập để xem khách nào sẽ đến.", href: signInHref("/khach-moi"), action: "Đăng nhập" },
   unpublished: { text: "Bạn chưa xuất bản thiệp nên chưa có ai trả lời. Xuất bản rồi gửi link cho khách, câu trả lời sẽ hiện ở đây.", href: "/tao-thiep", action: "Mở trình sửa thiệp" },
 };
 

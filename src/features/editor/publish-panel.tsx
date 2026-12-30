@@ -3,6 +3,7 @@
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useContext, useEffect, useId, useState, useTransition } from "react";
+import { PUBLISH_STEP } from "@/lib/sign-in";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +66,7 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
     return (
       <div className="flex flex-col gap-4 rounded-3xl bg-background p-5">
         <p>Đăng nhập để giữ đường link thiệp và sửa lại khi cần. Nội dung bạn đã nhập vẫn còn nguyên.</p>
-        <GoogleSignIn before={async () => ((await flush()) ? "" : "Bản nháp chưa lưu được trên máy này nên chưa thể rời trang. Hãy thử lưu lại trước.")} />
+        <GoogleSignIn next={PUBLISH_STEP} before={async () => ((await flush()) ? "" : "Bản nháp chưa lưu được trên máy này nên chưa thể rời trang. Hãy thử lưu lại trước.")} />
         {issues.length > 0 && <div><h3 className="mb-2 font-semibold">Còn {issues.length} chỗ nên xem lại</h3><IssueList issues={issues} onGoTo={onGoTo} /></div>}
       </div>
     );

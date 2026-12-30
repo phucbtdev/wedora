@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountMenu } from "@/features/publish/account-menu";
+import { signInHref } from "@/lib/sign-in";
 import { useAccount } from "@/features/publish/account-store";
 
 const nav = [
@@ -28,7 +29,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   if (account === "loading") return <div role="status" className="min-h-dvh bg-grouped p-4"><span className="sr-only">Đang kiểm tra quyền…</span><LogoLoader /><Skeleton className="h-11 w-48 rounded-full" /><Skeleton className="mt-6 h-40 rounded-3xl" /></div>;
   // Chỉ để hiển thị. Dữ liệu được bảo vệ ở máy chủ, trong từng server action.
-  if (account === "error" || account.state !== "signed-in" || !account.admin) return <Denied state={account === "error" ? "error" : account.state} />;
+  if (account === "error" || account.state !== "signed-in" || !account.admin) return <Denied state={account === "error" ? "error" : account.state} path={path} />;
   return (
     <SidebarProvider>
       <Sidebar>
@@ -60,12 +61,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
 const denied = {
   "signed-in": { text: "Tài khoản này không có quyền quản trị Wedora.", href: "/", action: "Về trang chủ" },
-  "signed-out": { text: "Hãy đăng nhập bằng tài khoản quản trị rồi mở lại trang này.", href: "/dang-nhap", action: "Đăng nhập" },
+  "signed-out": { text: "Hãy đăng nhập bằng tài khoản quản trị để mở trang này.", href: "/dang-nhap", action: "Đăng nhập" },
   unavailable: { text: "Wedora chưa nối với cơ sở dữ liệu nên chưa có dữ liệu để xem.", href: "/", action: "Về trang chủ" },
   error: { text: "Không kiểm tra được tài khoản. Hãy kiểm tra mạng rồi tải lại trang.", href: "/", action: "Về trang chủ" },
 };
 
-function Denied({ state }: { state: keyof typeof denied }) {
+function Denied({ state, path }: { state: keyof typeof denied; path: string }) {
   const { text, href, action } = denied[state];
   return (
     <main className="grid min-h-dvh place-items-center bg-grouped px-4 text-center">
@@ -73,7 +74,7 @@ function Denied({ state }: { state: keyof typeof denied }) {
         <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-primary/10 text-primary"><ShieldAlert className="size-8" /></span>
         <h1 className="mt-4 text-title font-semibold">Quản trị Wedora</h1>
         <p className="mt-2 text-muted-foreground">{text}</p>
-        <Button asChild size="lg" className="mt-6"><Link href={href}>{action}</Link></Button>
+        <Button asChild size="lg" className="mt-6"><Link href={state === "signed-out" ? signInHref(path) : href}>{action}</Link></Button>
       </div>
     </main>
   );

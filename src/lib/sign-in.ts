@@ -1,0 +1,15 @@
+/** Bước xuất bản trong trình sửa, mở lại khi người dùng phải dừng giữa chừng để đăng nhập. */
+export const PUBLISH_STEP = "/tao-thiep?xuat-ban=1";
+const HOME = "/dang-nhap";
+const allowed = [HOME, PUBLISH_STEP, "/khach-moi", "/quan-ly-thiep", "/quan-tri", "/quan-tri/dam-cuoi", "/quan-tri/tai-khoan", "/quan-tri/mau-thiep", "/quan-tri/nhac"];
+
+/** Nơi về sau khi đăng nhập. Chỉ nhận đúng các trang trong danh sách, để link đăng nhập không bị lợi dụng dẫn sang trang khác. */
+export const returnPath = (value: unknown): string => allowed.find((path) => path === value) ?? HOME;
+
+/** Địa chỉ trang đăng nhập, nhớ nơi cần quay lại. */
+export const signInHref = (next: unknown, problem?: "1" | "khoa") => {
+  const params = new URLSearchParams();
+  if (problem) params.set("loi", problem);
+  if (returnPath(next) !== HOME) params.set("tiep", returnPath(next));
+  return params.size > 0 ? `${HOME}?${params}` : HOME;
+};

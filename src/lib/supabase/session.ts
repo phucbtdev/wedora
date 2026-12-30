@@ -3,6 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseConfig } from "./config";
 
+/** Nhớ nơi quay lại trong lúc người dùng sang Google. */
+export const RETURN_COOKIE = "wedora-ve-lai";
+
 /**
  * Phiên đăng nhập, đọc và ghi qua cookie. Chỉ dùng trong server action và route handler,
  * vì chỉ ở đó mới ghi được cookie khi phiên cần làm mới.

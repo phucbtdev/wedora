@@ -35,7 +35,7 @@ const Discover = () => (
   </GroupedList>
 );
 
-export function AccountPanel({ failed, locked }: { failed: boolean; locked: boolean }) {
+export function AccountPanel({ failed, locked, next }: { failed: boolean; locked: boolean; next?: string }) {
   const account = useAccount();
   const [error, setError] = useState(false);
   const [deleted, setDeleted] = useState("");
@@ -66,7 +66,7 @@ export function AccountPanel({ failed, locked }: { failed: boolean; locked: bool
           {removed && <p role="status" className="font-medium text-success">Đã xoá tài khoản và mọi thiệp của bạn.</p>}
           {failed && <p role="alert" className="font-medium text-destructive">{locked ? "Tài khoản này đang bị khoá. Hãy bấm nút hỗ trợ để nhắn Wedora." : "Chưa đăng nhập được. Hãy thử lại."}</p>}
           <p>Đăng nhập để xuất bản thiệp và xem khách nào sẽ đến. Khách mời mở link là xem được thiệp ngay, không cần đăng nhập.</p>
-          <GoogleSignIn />
+          <GoogleSignIn next={next} />
         </div>
         <Discover />
       </Page>

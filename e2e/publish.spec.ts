@@ -137,7 +137,7 @@ test("chưa đăng nhập thì được đưa sang Google, bản nháp còn nguy
   const sent = new URL(page.url()).searchParams;
   expect([sent.get("provider"), sent.get("redirect_to"), sent.get("code_challenge_method")]).toEqual(["google", "http://localhost:3100/auth/callback", "s256"]);
   await page.goto("/auth/callback?code=sai&next=https://example.com");
-  await expect(page).toHaveURL(/localhost:3100\/dang-nhap\?loi=1$/);
+  await expect(page).toHaveURL("http://localhost:3100/dang-nhap?loi=1&tiep=%2Ftao-thiep%3Fxuat-ban%3D1");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Chưa đăng nhập được");
   await openEditor(page);
   await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Tên Của Tôi");

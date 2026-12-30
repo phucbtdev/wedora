@@ -1,13 +1,14 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { returnPath, signInHref } from "@/lib/sign-in";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { readCatalog } from "@/lib/supabase/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { readProfile } from "@/lib/supabase/profile";
-import { createSessionClient } from "@/lib/supabase/session";
+import { createSessionClient, RETURN_COOKIE } from "@/lib/supabase/session";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { allPhotos, MAX_GIFTS, MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
@@ -35,15 +36,18 @@ export async function getAccount(): Promise<Account> {
   };
 }
 
-export async function signInWithGoogle() {
-  if (!isSupabaseConfigured()) redirect("/dang-nhap");
+export async function signInWithGoogle(next: unknown) {
+  if (!isSupabaseConfigured()) redirect(signInHref(next));
   const origin = (await headers()).get("origin");
-  if (!origin) redirect("/dang-nhap?loi=1");
+  if (!origin) redirect(signInHref(next, "1"));
   const { data, error } = await (await createSessionClient()).auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${origin}/auth/callback` },
   });
-  redirect(error || !data.url ? "/dang-nhap?loi=1" : data.url);
+  if (error || !data.url) redirect(signInHref(next, "1"));
+  // Đặt lại mỗi lần bấm, nên lần đăng nhập bỏ dở trước đó không ảnh hưởng.
+  (await cookies()).set(RETURN_COOKIE, returnPath(next), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 3600, path: "/" });
+  redirect(data.url);
 }
 
 export async function signOut() {
