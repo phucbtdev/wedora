@@ -1,0 +1,76 @@
+/*
+ * Chuyển động trên thiệp: hiệu ứng suốt chiều dài, sóng ở đường nối, và cách nội dung trượt vào khi cuộn tới.
+ * Mọi chuyển động đều có số lượt nên tự dừng.
+ */
+@theme {
+  --animate-effect-fall: effect-fall 12s linear 20 both;
+  --animate-effect-rise: effect-rise 12s ease-in-out 20 both;
+  --animate-effect-flutter: effect-flutter 14s linear 18 both;
+  --animate-effect-spin: effect-spin 4s ease-in-out 60 alternate both;
+  --animate-effect-twinkle: effect-twinkle 1.6s ease-in-out 150 alternate both;
+  --animate-effect-flap: effect-flap 0.45s ease-in-out 530 alternate both;
+}
+
+@keyframes effect-fall {
+  0% { opacity: 0; transform: translate(0, -5%); }
+  6%, 88% { opacity: 0.8; }
+  50% { transform: translate(var(--sway), 48%); }
+  100% { opacity: 0; transform: translate(0, 100%); }
+}
+@keyframes effect-rise {
+  0% { opacity: 0; transform: translate(0, 100%); }
+  10%, 80% { opacity: 0.75; }
+  50% { transform: translate(var(--sway), 48%); }
+  100% { opacity: 0; transform: translate(0, -4%); }
+}
+@keyframes effect-flutter {
+  0% { opacity: 0; transform: translate(-8%, 40px) rotate(18deg); }
+  8%, 90% { opacity: 0.95; }
+  25% { transform: translate(22%, -30px) rotate(34deg); }
+  50% { transform: translate(48%, var(--sway)) rotate(8deg); }
+  75% { transform: translate(74%, -40px) rotate(38deg); }
+  100% { opacity: 0; transform: translate(102%, 20px) rotate(14deg); }
+}
+@keyframes effect-spin {
+  from { transform: rotate(-60deg) rotateY(0deg); }
+  to { transform: rotate(150deg) rotateY(150deg); }
+}
+@keyframes effect-twinkle {
+  from { transform: scale(0.45); }
+  to { transform: scale(1.1); }
+}
+@keyframes effect-flap { to { transform: scaleX(0.4); } }
+@keyframes edge-drift { to { transform: translateX(var(--drift)); } }
+
+/* Chỉ dịch chuyển, không làm mờ: trình duyệt nào chạy sai hiệu ứng theo cuộn thì chữ vẫn đọc được. */
+@keyframes reveal-rise { from { transform: translateY(34px); } }
+@keyframes reveal-left { from { transform: translateX(-46px); } }
+@keyframes reveal-right { from { transform: translateX(46px); } }
+@keyframes reveal-sway { from { transform: translateY(40px) rotate(-3deg); } }
+@keyframes reveal-zoom { from { transform: scale(0.86); } }
+@keyframes reveal-tilt { from { transform: translateY(46px) rotate(5deg); } }
+@keyframes reveal-slide { from { transform: translateX(30px); } }
+
+[data-reveal="rise"] .reveal { --reveal: reveal-rise; }
+[data-reveal="sides"] .reveal { --reveal: reveal-left; }
+[data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }
+[data-reveal="sway"] .reveal { --reveal: reveal-sway; }
+[data-reveal="zoom"] .reveal { --reveal: reveal-zoom; }
+[data-reveal="tilt"] .reveal { --reveal: reveal-tilt; }
+[data-reveal="slide"] .reveal { --reveal: reveal-slide; }
+
+/* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Chờ thiệp mở rồi mới gắn: Safari không chạy hiệu ứng theo cuộn nếu lúc gắn phần này đang ẩn. */
+    [data-reveal]:not(:has(> [data-opening]:not([data-state]))) .reveal {
+      animation: var(--reveal) linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 160px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] .edge-drift { animation: edge-drift 7s linear 30 both; }
+}

@@ -19,7 +19,7 @@
     visibility: hidden;
   }
   /* Giấy vàng, cánh hoa chờ mở thiệp rồi mới rơi. */
-  [data-opening]:not([data-state]) ~ * [data-cover-effect] * {
+  [data-opening]:not([data-state]) ~ * :is([data-cover-effect], [data-edge-effect]) * {
     animation-play-state: paused;
   }
 
@@ -33,6 +33,7 @@
     .opening-seal { animation: opening-seal 0.4s ease-in both; }
     .opening-flap { animation: opening-flap 0.7s ease-in-out 0.2s both; }
     .opening-letter { animation: opening-letter 0.75s ease-in 0.7s both; }
+    .opening-tile { animation: opening-tile 0.55s ease-in calc(var(--wait) + 0.1s) both; }
     .opening-rise { animation: opening-rise 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-sink { animation: opening-sink 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
@@ -47,6 +48,7 @@
 @keyframes opening-seal { to { opacity: 0; transform: scale(1.35); } }
 @keyframes opening-flap { to { transform: rotateX(180deg); } }
 @keyframes opening-letter { to { transform: translateY(130%); } }
+@keyframes opening-tile { to { transform: rotateY(90deg) scale(0.6); } }
 @keyframes opening-rise { to { transform: translateY(-115%); } }
 @keyframes opening-sink { to { transform: translateY(115%); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }

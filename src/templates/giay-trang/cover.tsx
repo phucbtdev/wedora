@@ -1,28 +1,25 @@
 import Image from "next/image";
-import { fullDate } from "@/lib/dates";
+import { shortDate } from "@/lib/dates";
 import { coverNames } from "@/lib/wedding-view";
 import { fitText } from "../fit-text";
 import { coverDateText, coverNameTexts, type CoverProps } from "../shared/cover";
 import { CoverPhoto } from "../shared/cover-photo";
 import art from "./art.svg";
 
+/** Bìa tạp chí: ngày cưới làm măng sét, hai tên so le ở chân trang. */
 export function GiayTrangCover({ content, eager, edit }: CoverProps) {
   const names = coverNames(content);
   const { coverPhoto } = content;
   return (
-    <div className="flex aspect-[390/700] w-full flex-col bg-[#FAF7F2] p-3.5 text-center text-[#2B2826]">
-      <div className="flex flex-1 flex-col border border-[#2B2826]">
-        <p className="pt-5 font-playfair text-[20px] leading-7 italic">Trân trọng kính mời</p>
-        {coverPhoto
-          ? <div className="relative mx-auto mt-4 aspect-[4/5] w-[78%]"><CoverPhoto photo={coverPhoto} content={content} eager={eager} className="inset-0 size-full" /></div>
-          : <Image src={art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="mt-[-8%] block h-auto w-full" />}
-        <div className="flex flex-1 flex-col justify-center px-3 pt-4 pb-6">
-          <p className="font-playfair leading-[1.16]" style={{ fontSize: fitText(names, 48, 310, 0.58) }}>
-            {coverNameTexts(content, edit).map((n, i) => <span key={i} className="block">{n}</span>)}
-          </p>
-          <p className="mt-3 text-[18px] leading-7">{coverDateText(fullDate(content.date), edit)}</p>
-        </div>
-      </div>
+    <div className="flex aspect-[390/700] w-full flex-col bg-[#FAF7F2] text-[#2B2826]">
+      <p className="relative z-[2] px-4 pt-5 text-center font-playfair text-[72px] leading-[1.1] tracking-[-0.03em] text-[#A84E2C]">{coverDateText(shortDate(content.date), edit)}</p>
+      <div className="mx-5 mt-2 flex justify-between border-y border-[#2B2826] py-1.5 text-[16px] leading-6"><span>Thiệp cưới</span><span>Trân trọng kính mời</span></div>
+      {coverPhoto
+        ? <div className="relative mx-5 mt-4 min-h-[340px] flex-1"><CoverPhoto photo={coverPhoto} content={content} eager={eager} className="inset-0 size-full" /></div>
+        : <Image src={art} alt="" loading={eager ? "eager" : "lazy"} unoptimized className="block h-auto w-full" />}
+      <p className="relative z-[2] px-5 pt-3 pb-6 font-playfair leading-[1.08]" style={{ fontSize: fitText(names, 60, 350, 0.56) }}>
+        {coverNameTexts(content, edit).map((n, i) => <span key={i} className={`block ${i ? "text-right" : ""}`}>{n}</span>)}
+      </p>
     </div>
   );
 }

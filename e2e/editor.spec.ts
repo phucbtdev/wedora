@@ -126,7 +126,7 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
         const r = document.createRange();
         r.selectNodeContents(el);
         const t = r.getBoundingClientRect();
-        return t.width > 0 && (t.left < box.left - 1 || t.right > box.right + 1);
+        return el.textContent.trim() && t.width > 0 && (t.left < box.left - 1 || t.right > box.right + 1);
       }).map((el) => el.textContent);
     });
     expect(cut, name).toEqual([]);

@@ -1,14 +1,17 @@
 import type { ComponentType } from "react";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { RuouVangMarker } from "./ruou-vang/marker";
+import { RuouVangOrnament } from "./ruou-vang/ornament";
 import { RuouVangOpening } from "./ruou-vang/opening";
 import { ruouVangTheme } from "./ruou-vang/theme";
 import { GachBongCover } from "./gach-bong/cover";
 import { GachBongMarker } from "./gach-bong/marker";
+import { GachBongOrnament } from "./gach-bong/ornament";
 import { GachBongOpening } from "./gach-bong/opening";
 import { gachBongTheme } from "./gach-bong/theme";
 import { GiayTrangCover } from "./giay-trang/cover";
 import { GiayTrangMarker } from "./giay-trang/marker";
+import { GiayTrangOrnament } from "./giay-trang/ornament";
 import { GiayTrangOpening } from "./giay-trang/opening";
 import { giayTrangTheme } from "./giay-trang/theme";
 import type { CoverProps } from "./shared/cover";
@@ -16,14 +19,17 @@ import type { CoverEffectStyle } from "./shared/cover-effect";
 import type { TemplateTheme } from "./shared/theme";
 import { SongBienCover } from "./song-bien/cover";
 import { SongBienMarker } from "./song-bien/marker";
+import { SongBienOrnament } from "./song-bien/ornament";
 import { SongBienOpening } from "./song-bien/opening";
 import { songBienTheme } from "./song-bien/theme";
 import { SongHyCover } from "./song-hy/cover";
 import { SongHyMarker } from "./song-hy/marker";
+import { SongHyOrnament } from "./song-hy/ornament";
 import { SongHyOpening } from "./song-hy/opening";
 import { songHyTheme } from "./song-hy/theme";
 import { VuonSomCover } from "./vuon-som/cover";
 import { VuonSomMarker } from "./vuon-som/marker";
+import { VuonSomOrnament } from "./vuon-som/ornament";
 import { VuonSomOpening } from "./vuon-som/opening";
 import { vuonSomTheme } from "./vuon-som/theme";
 
@@ -36,6 +42,8 @@ export type InvitationTemplate = {
   Cover: ComponentType<CoverProps>;
   /** Hình đánh dấu mỗi mốc trên dòng thời gian */
   Marker: ComponentType;
+  /** Hình nhỏ trên mỗi tiêu đề, vẽ bằng màu chữ của tiêu đề */
+  Ornament: ComponentType;
   /** Tranh che thiệp trước khi khách bấm mở */
   OpeningArt: ComponentType;
   theme: TemplateTheme;
@@ -53,6 +61,7 @@ export const songHy: InvitationTemplate = {
   free: true,
   Cover: SongHyCover,
   Marker: SongHyMarker,
+  Ornament: SongHyOrnament,
   OpeningArt: SongHyOpening,
   theme: songHyTheme,
   music: "tram-nam",
@@ -67,6 +76,7 @@ export const ruouVang: InvitationTemplate = {
   free: false,
   Cover: RuouVangCover,
   Marker: RuouVangMarker,
+  Ornament: RuouVangOrnament,
   OpeningArt: RuouVangOpening,
   theme: ruouVangTheme,
   music: "dem-tiec",
@@ -81,24 +91,26 @@ export const vuonSom: InvitationTemplate = {
   free: false,
   Cover: VuonSomCover,
   Marker: VuonSomMarker,
+  Ornament: VuonSomOrnament,
   OpeningArt: VuonSomOpening,
   theme: vuonSomTheme,
   music: "nang-som",
-  effect: { kind: "petals", colors: ["#F2A08C", "#E8705A", "#7FA36B"] },
+  effect: { kind: "butterflies", colors: ["#F2A08C", "#F9C95C", "#8FB98A"] },
   share: { background: "#DDE9CB", names: "#1F3D29", text: "#1F3D29" },
 };
 
 export const gachBong: InvitationTemplate = {
   id: "gach-bong",
   name: "Gạch Bông",
-  description: "Cửa vòm, lá sách và giàn hoa giấy kiểu Đông Dương. Hợp với tiệc ở nhà cổ, nhà vườn.",
+  description: "Tường gạch bông rực rỡ và giàn hoa giấy kiểu Đông Dương. Hợp với tiệc ở nhà cổ, nhà vườn.",
   free: false,
   Cover: GachBongCover,
   Marker: GachBongMarker,
+  Ornament: GachBongOrnament,
   OpeningArt: GachBongOpening,
   theme: gachBongTheme,
   music: "tram-nam",
-  effect: { kind: "petals", colors: ["#C2356B", "#E0688F", "#D9A441"] },
+  effect: { kind: "flowers", colors: ["#C2356B", "#E0688F", "#D9A441"] },
   share: { background: "#1F5350", names: "#F0C566", text: "#FAF0DC" },
 };
 
@@ -109,6 +121,7 @@ export const songBien: InvitationTemplate = {
   free: false,
   Cover: SongBienCover,
   Marker: SongBienMarker,
+  Ornament: SongBienOrnament,
   OpeningArt: SongBienOpening,
   theme: songBienTheme,
   music: "nang-som",
@@ -119,15 +132,16 @@ export const songBien: InvitationTemplate = {
 export const giayTrang: InvitationTemplate = {
   id: "giay-trang",
   name: "Giấy Trắng",
-  description: "Cành lá nét mực trên giấy ngà, nhiều khoảng trống. Hợp với tiệc nhỏ, thân mật.",
+  description: "Ngày cưới thật lớn và bó hoa nét mực, bày như bìa tạp chí. Hợp với tiệc nhỏ, hiện đại.",
   free: false,
   Cover: GiayTrangCover,
   Marker: GiayTrangMarker,
+  Ornament: GiayTrangOrnament,
   OpeningArt: GiayTrangOpening,
   theme: giayTrangTheme,
   music: "dem-tiec",
-  effect: { kind: "petals", colors: ["#EBCFC0", "#D9BBA9", "#C79C86"] },
-  share: { background: "#FAF7F2", names: "#2B2826", text: "#5E5751" },
+  effect: { kind: "leaves", colors: ["#C96F4A", "#DDA58B", "#9A9187"] },
+  share: { background: "#FAF7F2", names: "#A84E2C", text: "#2B2826" },
 };
 
 export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang];

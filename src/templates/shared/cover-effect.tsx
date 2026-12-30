@@ -1,31 +1,57 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-/** confetti: giấy vàng rơi. glow: đốm sáng bay lên. petals: cánh hoa và lá rơi. bubbles: bọt nước nổi lên. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "petals" | "bubbles"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves"; colors: string[] };
+type Kind = CoverEffectStyle["kind"];
 
-const shapes = {
-  confetti: "h-3 w-1.5 bg-current",
-  glow: "size-2 rounded-full bg-current shadow-[0_0_10px_3px_currentColor]",
-  petals: "h-3.5 w-2.5 rounded-[100%_0_100%_0] bg-current",
-  bubbles: "size-3 rounded-full border-2 border-current",
+const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
+const petal = "M20 20C6 14 9 2 20 1C31 2 34 14 20 20Z";
+const star = "M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z";
+
+const Svg = ({ size, className = "", children }: { size: number; className?: string; children: ReactNode }) => <svg width={size} height={size} viewBox="0 0 40 40" className={`block ${className}`}>{children}</svg>;
+
+const spin = "animate-effect-spin";
+const shapes: Record<Kind, (i: number) => ReactNode> = {
+  confetti: (i) => (i % 3 ? <span className={`block h-4 w-2 bg-current ${spin}`} /> : <Svg size={20} className={spin}><path fillRule="evenodd" fill="currentColor" d="M20 2A18 18 0 1 0 20 38A18 18 0 1 0 20 2ZM13 13H27V27H13Z" /></Svg>),
+  glow: (i) => (i % 2 ? <span className="block size-2.5 animate-effect-twinkle rounded-full bg-current shadow-[0_0_14px_5px_currentColor]" /> : <Svg size={22} className="animate-effect-twinkle"><path d={star} fill="currentColor" /></Svg>),
+  butterflies: (i) => <Svg size={34 + (i % 3) * 8} className="animate-effect-flap"><path d={wing} fill="currentColor" /><path d={wing} fill="currentColor" transform="matrix(-1 0 0 1 40 0)" /><path d="M20 12V30M20 13L16 6M20 13L24 6" stroke="#1F3D29" strokeWidth="1.8" strokeLinecap="round" fill="none" /></Svg>,
+  flowers: (i) => <Svg size={20 + (i % 3) * 5} className={spin}>{[0, 120, 240].map((t) => <path key={t} d={petal} fill="currentColor" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3" fill="#FFF6E0" /></Svg>,
+  bubbles: (i) => <Svg size={12 + (i % 4) * 7}><circle cx="20" cy="20" r="17.5" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.5" /><path d="M10 17A11 11 0 0 1 17 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" /></Svg>,
+  leaves: (i) => <Svg size={22 + (i % 3) * 6} className={spin}><path d="M20 38C6 28 6 12 20 2C34 12 34 28 20 38ZM20 38V10M20 20L13 14M20 20L27 14M20 29L12 22M20 29L28 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></Svg>,
 };
 
-const rising = (kind: CoverEffectStyle["kind"]) => kind === "glow" || kind === "bubbles";
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter" };
 
-/** Hiệu ứng trên bìa, chỉ bằng CSS nên khách không phải tải thêm JavaScript. Chạy vài lượt rồi dừng. */
+const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
+const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";
+
+/**
+ * Hiệu ứng đi theo màn hình suốt chiều dài thiệp, chỉ bằng CSS nên khách không phải tải thêm JavaScript.
+ * Lớp chính nằm trên nền nhưng dưới chữ và ảnh. Lớp thứ hai nằm trên cùng nhưng chỉ chạy dọc hai mép,
+ * để những phần có thẻ che kín nền vẫn có chuyển động mà không vướng chữ. Cả hai tự dừng sau khoảng bốn phút (`motion.css`).
+ */
 export function CoverEffect({ kind, colors }: CoverEffectStyle) {
   return (
-    <div aria-hidden="true" data-cover-effect={kind} className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden">
-      {Array.from({ length: 16 }, (_, i) => {
-        // Vị trí tính theo số thứ tự, không ngẫu nhiên, để máy chủ và trình duyệt vẽ giống nhau.
-        const duration = 7 + ((i * 5) % 6);
-        const style = { left: `${(i * 37 + 5) % 100}%`, color: colors[i % colors.length], animationDuration: `${duration}s`, animationDelay: `${((i * 13) % 16) * 0.45}s`, "--sway": `${((i * 29) % 60) - 30}px` } as CSSProperties;
-        return (
-          <span key={i} className={`absolute inset-y-0 opacity-0 ${rising(kind) ? "animate-cover-rise" : "animate-cover-fall"}`} style={style}>
-            <span className={`block ${shapes[kind]} ${rising(kind) ? "" : "animate-cover-spin"}`} style={{ animationDuration: `${2 + (i % 3)}s` }} />
-          </span>
-        );
-      })}
-    </div>
+    <>
+      <div aria-hidden="true" className={`${layer} z-[1]`}>
+        <div data-cover-effect={kind} className={screen}>
+          {Array.from({ length: kind === "butterflies" ? 9 : 18 }, (_, i) => {
+            // Vị trí tính theo số thứ tự, không ngẫu nhiên, để máy chủ và trình duyệt vẽ giống nhau.
+            const duration = 10 + ((i * 5) % 7);
+            const flying = kind === "butterflies";
+            const style = { [flying ? "top" : "left"]: flying ? `${(i * 31 + 6) % 78}%` : `${(i * 37 + 3) % 96}%`, color: colors[i % colors.length], animationDuration: `${duration}s`, animationDelay: `${((i * 13) % 18) * 0.6}s`, "--sway": `${((i * 29) % 110) - 55}px` } as CSSProperties;
+            return <span key={i} className={`absolute opacity-0 ${flying ? "inset-x-0" : "inset-y-0"} ${paths[kind]}`} style={style}>{shapes[kind](i)}</span>;
+          })}
+        </div>
+      </div>
+      <div aria-hidden="true" className={`${layer} z-[3]`}>
+        <div data-edge-effect="" className={screen}>
+          {Array.from({ length: 8 }, (_, i) => {
+            const style = { [i % 2 ? "right" : "left"]: `${((i * 3) % 5) - 3}%`, color: colors[i % colors.length], animationDuration: `${12 + ((i * 5) % 7)}s`, animationDelay: `${i * 1.7}s`, "--sway": `${(i % 2 ? -1 : 1) * 10}px` } as CSSProperties;
+            return <span key={i} className={`absolute inset-y-0 opacity-0 ${kind === "butterflies" ? "animate-effect-rise" : paths[kind]}`} style={style}>{shapes[kind](0)}</span>;
+          })}
+        </div>
+      </div>
+    </>
   );
 }

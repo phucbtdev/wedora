@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -87,6 +87,50 @@ function WindingPath({ items, theme, Marker, onAlt, edit }: StoryProps) {
   );
 }
 
+/** Bàn cờ gạch: ô hình và ô chữ đổi bên ở mỗi mốc. */
+function Checkerboard({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className={`-mx-2 border-2 wrap-break-word ${theme.timeline.line}`}>
+      {items.map((s, i) => (
+        <li key={s.id} className={`grid ${i % 2 ? "grid-cols-[minmax(0,1fr)_84px]" : "grid-cols-[84px_minmax(0,1fr)]"} ${i ? `border-t-2 ${theme.timeline.line}` : ""}`}>
+          <span aria-hidden="true" className={`grid place-items-center ${onAlt ? theme.page : theme.alt} ${i % 2 ? "order-last" : ""}`}><span className="scale-[1.6]"><Marker /></span></span>
+          <div className={`px-4 py-5 ${onAlt ? theme.alt : theme.page}`}><div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Những tấm bưu thiếp đặt nghiêng, chồng nhẹ lên nhau. */
+function TiltedCards({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-5 wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className={`reveal ${i % 2 ? "pl-8" : "pr-8"}`}>
+          <div className={`relative rounded-2xl px-5 py-5 shadow-lg ${i % 2 ? "rotate-[1.6deg] pl-14" : "-rotate-[1.6deg] pr-14"} ${onAlt ? theme.page : theme.alt}`}>
+            <Mark Marker={Marker} className={`absolute top-4 ${i % 2 ? "left-3" : "right-3"}`} />
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Mục lục tạp chí: số thứ tự lớn bên trái, kẻ ngang giữa các mốc. */
+function NumberedList({ items, theme, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className={`grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 border-t py-6 ${theme.timeline.line}`}>
+          <span aria-hidden="true" className={`text-[64px] leading-[0.85] ${theme.heading} ${onAlt ? theme.altAccent : theme.accent}`}>{i + 1}</span>
+          <div className="reveal"><Milestone item={s} theme={theme} accent="" edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 type ScheduleProps = Look & { event: WeddingEvent; /** Thứ tự tạm giữ khi đang chọn giờ */ order?: string[] };
 
 /** Các mốc giờ của một lễ. Lễ không có mốc nào thì không hiện. */
@@ -97,8 +141,8 @@ export function EventSchedule({ event, theme, Marker, order, edit }: SchedulePro
   const slot = (id: string, field: "time" | "title", value: string): ReactNode =>
     field === "time" ? text({ item: "schedule", eventId: event.id, id, field }, value) : text({ item: "schedule", eventId: event.id, id, field }, value);
   return (
-    <div className="mt-7">
-      <h3 className={`text-[22px] leading-tight wrap-break-word ${theme.heading} ${theme.accent}`}>{event.name.trim() || "Lễ cưới"}</h3>
+    <div className={`mt-6 ${theme.schedule}`}>
+      <h3 className={`text-2xl leading-tight wrap-break-word ${theme.heading} ${theme.accent}`}>{event.name.trim() || "Lễ cưới"}</h3>
       {event.date && <p className="mb-4 text-base">Ngày {shortDate(event.date)}</p>}
       <ol>
         {items.map((s) => (

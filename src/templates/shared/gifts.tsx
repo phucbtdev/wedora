@@ -5,12 +5,12 @@ import { plainText, type EditText } from "./edit-text";
 const owned = (what: string, owner: string) => (owner.trim() ? `${what} của ${owner}` : what);
 
 /** Ẩn sau một lần bấm, để số tài khoản không lộ khi khách chỉ lướt thiệp hay chụp màn hình. */
-export function Gifts({ items, edit }: { items: Gift[]; edit?: EditText }) {
+export function Gifts({ items, buttonShape, edit }: { items: Gift[]; buttonShape: string; edit?: EditText }) {
   const text = edit ?? plainText;
   const hasQr = items.some((g) => g.qr);
   return (
     <details>
-      <summary className="mx-auto flex min-h-12 w-fit items-center rounded border border-current px-6">{hasQr ? "Xem mã QR mừng cưới" : "Xem thông tin chuyển khoản"}</summary>
+      <summary className={`mx-auto flex min-h-12 w-fit items-center border border-current px-6 ${buttonShape}`}>{hasQr ? "Xem mã QR mừng cưới" : "Xem thông tin chuyển khoản"}</summary>
       {hasQr && <p className="mt-6 text-base">Nhấn giữ mã QR để lưu ảnh, rồi mở ứng dụng ngân hàng và chọn quét từ ảnh.</p>}
       <ul className="mt-6 flex flex-col gap-9">
         {items.map((g) => (

@@ -53,7 +53,7 @@ test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", as
   await saved();
   await page.goto("/tao-thiep/xem");
   await expect(invitation(page)).toContainText("Lễ và tiệc");
-  await expect(invitation(page).locator("audio, [data-cover-effect], [data-opening]")).toHaveCount(0);
+  await expect(invitation(page).locator("audio, [data-cover-effect], [data-edge-effect], [data-opening]")).toHaveCount(0);
   await expect(invitation(page)).not.toHaveAttribute("data-reveal");
 });
 
@@ -61,7 +61,13 @@ test("mỗi mẫu có hiệu ứng riêng; chữ không bao giờ bị mờ; gi�
   for (const { id, effect } of templateList) {
     await page.goto(`/mau-thiep/${id}`);
     await openCard(page);
-    await expect(invitation(page).locator(`[data-cover-effect=${effect}]`)).toBeVisible();
+    const layer = invitation(page).locator(`[data-cover-effect=${effect}]`);
+    await expect(layer).toBeInViewport();
+    // Hiệu ứng đi theo khách tới cuối thiệp, và nằm dưới chữ.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect(layer).toBeInViewport();
+    expect(await layer.evaluate((el) => el.getAnimations({ subtree: true }).every((a) => Number.isFinite(a.effect!.getComputedTiming().endTime)))).toBe(true);
+    expect(await layer.evaluate((el) => Number(getComputedStyle(el.parentElement!).zIndex) < Number(getComputedStyle(document.querySelector("article footer p")!.parentElement!).zIndex))).toBe(true);
   }
   const items = invitation(page).locator(".reveal");
   // Safari từng giữ hiệu ứng ở điểm đầu, nên cả chữ chưa cuộn tới cũng phải rõ.
