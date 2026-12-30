@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, ExternalLink, FileSpreadsheet, Pencil, RefreshCw } from "lucide-react";
+import { Bell, Ellipsis, ExternalLink, FileSpreadsheet, Pencil, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -25,6 +25,7 @@ export function ResponsesMenu({ weddingId, onReload, onDownload }: { weddingId: 
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Việc khác" onClosed={() => trigger.current?.focus({ preventScroll: true })}>
         <GroupedList>
           <li><button type="button" className={rowAction} onClick={closeThen(onReload)}><ActionRow color="blue" icon={<RefreshCw />}>Tải câu trả lời mới</ActionRow></button></li>
+          <li><Link href="/dang-nhap#thong-bao" className={rowAction}><ActionRow color="gold" icon={<Bell />} chevron>Báo tin mới trên máy này</ActionRow></Link></li>
           {onDownload && <li><button type="button" className={rowAction} onClick={closeThen(onDownload)}><ActionRow color="green" icon={<FileSpreadsheet />}>Tải file cho Excel</ActionRow></button></li>}
         </GroupedList>
         <GroupedList>

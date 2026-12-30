@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
-import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
+import { signOutHere } from "@/features/push/device";
+import { changeVisibility, loadPublished, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
 import { LockedNotice } from "@/features/publish/locked-notice";
 import { ShareLink } from "@/features/publish/share-link";
@@ -101,7 +102,7 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
       onClose={onClose}
       onPublished={(published) => update(withWedding(account, published))}
       onReload={() => setAttempt((n) => n + 1)}
-      onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
+      onSignOut={async () => { await signOutHere(); update({ state: "signed-out" }); }}
     />
   );
 }

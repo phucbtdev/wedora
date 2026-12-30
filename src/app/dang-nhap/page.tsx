@@ -5,7 +5,7 @@ import { CoupleTabBar } from "@/features/publish/couple-tab-bar";
 import { returnPath } from "@/lib/sign-in";
 import { AccountPanel } from "@/features/publish/account-panel";
 
-export const metadata: Metadata = { title: "Tài khoản", robots: { index: false } };
+export const metadata: Metadata = { title: "Tài khoản", robots: { index: false }, manifest: "/manifest.webmanifest" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ loi?: string; tiep?: string | string[] }> }) {
   const { loi, tiep } = await searchParams;

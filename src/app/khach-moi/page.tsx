@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { CoupleTabBar } from "@/features/publish/couple-tab-bar";
 import { ResponsesPanel } from "@/features/rsvp/responses-panel";
 
-export const metadata: Metadata = { title: "Khách mời", robots: { index: false } };
+export const metadata: Metadata = { title: "Khách mời", robots: { index: false }, manifest: "/manifest.webmanifest" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ thiep?: string | string[] }> }) {
   const { thiep } = await searchParams;

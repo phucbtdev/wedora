@@ -8,7 +8,7 @@ export const newsOf = ({ news }: Pick<PublishedWedding, "news">) => news.answers
 export const totalNews = (account: SignedIn) => account.weddings.reduce((n, w) => n + newsOf(w), 0);
 
 /** Có nhiều thiệp thì vào thẳng thiệp đang có tin mới, để số báo ở menu và trang mở ra khớp nhau. */
-export function guestsHref(account: SignedIn) {
+export function guestsHref(account: Pick<SignedIn, "weddings">) {
   const fresh = account.weddings.length > 1 && account.weddings.find((w) => newsOf(w) > 0);
   return fresh ? `/khach-moi?thiep=${fresh.weddingId}` : "/khach-moi";
 }

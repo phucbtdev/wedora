@@ -1,9 +1,11 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { addressOf } from "@/features/guests/guests";
 import { findGuest } from "@/features/guests/repository";
 import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
+import { pushNews } from "@/features/push/repository";
 import { clientHash } from "@/lib/client-hash";
 import { currentUser } from "@/lib/supabase/user";
 import type { PublicWish } from "./limits";
@@ -33,6 +35,7 @@ export async function sendWish(slug: unknown, code: unknown, input: unknown): Pr
   const result = await saveWish(invitation.weddingId, await clientHash("wish"), signed);
   if (result === "rate_limited") return fail("Có quá nhiều lời chúc gửi từ mạng này. Hãy thử lại sau 10 phút.");
   if (result === "full" || result === "not_found") return fail(closed);
+  after(() => pushNews(invitation.weddingId));
   return { ok: true, shown: result === "shown", wish: signed };
 }
 

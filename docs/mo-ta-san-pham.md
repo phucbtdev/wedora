@@ -153,7 +153,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (ghi tên trên link chung):** cặp đôi bật **Hỏi tên khách khi mở thiệp** ở mục **Nhạc và hiệu ứng** (mặc định tắt) thì màn mở có ô hỏi tên, khách không bắt buộc ghi. Ghi tên thì thiệp hiện "Thân gửi…" và điền sẵn tên khi trả lời. Tên chỉ nhớ trên máy của khách; cặp đôi chỉ thấy khi khách gửi câu trả lời. Tắt màn mở thì không có ô này.
 - Câu trả lời từ link chung nằm ở mục **chưa đối chiếu**, cặp đôi ghép với khách hoặc bỏ ghép.
 - **Đã làm (báo tin mới):** số câu trả lời và lời chúc chưa xem hiện ở ảnh đại diện, menu tài khoản, thanh tab, trang Tài khoản và Quản lý thiệp. Bấm Khách mời thì mở đúng thiệp và đúng mục có tin, dòng mới có nhãn **Mới**. Mở mục nào thì mục đó tính là đã xem. Khách sửa câu trả lời thì báo lại; cặp đôi tự ghi giúp khách thì không.
-- **Chưa làm:** báo ra ngoài Wedora (thông báo trên điện thoại hoặc email).
+- **Đã làm (thông báo đẩy):** công tắc **Báo tin mới trên máy này** ở trang Tài khoản, bật riêng cho từng máy, tối đa 10 máy mỗi tài khoản. Khách trả lời, sửa câu trả lời hoặc gửi lời chúc thì máy hiện số tin chưa xem, không ghi tên khách; thông báo mới thay thông báo cũ. iPhone phải thêm Wedora vào màn hình chính trước, trang có hướng dẫn. Đăng xuất thì máy đó thôi báo.
+- **Chưa làm:** báo qua email.
 
 ### 6.6 Tổng quan
 
