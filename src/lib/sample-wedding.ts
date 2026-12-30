@@ -20,6 +20,7 @@ export const sampleWedding: WeddingContent = {
   music: "auto",
   effects: true,
   opening: true,
+  askName: false,
   photos: [],
   gifts: [],
   rsvp: { deadline: "" },

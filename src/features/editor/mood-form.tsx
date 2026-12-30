@@ -41,6 +41,12 @@ export function MoodForm({ content, templateId, library }: { content: WeddingCon
       {content.effects && content.opening && (
         <p className="text-sm text-muted-foreground">Mỗi lần vào link, khách bấm Mở thiệp thì thiệp mở ra và nhạc phát. <Link href="/tao-thiep/xem" className="font-medium text-foreground underline underline-offset-4">Xem thử như khách</Link></p>
       )}
+      {content.effects && content.opening && (
+        <div>
+          <SwitchRow checked={content.askName} onChange={(e) => { const askName = e.target.checked; setContent((c) => ({ ...c, askName })); }}>Hỏi tên khách khi mở thiệp</SwitchRow>
+          <p className="text-sm text-muted-foreground">Khách mở link chung được ghi tên mình nếu muốn, và thiệp hiện &quot;Thân gửi&quot; kèm tên đó. Link riêng đã có sẵn tên nên không hỏi.</p>
+        </div>
+      )}
     </>
   );
 }

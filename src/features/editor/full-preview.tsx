@@ -22,7 +22,7 @@ export function FullPreview({ library }: { library: MusicLibrary }) {
         {status === "loading" ? (
           <><p role="status" className="sr-only">Đang mở thiệp…</p><LogoLoader /></>
         ) : (
-          <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} music={trackOf(library, template, draft.content.music)?.src ?? null} opening wishes={WishSection({ content: draft.content, theme: template.theme })} rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
+          <div className="mx-auto max-w-[480px]"><Invitation template={template} content={draft.content} music={trackOf(library, template, draft.content.music)?.src ?? null} opening nameScope="xem-thu" wishes={WishSection({ content: draft.content, theme: template.theme })} rsvp={RsvpSection({ content: draft.content, theme: template.theme })} /></div>
         )}
       </main>
     </>

@@ -69,7 +69,7 @@ Ví dụ:
 
 | Link | Dùng khi | Khác nhau |
 |---|---|---|
-| **Chung** | Gửi nhóm, đăng công khai | Khách tự ghi tên ở màn mở nếu muốn, thiệp gọi theo tên đó |
+| **Chung** | Gửi nhóm, đăng công khai | Mời chung; cặp đôi bật được ô để khách tự ghi tên, thiệp gọi theo tên đó |
 | **Riêng từng khách** | Mời đích danh | Có tên khách; phản hồi tự khớp với danh sách |
 
 ### Hệ quả cần biết
@@ -150,7 +150,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách chỉ thấy lời chúc đang hiện, mới nhất trước, mỗi lần 10 lời.
 - **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang Khách mời (`/khach-moi`) có tổng số người từng lễ theo bên, lọc theo câu trả lời và theo nhà, bấm vào khách để xem chi tiết, xoá có hoàn tác và tải file CSV mở bằng Excel.
 - **Đã làm (link riêng):** thiệp hiện tên khách ở màn mở và trên lời mời. Khách không phải nhập tên và chọn bên, số người không vượt mức được mời, câu trả lời lưu ở máy chủ nên mở trên máy nào cũng thấy và sửa được. Mã sai hoặc đã đổi thì thiệp hiện như link chung.
-- **Đã làm (ghi tên trên link chung):** màn mở có ô hỏi tên, không bắt buộc. Ghi tên thì thiệp hiện "Thân gửi…" và điền sẵn tên khi trả lời. Tên chỉ nhớ trên máy của khách; cặp đôi chỉ thấy khi khách gửi câu trả lời. Tắt màn mở thì không có ô này.
+- **Đã làm (ghi tên trên link chung):** cặp đôi bật **Hỏi tên khách khi mở thiệp** ở mục **Nhạc và hiệu ứng** (mặc định tắt) thì màn mở có ô hỏi tên, khách không bắt buộc ghi. Ghi tên thì thiệp hiện "Thân gửi…" và điền sẵn tên khi trả lời. Tên chỉ nhớ trên máy của khách; cặp đôi chỉ thấy khi khách gửi câu trả lời. Tắt màn mở thì không có ô này.
 - Câu trả lời từ link chung nằm ở mục **chưa đối chiếu**, cặp đôi ghép với khách hoặc bỏ ghép.
 - **Chưa làm:** thông báo khi có câu trả lời hoặc lời chúc mới.
 

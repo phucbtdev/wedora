@@ -218,7 +218,7 @@ test.describe("màn mở thiệp", () => {
 test.describe("link chung, khách tự ghi tên", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   test("thiệp gọi tên, điền sẵn khi trả lời, nhớ cho lần sau; bỏ trống vẫn mở được", async ({ page, browser }) => {
-    const w = await publishWedding();
+    const w = await publishWedding({ askName: true });
     await page.goto(`/${w.slug}`);
     const opening = page.locator("[data-opening]");
     const box = opening.getByLabel(/Bạn tên gì/);
@@ -251,8 +251,27 @@ test.describe("link chung, khách tự ghi tên", () => {
     await blocked.getByRole("button", { name: "Mở thiệp" }).click();
     await expect(blocked.getByRole("strong").filter({ hasText: "Lan" })).toBeVisible();
   });
-  test("màn hình thấp vẫn thấy trọn nút mở ở cả ba mẫu", async ({ page }) => {
+  test("mặc định không hỏi tên; bật trong trình sửa thì bản xem thử hỏi và gọi tên", async ({ page }) => {
     const w = await publishWedding();
+    await page.goto(`/${w.slug}`);
+    const opening = page.locator("[data-opening]");
+    await expect(opening.getByRole("button", { name: "Mở thiệp" })).toBeVisible();
+    await expect(opening.getByRole("textbox")).toHaveCount(0);
+
+    await page.goto("/tao-thiep");
+    const mood = page.locator("#phan-mood");
+    await mood.locator("summary").click();
+    const ask = mood.getByRole("checkbox", { name: "Hỏi tên khách khi mở thiệp" });
+    await expect(ask).not.toBeChecked();
+    await ask.click();
+    await expect(ask).toBeChecked();
+    await mood.getByRole("link", { name: "Xem thử như khách" }).click();
+    await opening.getByLabel(/Bạn tên gì/).fill("Lan");
+    await opening.getByRole("button", { name: "Mở thiệp" }).click();
+    await expect(page.getByRole("strong").filter({ hasText: "Lan" })).toBeVisible();
+  });
+  test("màn hình thấp vẫn thấy trọn nút mở ở cả ba mẫu", async ({ page }) => {
+    const w = await publishWedding({ askName: true });
     await page.setViewportSize({ width: 360, height: 620 });
     for (const template_id of ["song-hy", "ruou-vang", "vuon-som"]) {
       await w.admin.from("weddings").update({ template_id }).eq("id", w.id).throwOnError();

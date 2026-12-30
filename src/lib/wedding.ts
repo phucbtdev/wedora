@@ -77,6 +77,8 @@ export const weddingContentSchema = z.object({
   effects: z.boolean().default(true),
   /** Màn mở thiệp; chỉ hiện khi `effects` cũng bật. */
   opening: z.boolean().default(true),
+  /** Hỏi tên khách ở màn mở thiệp của link chung. */
+  askName: z.boolean().default(false),
   hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "wishes", "gifts"])).max(7),
 });
 
