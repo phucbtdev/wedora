@@ -214,3 +214,50 @@ test.describe("màn mở thiệp", () => {
     await expect(opening).toBeHidden();
   });
 });
+
+test.describe("link chung, khách tự ghi tên", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("thiệp gọi tên, điền sẵn khi trả lời, nhớ cho lần sau; bỏ trống vẫn mở được", async ({ page, browser }) => {
+    const w = await publishWedding();
+    await page.goto(`/${w.slug}`);
+    const opening = page.locator("[data-opening]");
+    const box = opening.getByLabel(/Bạn tên gì/);
+    await expect(opening.getByRole("button", { name: "Mở thiệp" })).toBeInViewport({ ratio: 1 });
+    await box.fill("  Đặng Thuỷ <b>Tiên</b> ");
+    await box.press("Enter");
+    await expect(opening).toBeHidden();
+    await expect(page.getByRole("strong").filter({ hasText: "Đặng Thuỷ <b>Tiên</b>" })).toBeVisible();
+    await expect(page.getByLabel("Tên của bạn")).toHaveValue("Đặng Thuỷ <b>Tiên</b>");
+
+    await page.reload();
+    await expect(box).toHaveValue("Đặng Thuỷ <b>Tiên</b>");
+    await box.fill("");
+    await opening.getByRole("button", { name: "Mở thiệp" }).click();
+    await expect(opening).toBeHidden();
+    await expect(page.getByText("Thân gửi")).toHaveCount(0);
+    await expect(page.getByLabel("Tên của bạn")).toHaveValue("");
+
+    // Link riêng đã có tên nên không hỏi, và không lấy tên người khác vừa ghi trên cùng máy.
+    const g = await addGuest(w);
+    await page.goto(`/${w.slug}?k=${g.code}`);
+    await expect(opening.getByText("Bác Hùng và gia đình")).toBeVisible();
+    await expect(box).toHaveCount(0);
+
+    // Trình duyệt chặn lưu trữ thì vẫn gọi tên được.
+    const blocked = await (await browser.newContext()).newPage();
+    await blocked.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("chặn"); } }));
+    await blocked.goto(`/${w.slug}`);
+    await blocked.getByLabel(/Bạn tên gì/).fill("Lan");
+    await blocked.getByRole("button", { name: "Mở thiệp" }).click();
+    await expect(blocked.getByRole("strong").filter({ hasText: "Lan" })).toBeVisible();
+  });
+  test("màn hình thấp vẫn thấy trọn nút mở ở cả ba mẫu", async ({ page }) => {
+    const w = await publishWedding();
+    await page.setViewportSize({ width: 360, height: 620 });
+    for (const template_id of ["song-hy", "ruou-vang", "vuon-som"]) {
+      await w.admin.from("weddings").update({ template_id }).eq("id", w.id).throwOnError();
+      await page.goto(`/${w.slug}`);
+      await expect(page.getByRole("button", { name: "Mở thiệp" }), template_id).toBeInViewport({ ratio: 1 });
+    }
+  });
+});

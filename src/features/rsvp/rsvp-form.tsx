@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
+import { saveGuestName, useGuestName } from "@/lib/guest-name";
 import { randomId } from "@/lib/random-id";
 import { submitGuestRsvp, submitRsvp } from "./actions";
 import { MAX_PARTY } from "./limits";
@@ -69,6 +70,8 @@ function Choice({ name, value, type = "radio", checked, onChange, children }: { 
 /** `onDone` nhận câu trả lời vừa gửi, hoặc không nhận gì khi khách giữ câu trả lời cũ. */
 function AnswerForm({ events, buttonClass, target, guest, saved, onDone }: Props & { saved: RsvpReply & Partial<RsvpAnswer> | null; onDone: (sent?: RsvpReply) => void }) {
   const id = useId();
+  // Tên khách đã ghi ở màn mở thiệp.
+  const written = useGuestName(target && !guest ? target.weddingId : undefined);
   const form = useRef<HTMLFormElement>(null);
   // Giữ nguyên mã qua các lần thử lại, để mạng chập chờn không tạo hai câu trả lời.
   const pendingId = useRef(saved?.id ?? "");
@@ -108,7 +111,10 @@ function AnswerForm({ events, buttonClass, target, guest, saved, onDone }: Props
         const answer = !guest && side ? { ...reply, id: pendingId.current, guestName, side } : null;
         const result = guest ? await submitGuestRsvp(target.slug, guest.code, reply) : await submitRsvp(target.slug, answer);
         if (!result.ok) return setError({ at: "form", message: result.message });
-        if (answer) saveAnswer(target.weddingId, answer);
+        if (answer) {
+          saveAnswer(target.weddingId, answer);
+          saveGuestName(target.weddingId, guestName);
+        }
         onDone(reply);
       } catch {
         setError({ at: "form", message: "Chưa gửi được. Hãy kiểm tra mạng rồi bấm gửi lại; nội dung vẫn còn đây." });
@@ -120,7 +126,7 @@ function AnswerForm({ events, buttonClass, target, guest, saved, onDone }: Props
     <form ref={form} onSubmit={submit} noValidate className="flex flex-col gap-6 [&_:focus-visible]:outline-current">
       {!guest && <><div>
         <label htmlFor={`${id}-guest`} className="mb-1.5 block font-semibold">Tên của bạn</label>
-        <input id={`${id}-guest`} name="guestName" defaultValue={saved?.guestName} maxLength={80} autoComplete="name" aria-invalid={error?.at === "name" || undefined} aria-describedby={error?.at === "name" ? `${id}-name` : undefined} className={`${field} h-12`} />
+        <input id={`${id}-guest`} key={written} name="guestName" defaultValue={saved?.guestName ?? written} maxLength={80} autoComplete="name" aria-invalid={error?.at === "name" || undefined} aria-describedby={error?.at === "name" ? `${id}-name` : undefined} className={`${field} h-12`} />
         {errorAt("name")}
       </div>
       <fieldset className="min-w-0">
