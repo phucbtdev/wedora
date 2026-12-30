@@ -8,7 +8,7 @@ import { fold } from "@/lib/fold";
 import { eventHosts } from "@/lib/wedding-view";
 import { matchAnswer } from "./actions";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = { weddingId: string; response: RsvpResponse; /** Khách chưa có câu trả lời */ waiting: Guest[]; onReload: () => Promise<void> };
 

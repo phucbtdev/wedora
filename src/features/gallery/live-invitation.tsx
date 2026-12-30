@@ -2,7 +2,8 @@
 
 import { useSampleContent } from "@/components/couple-names";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
-import { withDemo } from "@/lib/demo-wedding";
+import { WishSection } from "@/features/wishes/wish-section";
+import { demoWishes, withDemo } from "@/lib/demo-wedding";
 import { templates } from "@/templates";
 import { Invitation } from "@/templates/invitation";
 
@@ -10,5 +11,5 @@ import { Invitation } from "@/templates/invitation";
 export function LiveInvitation({ templateId, music }: { templateId: string; music: string }) {
   const content = withDemo(useSampleContent(), templateId);
   const template = templates.find((t) => t.id === templateId);
-  return template ? <Invitation template={template} content={content} music={music} opening rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
+  return template ? <Invitation template={template} content={content} music={music} opening wishes={WishSection({ content, theme: template.theme, wishes: demoWishes })} rsvp={RsvpSection({ content, theme: template.theme })} /> : null;
 }

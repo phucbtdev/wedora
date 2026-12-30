@@ -3,7 +3,7 @@ import type { EditorSection, Issue } from "./issues";
 
 export const sectionTitles: Record<EditorSection, string> = {
   cover: "Ảnh bìa", couple: "Hai bạn", events: "Lễ và tiệc", schedule: "Lịch trình", families: "Gia đình hai bên", invitation: "Lời mời",
-  photos: "Album", story: "Chuyện tình yêu", gifts: "Mừng cưới", rsvp: "Xác nhận tham dự", mood: "Nhạc và hiệu ứng",
+  photos: "Album", story: "Chuyện tình yêu", gifts: "Mừng cưới", rsvp: "Xác nhận tham dự", wishes: "Lời chúc", mood: "Nhạc và hiệu ứng",
 };
 const total = Object.keys(sectionTitles).length;
 

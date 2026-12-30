@@ -7,6 +7,7 @@ import { UndoToast } from "@/components/undo-toast";
 import { Button } from "@/components/ui/button";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WishPanel } from "@/features/wishes/wish-panel";
 import { GuestPanel } from "@/features/guests/guest-panel";
 import { matchGuests } from "@/features/guests/guests";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
@@ -82,7 +83,8 @@ function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onRel
   // Ghép lại ở đây vì khách vừa sửa hay xoá thì câu trả lời phải đổi theo.
   const responses = matchGuests(data.responses, guests);
   // Đã có câu trả lời mà chưa lập danh sách thì xem câu trả lời trước; còn lại thì lập danh sách là việc nên làm.
-  const [tab, setTab] = useState<"guests" | "answers">(guests.length === 0 && responses.length > 0 ? "answers" : "guests");
+  const [tab, setTab] = useState<"guests" | "answers" | "wishes">(guests.length === 0 && responses.length > 0 ? "answers" : "guests");
+  const waiting = data.wishes.wishes.filter((w) => !w.shown).length;
   const [removed, setRemoved] = useState<RsvpResponse | null>(null);
   const [error, setError] = useState("");
 
@@ -104,12 +106,17 @@ function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onRel
     <>
       <Title><ResponsesMenu weddingId={weddingId} onReload={onReload} onDownload={responses.length > 0 ? download : undefined} /></Title>
       <WeddingPicker weddingId={weddingId} />
-      <div role="group" aria-label="Phần đang xem" className={`mb-4 md:max-w-[360px] ${segmentedTrack}`}>
-        <button type="button" aria-pressed={tab === "guests"} onClick={() => setTab("guests")} className={segment}>Danh sách khách</button>
+      <div role="group" aria-label="Phần đang xem" className={`mb-4 md:max-w-[420px] ${segmentedTrack}`}>
+        <button type="button" aria-pressed={tab === "guests"} onClick={() => setTab("guests")} className={segment}>Danh sách</button>
         <button type="button" aria-pressed={tab === "answers"} onClick={() => setTab("answers")} className={segment}>Trả lời ({responses.length})</button>
+        <button type="button" aria-pressed={tab === "wishes"} aria-label={waiting > 0 ? `Lời chúc, có ${waiting} lời chưa hiện` : undefined} onClick={() => setTab("wishes")} className={segment}>
+          Lời chúc{waiting > 0 && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warning" />}
+        </button>
       </div>
       {error && <p role="alert" className="mb-4 rounded-3xl bg-background p-5 font-medium text-destructive">{error}</p>}
-      {tab === "guests" ? <GuestPanel weddingId={weddingId} guests={guests} limit={data.guestLimit} responses={responses} events={events} invite={invite} onReload={onRefresh} /> : <div className={columns}>
+      {tab === "wishes" && <WishPanel weddingId={weddingId} {...data.wishes} onReload={onRefresh} />}
+      {tab === "guests" && <GuestPanel weddingId={weddingId} guests={guests} limit={data.guestLimit} responses={responses} events={events} invite={invite} onReload={onRefresh} />}
+      {tab === "answers" && <div className={columns}>
         <ResponsesSummary weddingId={weddingId} responses={responses} totals={eventTotals(events, responses)} />
         {responses.length === 0 ? (
           <div className={notice}>

@@ -77,7 +77,7 @@ export const weddingContentSchema = z.object({
   effects: z.boolean().default(true),
   /** Màn mở thiệp; chỉ hiện khi `effects` cũng bật. */
   opening: z.boolean().default(true),
-  hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "gifts"])).max(6),
+  hidden: z.array(z.enum(["families", "schedule", "rsvp", "story", "photos", "wishes", "gifts"])).max(7),
 });
 
 const storedPhotoSchema = photoSchema.pick({ id: true, width: true, height: true }).extend({ key: z.uuid() });

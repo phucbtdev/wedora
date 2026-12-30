@@ -26,7 +26,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, Marker, guest, nameScope, rsvp, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; guest?: string; nameScope?: string; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
+export function InvitationBody({ content, theme, Marker, guest, nameScope, rsvp, wishes, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; guest?: string; nameScope?: string; rsvp?: ReactNode; wishes?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
@@ -91,6 +91,12 @@ export function InvitationBody({ content, theme, Marker, guest, nameScope, rsvp,
             );
           })}
           {album && <div className="col-span-2">{album.add}</div>}
+        </section>
+      )}
+      {wishes && (
+        <section className={`px-6 py-11 ${theme.page}`}>
+          <h2 className={`mb-4 ${title} ${theme.heading} ${theme.accent}`}>Lời chúc</h2>
+          {wishes}
         </section>
       )}
       {shown("gifts") && gifts.length > 0 && (

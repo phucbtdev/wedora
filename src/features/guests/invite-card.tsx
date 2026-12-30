@@ -7,7 +7,7 @@ import { useCopy, useShareData } from "@/features/publish/share-link";
 import { changeGuest } from "./actions";
 import { inviteText, type InviteInfo } from "./guests";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 /** Lời mời soạn sẵn kèm link riêng, và công tắc để cặp đôi tự đánh dấu đã gửi. */
 export function InviteCard({ weddingId, guest, invite, onReload }: { weddingId: string; guest: Guest; invite: InviteInfo; onReload: () => Promise<void> }) {

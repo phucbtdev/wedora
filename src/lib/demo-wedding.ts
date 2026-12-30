@@ -11,6 +11,12 @@ const demoStory: StoryItem[] = [
   { id: "cau-hon", when: "Tháng 12, 2026", title: "Lời cầu hôn", text: "Một buổi tối bình thường, một chiếc nhẫn, và cái gật đầu." },
 ];
 
+/** Chỉ hiện ở trang xem thử mẫu, không bao giờ vào bản nháp hay thiệp thật. */
+export const demoWishes = [
+  { id: "mau-1", author: "Cô Hạnh", message: "Chúc hai cháu trăm năm hạnh phúc, sớm có tin vui cho ông bà!" },
+  { id: "mau-2", author: "Nhóm bạn đại học", message: "Cuối cùng cũng chờ được ngày này. Hẹn gặp ở tiệc cưới nhé!" },
+];
+
 const steps: Record<string, [string, string][]> = {
   "vu-quy": [["08:30", "Đón họ nhà trai"], ["09:00", "Làm lễ gia tiên"], ["10:00", "Rước dâu"]],
   "thanh-hon": [["10:00", "Đón dâu về nhà trai"], ["10:30", "Lễ gia tiên và trao nhẫn"], ["11:00", "Hai họ chụp ảnh kỷ niệm"], ["11:30", "Dùng cơm thân mật"]],

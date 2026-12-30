@@ -5,6 +5,8 @@ import { findInvitation } from "@/features/publish/repository";
 import { ReportForm } from "@/features/reports/report-form";
 import { findGuestRsvp } from "@/features/rsvp/repository";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
+import { listShownWishes } from "@/features/wishes/repository";
+import { WishSection } from "@/features/wishes/wish-section";
 import { fullDate } from "@/lib/dates";
 import { trackOf } from "@/lib/music";
 import { getMusic } from "@/lib/supabase/music";
@@ -60,11 +62,18 @@ export default async function Page({ params, searchParams }: Props) {
     );
   }
   const guest = review ? null : await getGuest(invitation.weddingId, (await searchParams).k);
+  const board = invitation.content.hidden.includes("wishes")
+    ? undefined
+    : await listShownWishes(invitation.weddingId).catch((e: unknown) => {
+        // Thiếu lời chúc thì khách vẫn cần xem được ngày giờ và địa chỉ.
+        console.error("Không đọc được lời chúc", e);
+        return undefined;
+      });
   const template = findTemplate(invitation.templateId);
   return (
     <main className={`min-h-dvh ${template.theme.page}`}>
       {review && <p role="status" className="bg-background p-4 text-center font-medium text-foreground">Thiệp đang bị khoá, chỉ quản trị xem được.</p>}
-      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} music={trackOf(await getMusic(), template, invitation.content.music)?.src ?? null} opening={!review} guest={guest ? addressOf(guest) : undefined} nameScope={guest || review ? undefined : invitation.weddingId} report={review ? undefined : <ReportForm slug={invitation.slug} />} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: review ? undefined : { slug: invitation.slug, weddingId: invitation.weddingId }, guest: guest ? { code: guest.code, name: addressOf(guest), maxParty: guest.maxParty, reply: await savedReply(invitation.weddingId, guest.id) } : undefined })} /></div>
+      <div className="mx-auto max-w-[480px]"><Invitation template={template} content={invitation.content} music={trackOf(await getMusic(), template, invitation.content.music)?.src ?? null} opening={!review} guest={guest ? addressOf(guest) : undefined} nameScope={guest || review ? undefined : invitation.weddingId} report={review ? undefined : <ReportForm slug={invitation.slug} />} wishes={WishSection({ content: invitation.content, theme: template.theme, ...board, target: review ? undefined : { slug: invitation.slug, weddingId: invitation.weddingId, guest: guest ? { code: guest.code, name: addressOf(guest) } : undefined } })} rsvp={RsvpSection({ content: invitation.content, theme: template.theme, target: review ? undefined : { slug: invitation.slug, weddingId: invitation.weddingId }, guest: guest ? { code: guest.code, name: addressOf(guest), maxParty: guest.maxParty, reply: await savedReply(invitation.weddingId, guest.id) } : undefined })} /></div>
     </main>
   );
 }

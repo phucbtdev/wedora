@@ -96,7 +96,7 @@ Từ dùng thống nhất:
 - Mã trong link khách mời phải ngẫu nhiên, không đoán được; không dùng số thứ tự hay số điện thoại.
 - Dữ liệu riêng của một khách không được nằm trong phần trang lưu cache dùng chung.
 - Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
-- Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi.
+- Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi. Lời chúc chưa được cặp đôi cho hiện thì không được gửi về máy của khách khác.
 - Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
 - Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả.
 - Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.

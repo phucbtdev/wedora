@@ -13,7 +13,7 @@ import { GuestSheet } from "./guest-sheet";
 import { statusOf, type InviteInfo } from "./guests";
 import { PasteForm } from "./paste-form";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = { weddingId: string; guests: Guest[]; limit: number; responses: RsvpResponse[]; events: { id: string; name: string }[]; invite: InviteInfo; onReload: () => Promise<void> };
 

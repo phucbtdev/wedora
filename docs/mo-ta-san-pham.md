@@ -144,12 +144,15 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách chọn **những lễ mình sẽ đến**, số người và ghi chú món ăn; hoặc báo không đến được.
 - Khách có link riêng sửa được câu trả lời đến hạn cặp đôi đặt.
 - Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
-- Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
+- Khách viết lời chúc ngay trên thiệp, tối đa 500 ký tự, không cần tài khoản. Mở bằng link riêng thì ký bằng tên trong danh sách khách.
+- Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt bằng công tắc **Tự hiện lời chúc mới**, có hiệu lực ngay.
+- Cặp đôi xem, cho hiện, ẩn và xoá (hoàn tác được) lời chúc ở trang Khách mời, mục **Lời chúc**. Cả phần này ẩn được trong trình sửa; khi ẩn, máy chủ cũng không nhận lời chúc.
+- Khách chỉ thấy lời chúc đang hiện, mới nhất trước, mỗi lần 10 lời.
 - **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang Khách mời (`/khach-moi`) có tổng số người từng lễ theo bên, lọc theo câu trả lời và theo nhà, bấm vào khách để xem chi tiết, xoá có hoàn tác và tải file CSV mở bằng Excel.
 - **Đã làm (link riêng):** thiệp hiện tên khách ở màn mở và trên lời mời. Khách không phải nhập tên và chọn bên, số người không vượt mức được mời, câu trả lời lưu ở máy chủ nên mở trên máy nào cũng thấy và sửa được. Mã sai hoặc đã đổi thì thiệp hiện như link chung.
 - **Đã làm (ghi tên trên link chung):** màn mở có ô hỏi tên, không bắt buộc. Ghi tên thì thiệp hiện "Thân gửi…" và điền sẵn tên khi trả lời. Tên chỉ nhớ trên máy của khách; cặp đôi chỉ thấy khi khách gửi câu trả lời. Tắt màn mở thì không có ô này.
 - Câu trả lời từ link chung nằm ở mục **chưa đối chiếu**, cặp đôi ghép với khách hoặc bỏ ghép.
-- **Chưa làm:** thông báo khi có câu trả lời mới, lời chúc.
+- **Chưa làm:** thông báo khi có câu trả lời hoặc lời chúc mới.
 
 ### 6.6 Tổng quan
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
+import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MessageCircleHeart, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/logo";
@@ -16,10 +16,12 @@ import { isDemoPhoto } from "@/lib/demo-wedding";
 import { trackOf, type MusicLibrary } from "@/lib/music";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { RsvpSection } from "@/features/rsvp/rsvp-section";
+import { WishSection } from "@/features/wishes/wish-section";
 import { findTemplate } from "@/templates";
 import type { CatalogItem } from "@/templates/catalog";
 import { Invitation } from "@/templates/invitation";
 import { GiftsForm } from "./gifts-form";
+import { WishSettings } from "./wish-settings";
 import { CoupleForm, EventsForm, FamiliesForm, InvitationForm, RsvpSettingsForm } from "./content-forms";
 import { CoverPhotoButton, CoverPhotoForm } from "./cover-photo-form";
 import { newDraft } from "./draft";
@@ -133,6 +135,7 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
             </SectionGroup>
             <SectionGroup title="Tuỳ chọn">
               <Section icon={<UserCheck />} id="rsvp" summary={content.rsvp.deadline ? `Hạn ${shortDate(content.rsvp.deadline)}` : "Đang nhận"} {...section}><RsvpSettingsForm content={content} /></Section>
+              <Section icon={<MessageCircleHeart />} id="wishes" summary="Đang nhận" {...section}><WishSettings published={Boolean(draft.published)} /></Section>
               <Section icon={<Gift />} id="gifts" summary={content.gifts.length ? `${content.gifts.length} tài khoản` : "Chưa thêm"} {...section}><GiftsForm content={content} /></Section>
               <Section icon={<Music />} id="mood" summary={content.music === "auto" ? "Theo mẫu" : (track?.name ?? "Không có nhạc")} {...section}><MoodForm library={library} content={content} templateId={draft.templateId} /></Section>
             </SectionGroup>
@@ -152,7 +155,7 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
         <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[61px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-61px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
           <p className="mx-auto max-w-[480px] px-5 pt-1 pb-3 text-sm text-muted-foreground lg:w-[390px] lg:px-0 lg:pt-0 lg:text-center">Bấm vào chữ hoặc ảnh để sửa ngay trên thiệp.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
-            <Invitation music={track?.src ?? null} template={template} content={content} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
+            <Invitation music={track?.src ?? null} template={template} content={content} wishes={WishSection({ content, theme: template.theme })} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>

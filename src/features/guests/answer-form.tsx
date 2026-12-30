@@ -7,7 +7,7 @@ import { MAX_PARTY } from "@/features/rsvp/limits";
 import type { RsvpResponse } from "@/features/rsvp/schema";
 import { answerForGuest } from "./actions";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = { weddingId: string; guest: Guest; response: RsvpResponse | undefined; events: { id: string; name: string }[]; onReload: () => Promise<void>; onDone: () => void };
 

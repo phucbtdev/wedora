@@ -9,7 +9,7 @@ import { addGuests } from "./actions";
 import { addressOf } from "./guests";
 import { parseGuests } from "./parse-guests";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = { weddingId: string; guests: Guest[]; onReload: () => Promise<void>; onDone: () => void };
 

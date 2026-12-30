@@ -5,6 +5,8 @@ import { GUEST_LIMIT, type InviteInfo } from "@/features/guests/guests";
 import { findGuest, listGuests } from "@/features/guests/repository";
 import type { Guest } from "@/features/guests/schema";
 import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
+import type { Wish } from "@/features/wishes/limits";
+import { readWishes } from "@/features/wishes/repository";
 import { clientHash } from "@/lib/client-hash";
 import { todayInVietnam } from "@/lib/dates";
 import { rsvpStatus } from "@/lib/rsvp-status";
@@ -59,7 +61,7 @@ export async function submitGuestRsvp(slug: unknown, code: unknown, input: unkno
 
 export type ResponsesResult =
   | { state: "unavailable" | "signed-out" | "unpublished" }
-  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; guestLimit: number; invite: InviteInfo };
+  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; guestLimit: number; wishes: { wishes: Wish[]; auto: boolean; /** Phần lời chúc có trên thiệp */ open: boolean }; invite: InviteInfo };
 
 export async function getResponses(weddingId?: unknown): Promise<ResponsesResult> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -70,13 +72,14 @@ export async function getResponses(weddingId?: unknown): Promise<ResponsesResult
   const wedding = (id && (await findOwnedWedding(user.id, id))) || (await findOwnedWedding(user.id));
   if (!wedding || wedding.revision === 0 || !wedding.slug) return { state: "unpublished" };
   const content = publishedContentSchema.parse(wedding.content);
-  const [guests, responses] = await Promise.all([listGuests(wedding.id), listRsvps(wedding.id)]);
+  const [guests, responses, wishes] = await Promise.all([listGuests(wedding.id), listRsvps(wedding.id), readWishes(wedding.id)]);
   return {
     state: "ready",
     weddingId: wedding.id,
     events: sortedEvents(content.events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })),
     responses,
     guests,
+    wishes: { ...wishes, open: !content.hidden.includes("wishes") },
     guestLimit: isAdmin(user) ? GUEST_LIMIT.unlimited : GUEST_LIMIT.free,
     invite: { slug: wedding.slug, visible: wedding.is_visible && !wedding.locked_reason, couple: coverNames(content).join(" và "), date: content.date, deadline: rsvpStatus(content, todayInVietnam()) === "open" ? content.rsvp.deadline : "" },
   };

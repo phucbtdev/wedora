@@ -14,7 +14,7 @@ import { GuestForm } from "./guest-form";
 import { addressOf, guestPath, type InviteInfo } from "./guests";
 import { InviteCard } from "./invite-card";
 import type { Guest } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = {
   weddingId: string; guest: Guest; response: RsvpResponse | undefined; events: { id: string; name: string }[]; invite: InviteInfo;

@@ -9,7 +9,7 @@ import { eventHosts } from "@/lib/wedding-view";
 import { addGuests, editGuest } from "./actions";
 import { addressOf } from "./guests";
 import type { Guest, GuestInput } from "./schema";
-import { useSave } from "./use-save";
+import { useSave } from "@/lib/use-save";
 
 type Props = { weddingId: string; /** Bỏ trống khi thêm khách mới */ guest?: Guest; onReload: () => Promise<void>; onDone?: () => void };
 

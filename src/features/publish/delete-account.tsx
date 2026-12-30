@@ -35,7 +35,7 @@ export function DeleteAccount({ email, weddings, onDeleted }: { email: string; w
     <div role="group" aria-label="Xác nhận xoá tài khoản" className="flex flex-col gap-3 rounded-3xl bg-background p-5">
       <p className="font-semibold wrap-anywhere">Xoá hẳn tài khoản {email}?</p>
       {weddings.length > 0 ? (
-        <p>{weddings.length > 1 ? `Cả ${weddings.length} thiệp của bạn` : `Thiệp ${weddings[0]!.couple}`} sẽ mất theo: đường link không mở được nữa, ảnh và <strong className="font-semibold">danh sách khách, mọi câu trả lời</strong> bị xoá, không lấy lại được.</p>
+        <p>{weddings.length > 1 ? `Cả ${weddings.length} thiệp của bạn` : `Thiệp ${weddings[0]!.couple}`} sẽ mất theo: đường link không mở được nữa, ảnh, <strong className="font-semibold">danh sách khách, câu trả lời và lời chúc</strong> bị xoá, không lấy lại được.</p>
       ) : (
         <p>Tên, email và mọi thứ Wedora đang giữ của bạn sẽ bị xoá, không lấy lại được.</p>
       )}
