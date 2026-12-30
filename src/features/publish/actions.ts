@@ -42,7 +42,8 @@ export async function signInWithGoogle(next: unknown) {
   if (!origin) redirect(signInHref(next, "1"));
   const { data, error } = await (await createSessionClient()).auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${origin}/auth/callback` },
+    // Không có `prompt` thì Google tự dùng tài khoản sẵn trên trình duyệt, người dùng không đổi được.
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
   });
   if (error || !data.url) redirect(signInHref(next, "1"));
   // Đặt lại mỗi lần bấm, nên lần đăng nhập bỏ dở trước đó không ảnh hưởng.

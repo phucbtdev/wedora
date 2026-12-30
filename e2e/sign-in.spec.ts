@@ -8,6 +8,8 @@ async function startSignIn(page: Page) {
   await page.route(/\/auth\/v1\/authorize/, (route) => route.fulfill({ body: "Google" }));
   await page.getByRole("button", { name: "Tiếp tục với Google" }).click();
   await page.waitForURL(/\/auth\/v1\/authorize/);
+  // Google phải luôn cho chọn tài khoản.
+  expect(new URL(page.url()).searchParams.get("prompt")).toBe("select_account");
   const cookie = (await page.context().cookies("http://localhost:3100")).find((c) => c.name === "wedora-ve-lai");
   expect(cookie?.httpOnly).toBe(true);
   return decodeURIComponent(cookie!.value);
