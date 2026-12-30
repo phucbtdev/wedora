@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fold } from "./filters";
+import { fold } from "@/lib/fold";
 
 export const accountStatuses = { "tat-ca": "Tất cả", "quan-tri": "Quản trị", "dang-khoa": "Đang khoá" } as const;
 export type AccountStatus = keyof typeof accountStatuses;

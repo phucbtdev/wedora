@@ -1,45 +1,65 @@
 "use server";
 
 import { z } from "zod";
+import { GUEST_LIMIT, type InviteInfo } from "@/features/guests/guests";
+import { findGuest, listGuests } from "@/features/guests/repository";
+import type { Guest } from "@/features/guests/schema";
 import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
 import { clientHash } from "@/lib/client-hash";
 import { todayInVietnam } from "@/lib/dates";
 import { rsvpStatus } from "@/lib/rsvp-status";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { currentUser } from "@/lib/supabase/user";
-import { publishedContentSchema, sortedEvents } from "@/lib/wedding";
-import { listRsvps, saveRsvp, setRsvpDeleted } from "./repository";
-import { rsvpSchema, type RsvpResponse } from "./schema";
+import { currentUser, isAdmin } from "@/lib/supabase/user";
+import { coverNames, publishedContentSchema, sortedEvents } from "@/lib/wedding";
+import { listRsvps, saveGuestRsvp, saveRsvp, setRsvpDeleted } from "./repository";
+import { replySchema, rsvpSchema, type RsvpReply, type RsvpResponse } from "./schema";
 
-export async function submitRsvp(slug: unknown, input: unknown): Promise<{ ok: boolean; message: string }> {
-  const fail = (message: string) => ({ ok: false, message });
-  const answer = rsvpSchema.safeParse(input);
+type Submitted = { ok: boolean; message: string };
+const fail = (message: string): Submitted => ({ ok: false, message });
+const INVALID = "Có thông tin chưa hợp lệ. Hãy kiểm tra lại rồi gửi lần nữa.";
+
+/** Thiệp còn nhận câu trả lời này không. Trả về câu báo lỗi khi không. */
+async function openInvitation(slug: unknown, reply: RsvpReply) {
   const target = z.string().safeParse(slug);
-  if (!answer.success || !target.success) return fail("Có thông tin chưa hợp lệ. Hãy kiểm tra lại rồi gửi lần nữa.");
-
-  const invitation = await findInvitation(target.data);
-  if (!invitation || typeof invitation === "string") return fail("Thiệp này hiện không nhận câu trả lời. Hãy liên hệ cô dâu, chú rể.");
-  const { content, weddingId } = invitation;
-  if (rsvpStatus(content, todayInVietnam()) !== "open") return fail("Đã hết hạn trả lời. Hãy liên hệ trực tiếp cô dâu, chú rể.");
+  const invitation = target.success ? await findInvitation(target.data) : null;
+  if (!invitation || typeof invitation === "string") return "Thiệp này hiện không nhận câu trả lời. Hãy liên hệ cô dâu, chú rể.";
+  const { content } = invitation;
+  if (rsvpStatus(content, todayInVietnam()) !== "open") return "Đã hết hạn trả lời. Hãy liên hệ trực tiếp cô dâu, chú rể.";
   const eventIds = new Set(content.events.map((e) => e.id));
-  if (answer.data.attending && answer.data.eventIds.some((id) => !eventIds.has(id))) {
-    return fail("Lịch cưới vừa thay đổi. Hãy tải lại trang rồi chọn lại lễ bạn sẽ đến.");
-  }
+  if (reply.attending && reply.eventIds.some((id) => !eventIds.has(id))) return "Lịch cưới vừa thay đổi. Hãy tải lại trang rồi chọn lại lễ bạn sẽ đến.";
+  return invitation;
+}
 
-  switch (await saveRsvp(weddingId, await clientHash("rsvp"), { ...answer.data, eventIds: [...new Set(answer.data.eventIds)] })) {
-    case "ok":
-      return { ok: true, message: "" };
-    case "rate_limited":
-      return fail("Có quá nhiều câu trả lời gửi từ mạng này. Hãy thử lại sau 10 phút.");
-    case "full":
-    case "not_found":
-      return fail("Thiệp này hiện không nhận thêm câu trả lời. Hãy liên hệ cô dâu, chú rể.");
-  }
+const messages = {
+  rate_limited: "Có quá nhiều câu trả lời gửi từ mạng này. Hãy thử lại sau 10 phút.",
+  full: "Thiệp này hiện không nhận thêm câu trả lời. Hãy liên hệ cô dâu, chú rể.",
+  not_found: "Thiệp này hiện không nhận thêm câu trả lời. Hãy liên hệ cô dâu, chú rể.",
+};
+const outcome = (result: "ok" | keyof typeof messages): Submitted => (result === "ok" ? { ok: true, message: "" } : fail(messages[result]));
+
+export async function submitRsvp(slug: unknown, input: unknown): Promise<Submitted> {
+  const answer = rsvpSchema.safeParse(input);
+  if (!answer.success) return fail(INVALID);
+  const invitation = await openInvitation(slug, answer.data);
+  if (typeof invitation === "string") return fail(invitation);
+  return outcome(await saveRsvp(invitation.weddingId, await clientHash("rsvp"), { ...answer.data, eventIds: [...new Set(answer.data.eventIds)] }));
+}
+
+/** Khách có link riêng: tên và bên lấy từ danh sách của cặp đôi, không nhận từ trình duyệt. */
+export async function submitGuestRsvp(slug: unknown, code: unknown, input: unknown): Promise<Submitted> {
+  const reply = replySchema.safeParse(input);
+  if (!reply.success) return fail(INVALID);
+  const invitation = await openInvitation(slug, reply.data);
+  if (typeof invitation === "string") return fail(invitation);
+  const guest = await findGuest(invitation.weddingId, code);
+  if (!guest) return fail("Link mời này đã được thay. Hãy xin cô dâu, chú rể link mới.");
+  if (reply.data.attending && reply.data.partySize > guest.maxParty) return fail(`Lời mời này dành cho tối đa ${guest.maxParty} người. Hãy chọn lại số người.`);
+  return outcome(await saveGuestRsvp(invitation.weddingId, guest.id, await clientHash("rsvp"), { ...reply.data, eventIds: [...new Set(reply.data.eventIds)] }));
 }
 
 export type ResponsesResult =
   | { state: "unavailable" | "signed-out" | "unpublished" }
-  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[] };
+  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; guestLimit: number; invite: InviteInfo };
 
 export async function getResponses(weddingId?: unknown): Promise<ResponsesResult> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -49,8 +69,17 @@ export async function getResponses(weddingId?: unknown): Promise<ResponsesResult
   const id = z.uuid().safeParse(weddingId).data;
   const wedding = (id && (await findOwnedWedding(user.id, id))) || (await findOwnedWedding(user.id));
   if (!wedding || wedding.revision === 0 || !wedding.slug) return { state: "unpublished" };
-  const { events } = publishedContentSchema.parse(wedding.content);
-  return { state: "ready", weddingId: wedding.id, events: sortedEvents(events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })), responses: await listRsvps(wedding.id) };
+  const content = publishedContentSchema.parse(wedding.content);
+  const [guests, responses] = await Promise.all([listGuests(wedding.id), listRsvps(wedding.id)]);
+  return {
+    state: "ready",
+    weddingId: wedding.id,
+    events: sortedEvents(content.events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })),
+    responses,
+    guests,
+    guestLimit: isAdmin(user) ? GUEST_LIMIT.unlimited : GUEST_LIMIT.free,
+    invite: { slug: wedding.slug, visible: wedding.is_visible && !wedding.locked_reason, couple: coverNames(content).join(" và "), date: content.date, deadline: rsvpStatus(content, todayInVietnam()) === "open" ? content.rsvp.deadline : "" },
+  };
 }
 
 /** Xoá hoặc hoàn tác xoá. Trả về false khi phiên đăng nhập đã hết. */

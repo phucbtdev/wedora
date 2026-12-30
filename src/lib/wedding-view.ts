@@ -1,4 +1,4 @@
-import type { ScheduleItem, WeddingContent, WeddingEvent } from "./wedding";
+import type { ScheduleItem, WeddingEvent } from "./wedding";
 
 // Phần không cần Zod, tách riêng để trang chủ, kho mẫu và mẫu thiệp không phải tải Zod về trình duyệt.
 export type { CoverPhoto, Gift, Person, Photo, ScheduleItem, SectionKey, StoryItem, WeddingContent, WeddingEvent } from "./wedding";
@@ -12,7 +12,7 @@ export const MAX_STORY = 20;
 export const MAX_GIFTS = 4;
 
 /** Tên trên bìa; có chữ thay thế để bìa không bị trống khi đang gõ. */
-export const coverNames = (c: WeddingContent): [string, string] => [c.groom.displayName.trim() || "Chú rể", c.bride.displayName.trim() || "Cô dâu"];
+export const coverNames = (c: Record<"groom" | "bride", { displayName: string }>): [string, string] => [c.groom.displayName.trim() || "Chú rể", c.bride.displayName.trim() || "Cô dâu"];
 
 /** Mọi ảnh cặp đôi tải lên: bìa, album, mã QR. Ảnh nào thiếu ở đây sẽ không được tải lên và bị dọn khỏi máy chủ. */
 export const allPhotos = <P>(c: { coverPhoto: P | null; photos: P[]; gifts: { qr: P | null }[] }): P[] => [c.coverPhoto, ...c.photos, ...c.gifts.map((g) => g.qr)].filter((p) => p !== null);

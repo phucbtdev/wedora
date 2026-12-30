@@ -7,7 +7,7 @@ import { fullDate } from "@/lib/dates";
 import { isDemoSchedule } from "@/lib/demo-wedding";
 import { MAX_SCHEDULE, sortedEvents, type ScheduleItem, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
 import { DemoNotice } from "./demo-notice";
-import { TextField } from "./fields";
+import { TextField } from "@/components/fields";
 import { suggestSchedule } from "./suggest-schedule";
 import { newId, patchScheduleItem, setSchedule, UndoContext, useClearDemo } from "./use-content";
 

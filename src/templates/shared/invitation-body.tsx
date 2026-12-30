@@ -25,7 +25,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
+export function InvitationBody({ content, theme, Marker, guest, rsvp, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; guest?: string; rsvp?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
@@ -41,8 +41,10 @@ export function InvitationBody({ content, theme, Marker, rsvp, edit, eventOrder,
 
   return (
     <div className="text-[17px] leading-normal">
-      {(edit || content.invitation.trim()) && (
+      {(edit || guest || content.invitation.trim()) && (
         <section className={`px-6 py-11 text-center ${theme.page}`}>
+          {/* Lời mời của cặp đôi thường đã có "Trân trọng kính mời", nên ở đây chỉ gửi tên. */}
+          {guest && <p className="reveal mb-5 text-lg">Thân gửi<br /><strong className={`text-[26px] leading-tight font-normal wrap-break-word ${theme.heading} ${theme.accent}`}>{guest}</strong></p>}
           <p className="reveal whitespace-pre-line wrap-break-word">{text({ item: "invitation" }, content.invitation)}</p>
         </section>
       )}

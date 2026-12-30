@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
 import { MusicButton } from "@/templates/shared/music-button";
 import { AdminData } from "./admin-data";
-import { Confirm } from "./confirm";
+import { Confirm } from "@/components/confirm";
 import { changeMusic, listMusic } from "./music-actions";
 import { MusicForm } from "./music-form";
 import type { MusicAdmin, TrackItem } from "./music-repository";

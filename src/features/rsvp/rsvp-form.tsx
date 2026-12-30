@@ -1,42 +1,60 @@
 "use client";
 
 import { useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
-import { submitRsvp } from "./actions";
+import { randomId } from "@/lib/random-id";
+import { submitGuestRsvp, submitRsvp } from "./actions";
 import { MAX_PARTY } from "./limits";
-import { parseAnswer, randomId, readRaw, saveAnswer, subscribe } from "./saved-answer";
-import type { RsvpAnswer } from "./schema";
+import { parseAnswer, readRaw, saveAnswer, subscribe } from "./saved-answer";
+import type { RsvpAnswer, RsvpReply } from "./schema";
 
 export type RsvpTarget = { slug: string; weddingId: string };
 type EventOption = { id: string; name: string; when: string };
-type Props = { events: EventOption[]; buttonClass: string; target?: RsvpTarget };
+/** Khách của link riêng: đã biết tên, bên và số người, nên không hỏi lại. `reply` là câu trả lời đang lưu ở máy chủ. */
+export type RsvpGuest = { code: string; name: string; maxParty: number; reply: RsvpReply | null };
+type Props = { events: EventOption[]; buttonClass: string; target?: RsvpTarget; guest?: RsvpGuest };
 
 const field = "w-full min-w-0 rounded border border-current bg-white px-3 text-[17px] text-black";
 const outline = "min-h-12 rounded border border-current px-5";
 
-export function RsvpForm({ events, buttonClass, target }: Props) {
+export function RsvpForm(props: Props) {
+  // key: đổi link riêng trên cùng một tab thì không giữ câu trả lời của khách trước.
+  return props.guest ? <GuestRsvp key={props.guest.code} {...props} guest={props.guest} /> : <SharedRsvp {...props} />;
+}
+
+/** Link riêng: câu trả lời nằm ở máy chủ, nên mở trên máy nào cũng thấy. */
+function GuestRsvp({ events, buttonClass, target, guest }: Props & { guest: RsvpGuest }) {
+  const [reply, setReply] = useState(guest.reply);
+  const [editing, setEditing] = useState(false);
+  if (reply && !editing) return <Thanks name={guest.name} reply={reply} events={events} onEdit={() => setEditing(true)} />;
+  return <AnswerForm events={events} buttonClass={buttonClass} target={target} guest={guest} saved={reply} onDone={(sent) => { if (sent) setReply(sent); setEditing(false); }} />;
+}
+
+/** Link chung: câu trả lời nhớ trên máy của khách. */
+function SharedRsvp({ events, buttonClass, target }: Props) {
   const raw = useSyncExternalStore(subscribe, () => (target ? readRaw(target.weddingId) : null), () => null);
   const saved = parseAnswer(raw);
   const [editing, setEditing] = useState(false);
 
-  if (saved && !editing) {
-    const chosen = events.filter((e) => saved.eventIds.includes(e.id));
-    return (
-      <div role="status" className="flex flex-col items-start gap-3 wrap-break-word [&_:focus-visible]:outline-current">
-        <p className="text-xl font-semibold">Cảm ơn {saved.guestName}!</p>
-        {saved.attending ? (
-          <>
-            <p>Hẹn gặp bạn, {saved.partySize} người, tại:</p>
-            <ul className="flex flex-col gap-2">{chosen.map((e) => <li key={e.id}><strong className="font-semibold">{e.name}</strong><br />{e.when}</li>)}</ul>
-          </>
-        ) : (
-          <p>Cô dâu, chú rể đã biết bạn không đến được.</p>
-        )}
-        <button type="button" className={`mt-2 ${outline}`} onClick={() => setEditing(true)}>Sửa câu trả lời</button>
-      </div>
-    );
-  }
+  if (saved && !editing) return <Thanks name={saved.guestName} reply={saved} events={events} onEdit={() => setEditing(true)} />;
   // key: khi có câu trả lời đã lưu thì dựng lại form với nội dung đó.
   return <AnswerForm key={saved?.id ?? "new"} events={events} buttonClass={buttonClass} target={target} saved={saved} onDone={() => setEditing(false)} />;
+}
+
+function Thanks({ name, reply, events, onEdit }: { name: string; reply: RsvpReply; events: EventOption[]; onEdit: () => void }) {
+  return (
+    <div role="status" className="flex flex-col items-start gap-3 wrap-break-word [&_:focus-visible]:outline-current">
+      <p className="text-xl font-semibold">Cảm ơn {name}!</p>
+      {reply.attending ? (
+        <>
+          <p>Hẹn gặp bạn, {reply.partySize} người, tại:</p>
+          <ul className="flex flex-col gap-2">{events.filter((e) => reply.eventIds.includes(e.id)).map((e) => <li key={e.id}><strong className="font-semibold">{e.name}</strong><br />{e.when}</li>)}</ul>
+        </>
+      ) : (
+        <p>Cô dâu, chú rể đã biết bạn không đến được.</p>
+      )}
+      <button type="button" className={`mt-2 ${outline}`} onClick={onEdit}>Sửa câu trả lời</button>
+    </div>
+  );
 }
 
 function Choice({ name, value, type = "radio", checked, onChange, children }: { name: string; value: string; type?: "radio" | "checkbox"; checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
@@ -48,7 +66,8 @@ function Choice({ name, value, type = "radio", checked, onChange, children }: { 
   );
 }
 
-function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { saved: RsvpAnswer | null; onDone: () => void }) {
+/** `onDone` nhận câu trả lời vừa gửi, hoặc không nhận gì khi khách giữ câu trả lời cũ. */
+function AnswerForm({ events, buttonClass, target, guest, saved, onDone }: Props & { saved: RsvpReply & Partial<RsvpAnswer> | null; onDone: (sent?: RsvpReply) => void }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   // Giữ nguyên mã qua các lần thử lại, để mạng chập chờn không tạo hai câu trả lời.
@@ -59,7 +78,8 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
     const kept = saved?.eventIds.filter((x) => events.some((e) => e.id === x)) ?? [];
     return kept.length === 0 && events.length === 1 ? [events[0]!.id] : kept;
   });
-  const [partySize, setPartySize] = useState(Math.max(1, saved?.partySize ?? 1));
+  const maxParty = guest?.maxParty ?? MAX_PARTY;
+  const [partySize, setPartySize] = useState(Math.min(maxParty, Math.max(1, saved?.partySize ?? 1)));
   const [error, setError] = useState<{ at: "name" | "side" | "attending" | "events" | "form"; message: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -74,21 +94,22 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
       setError({ at, message });
       if (name) form.current?.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus();
     };
-    if (!guestName) return stop("name", "Hãy nhập tên của bạn.", "guestName");
-    if (!side) return stop("side", "Hãy chọn bạn là khách của nhà nào.", "side");
+    if (!guest && !guestName) return stop("name", "Hãy nhập tên của bạn.", "guestName");
+    if (!guest && !side) return stop("side", "Hãy chọn bạn là khách của nhà nào.", "side");
     if (attending === null) return stop("attending", "Hãy cho biết bạn có đến được không.", "attending");
     if (attending && eventIds.length === 0) return stop("events", "Hãy chọn ít nhất một lễ bạn sẽ đến.", "eventIds");
     setError(null);
     if (!target) return setError({ at: "form", message: "Đây là bản xem thử nên câu trả lời không được gửi đi." });
 
     pendingId.current ||= randomId();
-    const answer: RsvpAnswer = { id: pendingId.current, guestName, side, attending, eventIds: attending ? eventIds : [], partySize, note: text("note") };
+    const reply: RsvpReply = { attending, eventIds: attending ? eventIds : [], partySize, note: text("note") };
     start(async () => {
       try {
-        const result = await submitRsvp(target.slug, answer);
+        const answer = !guest && side ? { ...reply, id: pendingId.current, guestName, side } : null;
+        const result = guest ? await submitGuestRsvp(target.slug, guest.code, reply) : await submitRsvp(target.slug, answer);
         if (!result.ok) return setError({ at: "form", message: result.message });
-        saveAnswer(target.weddingId, answer);
-        onDone();
+        if (answer) saveAnswer(target.weddingId, answer);
+        onDone(reply);
       } catch {
         setError({ at: "form", message: "Chưa gửi được. Hãy kiểm tra mạng rồi bấm gửi lại; nội dung vẫn còn đây." });
       }
@@ -97,7 +118,7 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="flex flex-col gap-6 [&_:focus-visible]:outline-current">
-      <div>
+      {!guest && <><div>
         <label htmlFor={`${id}-guest`} className="mb-1.5 block font-semibold">Tên của bạn</label>
         <input id={`${id}-guest`} name="guestName" defaultValue={saved?.guestName} maxLength={80} autoComplete="name" aria-invalid={error?.at === "name" || undefined} aria-describedby={error?.at === "name" ? `${id}-name` : undefined} className={`${field} h-12`} />
         {errorAt("name")}
@@ -109,7 +130,7 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
           <Choice name="side" value="bride" checked={side === "bride"} onChange={() => setSide("bride")}>Nhà gái</Choice>
         </div>
         {errorAt("side")}
-      </fieldset>
+      </fieldset></>}
       <fieldset className="min-w-0">
         <legend className="mb-1.5 font-semibold">Bạn có đến được không?</legend>
         <div className="grid grid-cols-2 gap-2.5">
@@ -134,11 +155,11 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
             </fieldset>
           )}
           <div role="group" aria-labelledby={`${id}-party`}>
-            <p id={`${id}-party`} className="mb-1.5 font-semibold">Số người đến, tính cả bạn</p>
+            <p id={`${id}-party`} className="mb-1.5 font-semibold">Số người đến, tính cả bạn{guest && ` (tối đa ${maxParty})`}</p>
             <div className="flex items-center gap-4">
               <button type="button" aria-label="Bớt một người" disabled={partySize <= 1} onClick={() => setPartySize((n) => n - 1)} className="size-12 rounded border border-current text-2xl disabled:opacity-40">−</button>
               <output className="min-w-10 text-center text-2xl font-semibold">{partySize}</output>
-              <button type="button" aria-label="Thêm một người" disabled={partySize >= MAX_PARTY} onClick={() => setPartySize((n) => n + 1)} className="size-12 rounded border border-current text-2xl disabled:opacity-40">+</button>
+              <button type="button" aria-label="Thêm một người" disabled={partySize >= maxParty} onClick={() => setPartySize((n) => n + 1)} className="size-12 rounded border border-current text-2xl disabled:opacity-40">+</button>
             </div>
           </div>
         </>
@@ -149,7 +170,7 @@ function AnswerForm({ events, buttonClass, target, saved, onDone }: Props & { sa
       </div>
       <div className="flex flex-wrap gap-3">
         <button disabled={pending} className={`min-h-12 rounded px-6 font-semibold disabled:opacity-60 ${buttonClass}`}>{pending ? "Đang gửi…" : "Gửi câu trả lời"}</button>
-        {saved && <button type="button" className={outline} onClick={onDone}>Giữ câu trả lời cũ</button>}
+        {saved && <button type="button" className={outline} onClick={() => onDone()}>Giữ câu trả lời cũ</button>}
       </div>
       {errorAt("form")}
     </form>

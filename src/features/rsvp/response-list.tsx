@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronRight, UserCheck, Users, UserX } from "lucide-react";
+import { ChevronRight, Link2, UserCheck, Users, UserX } from "lucide-react";
 import { useRef, useState } from "react";
 import { GroupedList, GroupedRow, rowAction } from "@/components/ui/grouped-list";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
+import type { Guest } from "@/features/guests/schema";
 import { eventHosts } from "@/lib/wedding-view";
 import { ResponseSheet } from "./response-sheet";
 import type { RsvpResponse } from "./schema";
@@ -15,17 +16,21 @@ const answers = {
 };
 type Answer = keyof typeof answers;
 
-type Props = { events: { id: string; name: string }[]; responses: RsvpResponse[]; onDelete: (r: RsvpResponse) => void };
+type Props = { weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; onReload: () => Promise<void>; onDelete: (r: RsvpResponse) => void };
 
-export function ResponseList({ events, responses, onDelete }: Props) {
+export function ResponseList({ weddingId, events, responses, guests, onReload, onDelete }: Props) {
   const [answer, setAnswer] = useState<Answer>("all");
   const [side, setSide] = useState<"all" | "groom" | "bride">("all");
+  const [onlyUnmatched, setOnlyUnmatched] = useState(false);
+  // Chưa lập danh sách thì không có gì để đối chiếu, nên không nhắc.
+  const unmatched = guests.length > 0 ? responses.filter((r) => !r.guestId).length : 0;
+  const filtering = onlyUnmatched && unmatched > 0;
   // Giữ lại khách vừa xem khi đóng, để nội dung không biến mất trong lúc tấm trượt xuống.
   const [selected, setSelected] = useState<RsvpResponse | null>(null);
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const shown = responses.filter((r) => answers[answer].test(r) && (side === "all" || r.side === side));
+  const shown = responses.filter((r) => answers[answer].test(r) && (side === "all" || r.side === side) && (!filtering || !r.guestId));
 
   return (
     <section aria-labelledby="cau-tra-loi">
@@ -43,6 +48,13 @@ export function ResponseList({ events, responses, onDelete }: Props) {
           return <button key={key} type="button" aria-pressed={key === answer} onClick={() => setAnswer(key)} className={`${segment} whitespace-nowrap`}><Icon aria-hidden="true" className="size-4.5 shrink-0" />{label}</button>;
         })}
       </div>
+      {unmatched > 0 && (
+        <button type="button" aria-pressed={filtering} onClick={() => setOnlyUnmatched(!filtering)} className="mb-3 flex min-h-14 w-full items-center gap-3 rounded-3xl bg-background px-4 py-2 text-left">
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-warning text-primary-foreground"><Link2 className="size-5" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-medium">{unmatched} câu trả lời chưa đối chiếu</span><span className="block text-sm text-muted-foreground">Gửi từ link chung, chưa ghép với danh sách khách</span></span>
+          <span className="shrink-0 font-medium text-primary">{filtering ? "Xem hết" : "Lọc"}</span>
+        </button>
+      )}
       {shown.length === 0 ? (
         <p className="rounded-3xl bg-background p-5 text-muted-foreground">Không có câu trả lời nào trong nhóm này.</p>
       ) : (
@@ -65,7 +77,13 @@ export function ResponseList({ events, responses, onDelete }: Props) {
         </GroupedList>
       )}
       <ResponseSheet
-        response={selected}
+        key={selected?.id}
+        weddingId={weddingId}
+        // Lấy bản mới nhất, vì ghép với khách là tên và bên đổi theo.
+        response={responses.find((r) => r.id === selected?.id) ?? selected}
+        guests={guests}
+        waiting={guests.filter((g) => !responses.some((r) => r.guestId === g.id))}
+        onReload={onReload}
         open={open}
         events={events}
         onClose={() => setOpen(false)}

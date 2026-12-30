@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "./account-store";
 import { managesMany, weddingOfDraft } from "./weddings";
 
-export function useCopyLink(slug: string) {
+/** Địa chỉ đầy đủ chỉ biết khi chạy ở trình duyệt, nên nhận hàm chứ không nhận chữ. */
+export function useCopy(text: () => string) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -15,7 +16,7 @@ export function useCopyLink(slug: string) {
   async function copy() {
     clearTimeout(timer.current);
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/${slug}`);
+      await navigator.clipboard.writeText(text());
     } catch {
       // Trình duyệt trong Zalo, Messenger có thể chặn sao chép: người dùng tự nhấn giữ vào link.
       return setState("failed");
@@ -27,7 +28,9 @@ export function useCopyLink(slug: string) {
   return { state, copy };
 }
 
-export function useShare(slug: string) {
+export const useCopyLink = (slug: string) => useCopy(() => `${window.location.origin}/${slug}`);
+
+export function useShareData(data: () => ShareData) {
   const [failed, setFailed] = useState(false);
   // Trình duyệt không có bảng chia sẻ thì không hiện nút, người dùng vẫn sao chép được.
   const canShare = typeof navigator.share === "function";
@@ -35,8 +38,7 @@ export function useShare(slug: string) {
   async function share() {
     setFailed(false);
     try {
-      // Chỉ gửi link, không kèm chữ, để Zalo và Messenger hiện ảnh thiệp.
-      await navigator.share({ url: `${window.location.origin}/${slug}` });
+      await navigator.share(data());
     } catch (e) {
       // AbortError là người dùng tự đóng bảng chia sẻ.
       if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true);
@@ -44,6 +46,9 @@ export function useShare(slug: string) {
   }
   return { canShare, failed, share };
 }
+
+/** Chỉ gửi link, không kèm chữ, để Zalo và Messenger hiện ảnh thiệp. */
+export const useShare = (slug: string) => useShareData(() => ({ url: `${window.location.origin}/${slug}` }));
 
 /** `primary`: gửi link là việc chính của màn hình. Mặc định thì không, vì trình sửa đã có nút chính. */
 export function ShareLink({ slug, primary = false }: { slug: string; primary?: boolean }) {

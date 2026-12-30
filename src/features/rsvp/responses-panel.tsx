@@ -5,7 +5,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LogoLoader } from "@/components/logo-loader";
 import { UndoToast } from "@/components/undo-toast";
 import { Button } from "@/components/ui/button";
+import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GuestPanel } from "@/features/guests/guest-panel";
+import { matchGuests } from "@/features/guests/guests";
 import { changeRsvpDeleted, getResponses, type ResponsesResult } from "./actions";
 import { signInHref } from "@/lib/sign-in";
 import { ResponseList } from "./response-list";
@@ -69,13 +72,17 @@ export function ResponsesPanel({ weddingId }: { weddingId: string | undefined })
       </>
     );
   }
-  return <Responses data={data} onReload={reload} onChange={(responses) => setData({ ...data, responses })} />;
+  return <Responses data={data} onReload={reload} onRefresh={() => getResponses(weddingId).then(setData)} onChange={(responses) => setData({ ...data, responses })} />;
 }
 
 type Ready = Extract<ResponsesResult, { state: "ready" }>;
 
-function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => void; onChange: (r: RsvpResponse[]) => void }) {
-  const { weddingId, events, responses } = data;
+function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onReload: () => void; /** Tải lại và chờ xong */ onRefresh: () => Promise<void>; onChange: (r: RsvpResponse[]) => void }) {
+  const { weddingId, events, guests, invite } = data;
+  // Ghép lại ở đây vì khách vừa sửa hay xoá thì câu trả lời phải đổi theo.
+  const responses = matchGuests(data.responses, guests);
+  // Đã có câu trả lời mà chưa lập danh sách thì xem câu trả lời trước; còn lại thì lập danh sách là việc nên làm.
+  const [tab, setTab] = useState<"guests" | "answers">(guests.length === 0 && responses.length > 0 ? "answers" : "guests");
   const [removed, setRemoved] = useState<RsvpResponse | null>(null);
   const [error, setError] = useState("");
 
@@ -97,8 +104,12 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
     <>
       <Title><ResponsesMenu weddingId={weddingId} onReload={onReload} onDownload={responses.length > 0 ? download : undefined} /></Title>
       <WeddingPicker weddingId={weddingId} />
+      <div role="group" aria-label="Phần đang xem" className={`mb-4 md:max-w-[360px] ${segmentedTrack}`}>
+        <button type="button" aria-pressed={tab === "guests"} onClick={() => setTab("guests")} className={segment}>Danh sách khách</button>
+        <button type="button" aria-pressed={tab === "answers"} onClick={() => setTab("answers")} className={segment}>Trả lời ({responses.length})</button>
+      </div>
       {error && <p role="alert" className="mb-4 rounded-3xl bg-background p-5 font-medium text-destructive">{error}</p>}
-      <div className={columns}>
+      {tab === "guests" ? <GuestPanel weddingId={weddingId} guests={guests} limit={data.guestLimit} responses={responses} events={events} invite={invite} onReload={onRefresh} /> : <div className={columns}>
         <ResponsesSummary weddingId={weddingId} responses={responses} totals={eventTotals(events, responses)} />
         {responses.length === 0 ? (
           <div className={notice}>
@@ -106,9 +117,9 @@ function Responses({ data, onReload, onChange }: { data: Ready; onReload: () => 
             <p className="mt-1 text-muted-foreground">Hãy gửi link thiệp cho khách qua Zalo hoặc Messenger. Câu trả lời sẽ hiện ở đây.</p>
           </div>
         ) : (
-          <ResponseList events={events} responses={responses} onDelete={(r) => setDeleted(r, true)} />
+          <ResponseList weddingId={weddingId} events={events} responses={responses} guests={guests} onReload={onRefresh} onDelete={(r) => setDeleted(r, true)} />
         )}
-      </div>
+      </div>}
       <UndoToast label={removed ? `Đã xoá câu trả lời của ${removed.guestName}.` : undefined} onUndo={() => removed && setDeleted(removed, false)} onClose={() => setRemoved(null)} />
     </>
   );

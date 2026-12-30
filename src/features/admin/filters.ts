@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import { z } from "zod";
 import { reasonKeys } from "@/lib/report-reasons";
 
@@ -26,9 +27,6 @@ export function weddingsHref({ q, status, page }: Filters) {
   if (page > 1) query.set("trang", String(page));
   return `/quan-tri/dam-cuoi${query.size ? `?${query}` : ""}`;
 }
-
-/** Bỏ dấu và chữ hoa, để gõ không dấu vẫn tìm được. */
-export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLowerCase();
 
 /** Tách ô tìm kiếm thành phần so với email, tên và đường link. Dán cả link thiệp vào cũng tìm được. */
 export function readSearch(q: string) {

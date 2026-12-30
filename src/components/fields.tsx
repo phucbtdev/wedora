@@ -19,12 +19,13 @@ export function TextField({ label, value, onValue, hint, className, ...props }: 
   );
 }
 
-export function TextAreaField({ label, value, onValue, className, maxLength = 1000 }: Base & { maxLength?: number }) {
+export function TextAreaField({ label, value, onValue, hint, className, ...props }: Base & Omit<ComponentProps<"textarea">, "value" | "onChange" | "id">) {
   const id = useId();
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
-      <Textarea id={id} maxLength={maxLength} value={value} onChange={(e) => onValue(e.target.value)} />
+      <Textarea id={id} maxLength={1000} value={value} onChange={(e) => onValue(e.target.value)} aria-describedby={hint ? `${id}-hint` : undefined} {...props} />
+      {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }

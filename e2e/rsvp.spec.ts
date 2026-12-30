@@ -1,26 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { sampleWedding } from "../src/lib/sample-wedding";
-import type { PublishedContent } from "../src/lib/wedding";
-import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
+import { directClient, hasLocalSupabase, needSupabase, publishWedding, signIn } from "./supabase";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test.skip(!hasLocalSupabase, needSupabase);
-
-async function publishWedding(change: Partial<PublishedContent> = {}) {
-  const owner = await createUser();
-  const slug = newSlug();
-  const admin = createClient(url, secret);
-  const { data, error } = await admin.from("weddings").insert({ owner_id: owner.id }).select("id").single();
-  if (error) throw error;
-  const content = { ...sampleWedding, photos: [], ...change };
-  const result = await admin.rpc("publish_invitation", { p_owner_id: owner.id, p_base_revision: 0, p_slug: slug, p_template_id: "song-hy", p_content: content });
-  expect(result.data[0].status).toBe("ok");
-  return { owner, slug, id: data.id as string, admin, content };
-}
 
 async function answer(page: Page, name: string, side: "Nhà trai" | "Nhà gái") {
   await page.getByLabel("Tên của bạn").fill(name);
@@ -192,6 +178,7 @@ test("người lạ không đọc, sửa hay xoá được câu trả lời", as
   await expect(page.getByText("Hãy đăng nhập để xem khách nào sẽ đến")).toBeVisible();
   await signIn(context, theirs.owner);
   await page.goto("/khach-moi");
+  await page.getByRole("button", { name: "Trả lời (0)" }).click();
   await expect(page.getByText("Chưa có khách nào trả lời")).toBeVisible();
   await page.goto(`/${mine.slug}`);
   expect(await page.content()).not.toContain("Khách Riêng Tư");

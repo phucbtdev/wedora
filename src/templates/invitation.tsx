@@ -12,23 +12,24 @@ import type { InvitationTemplate } from ".";
  * `edit` chỉ có trong trình sửa, để bấm vào chữ là sửa được.
  * `coverAction` là nút đổi ảnh bìa, `album` là các nút sửa album; cũng chỉ có trong trình sửa.
  * `opening` bật màn mở thiệp, ở những nơi xem thiệp như khách.
+ * `guest` là tên khách của link riêng.
  * `rsvp` và `report` (nút báo cáo, chỉ có ở trang của khách) do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, music, rsvp, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; /** Địa chỉ bản nhạc, null khi không có nhạc */ music: string | null; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
+export function Invitation({ template, content, music, guest, rsvp, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; /** Địa chỉ bản nhạc, null khi không có nhạc */ music: string | null; guest?: string; rsvp?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
   const { Cover, Marker, OpeningArt, theme, effect } = template;
   return (
     // Không làm chữ trượt khi đang sửa. Dùng overflow-clip vì overflow-hidden làm hỏng nút nhạc dính và hiệu ứng theo cuộn.
     <article data-reveal={(content.effects && !edit) || undefined} aria-label={`Thiệp cưới ${coverNames(content).join(" và ")}`} className={`w-full overflow-clip ${theme.page}`}>
       {opening && content.effects && content.opening && (
         // Phải đứng đầu, vì màn này che và khoá mọi phần nằm sau nó.
-        <Opening key={template.id} names={coverNames(content)} theme={theme} hasMusic={music !== null}><OpeningArt /></Opening>
+        <Opening key={template.id} names={coverNames(content)} guest={guest} theme={theme} hasMusic={music !== null}><OpeningArt /></Opening>
       )}
       <div className="relative">
         <Cover content={content} eager edit={edit} />
         {content.effects && <CoverEffect {...effect} />}
         {coverAction}
       </div>
-      <InvitationBody content={content} theme={theme} Marker={Marker} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} report={report} />
+      <InvitationBody content={content} theme={theme} Marker={Marker} guest={guest} rsvp={rsvp} edit={edit} eventOrder={eventOrder} album={album} report={report} />
       {music && (
         // Trình sửa đặt `--bottom-bar` để nút nhạc không nằm sau thanh tab.
         <div className="sticky bottom-[var(--bottom-bar,0px)] z-10 flex h-0 items-end justify-end pr-4">

@@ -4,7 +4,7 @@ import { Plus, QrCode, Trash2 } from "lucide-react";
 import { useContext } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_GIFTS, type Gift, type WeddingContent } from "@/lib/wedding-view";
-import { TextField } from "./fields";
+import { TextField } from "@/components/fields";
 import { addItem, newId, patchItem, setContent, UndoContext, useRemoveItem } from "./use-content";
 import { useImageInput } from "./use-image-input";
 

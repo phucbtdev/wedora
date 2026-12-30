@@ -129,6 +129,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Bên của khách chỉ dùng để lọc và thống kê, không làm thiệp thay đổi.
 - Nút **Sao chép lời mời** gồm lời nhắn và link. Cặp đôi tự đánh dấu "Đã gửi".
 - Lọc theo bên, trạng thái: chưa gửi, đã gửi, sẽ đến, không đến.
+- **Đã làm (danh sách khách, link riêng):** trang Khách mời có hai phần **Danh sách khách** và **Trả lời**. Thêm từng người hoặc dán danh sách chép từ Excel (cột: tên, cách gọi trên thiệp, nhà, số người, ghi chú; chỉ có tên cũng được), xem trước, báo dòng lỗi, bỏ dòng trùng. Mỗi khách có lời mời soạn sẵn kèm link `/duong-link?k=mã` để gửi hoặc sao chép, công tắc **Đã gửi lời mời**, và cặp đôi ghi giúp câu trả lời cho khách không tự bấm được, kể cả khi đã hết hạn. Đổi link riêng thì link cũ thành link chung. Xoá khách hoàn tác được; câu trả lời của khách đã xoá trở về **chưa đối chiếu**. Ghi chú riêng không bao giờ lên thiệp.
+- **Chưa làm:** đọc thẳng file Excel, biết khách đã mở thiệp hay chưa, sửa mẫu lời mời.
 
 ### 6.4 Trang thiệp
 
@@ -144,7 +146,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - Khách dùng link chung phải nhập tên và chọn là khách nhà trai hay nhà gái; phản hồi vào mục **Chưa đối chiếu** để cặp đôi ghép với danh sách.
 - Lời chúc mặc định hiện sau khi cặp đôi duyệt; có thể tắt bước duyệt.
 - **Đã làm (link chung):** khách trả lời trên thiệp, sửa lại được trên cùng máy đến hạn cặp đôi đặt (mặc định hết ngày lễ cuối). Giới hạn 30 lần gửi trong 10 phút cho mỗi địa chỉ mạng và 2.000 câu trả lời cho mỗi thiệp. Trang Khách mời (`/khach-moi`) có tổng số người từng lễ theo bên, lọc theo câu trả lời và theo nhà, bấm vào khách để xem chi tiết, xoá có hoàn tác và tải file CSV mở bằng Excel.
-- **Chưa làm:** link riêng từng khách, ghép câu trả lời với danh sách khách, thông báo khi có câu trả lời mới, lời chúc.
+- **Đã làm (link riêng):** thiệp hiện tên khách ở màn mở và trên lời mời. Khách không phải nhập tên và chọn bên, số người không vượt mức được mời, câu trả lời lưu ở máy chủ nên mở trên máy nào cũng thấy và sửa được. Mã sai hoặc đã đổi thì thiệp hiện như link chung. Câu trả lời từ link chung nằm ở mục **chưa đối chiếu**, cặp đôi ghép với khách hoặc bỏ ghép.
+- **Chưa làm:** thông báo khi có câu trả lời mới, lời chúc.
 
 ### 6.6 Tổng quan
 
@@ -185,6 +188,7 @@ Tất cả con số là **[Giả định]**.
 - **Số thiệp:** tài khoản thường có một đám cưới. Tài khoản quản trị Wedora tạo **không giới hạn**, để làm thiệp mẫu và làm hộ cặp đôi, và xuất bản được **mọi mẫu** mà không cần thanh toán; mọi quy định khác vẫn như tài khoản thường. Máy chủ quyết định theo `app_metadata`, và `open_wedding` trong cơ sở dữ liệu chặn việc tạo trùng. Mất quyền quản trị thì vẫn sửa được các thiệp đã có, chỉ không tạo thêm được.
 - **Đã làm (nhiều thiệp):** trang **Quản lý thiệp** (`/quan-ly-thiep`) là bảng trên máy tính và danh sách trên điện thoại: tìm theo tên không cần dấu hoặc theo link, lọc theo trạng thái, sắp xếp, 20 thiệp mỗi trang, tạm ẩn và hiện lại ngay tại chỗ. Bản nháp trên máy là một nhóm riêng. Từ khoá tìm không đưa lên URL vì là tên người thật. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.
 - **Đã làm (xoá thiệp):** ở trang Tài khoản, mọi chủ thiệp xoá hẳn được thiệp của mình sau một bước hỏi lại nói rõ mất gì. Xoá cả nội dung, ảnh, đường link, câu trả lời của khách và phần sửa dở trên máy. Không hoàn tác được; đường link cũ trở lại thành link chưa ai dùng.
+- **Đã làm (giới hạn khách có link riêng):** tài khoản thường 50 khách mỗi thiệp, tài khoản quản trị 1.000. Khi có gói Trọn vẹn thì dùng cùng mức 1.000. Mức đặt ở `GUEST_LIMIT` (`features/guests/guests.ts`).
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
 - Báo trước 30 ngày và 7 ngày khi sắp hết hạn, cho tải dữ liệu về.
 - Mẫu trả phí được dùng thử trong trình sửa; chỉ cần trả tiền khi xuất bản.

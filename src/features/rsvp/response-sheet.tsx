@@ -2,12 +2,14 @@ import { CalendarHeart, Check, Clock, HouseHeart, MessageCircleHeart, NotebookPe
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { DetailRow, GroupedList, GroupedRow, IconTile, rowAction } from "@/components/ui/grouped-list";
 import { formatDateTime } from "@/lib/dates";
+import { MatchGuest } from "@/features/guests/match-guest";
+import type { Guest } from "@/features/guests/schema";
 import { eventHosts } from "@/lib/wedding-view";
 import type { RsvpResponse } from "./schema";
 
-type Props = { response: RsvpResponse | null; open: boolean; events: { id: string; name: string }[]; onClose: () => void; onClosed: () => void; onDelete: (r: RsvpResponse) => void };
+type Props = { weddingId: string; response: RsvpResponse | null; guests: Guest[]; /** Khách chưa có câu trả lời, để ghép */ waiting: Guest[]; onReload: () => Promise<void>; open: boolean; events: { id: string; name: string }[]; onClose: () => void; onClosed: () => void; onDelete: (r: RsvpResponse) => void };
 
-export function ResponseSheet({ response: r, open, events, onClose, onClosed, onDelete }: Props) {
+export function ResponseSheet({ weddingId, response: r, guests, waiting, open, events, onReload, onClose, onClosed, onDelete }: Props) {
   if (!r) return null;
   const attended = events.filter((e) => r.eventIds.includes(e.id)).map((e) => e.name).join(", ");
   return (
@@ -27,6 +29,7 @@ export function ResponseSheet({ response: r, open, events, onClose, onClosed, on
           <li><GroupedRow icon={<IconTile color="gold"><NotebookPen /></IconTile>}><p className="min-w-0 whitespace-pre-line wrap-anywhere"><span className="block text-sm text-muted-foreground">Ghi chú</span>{r.note}</p></GroupedRow></li>
         </GroupedList>
       )}
+      {guests.length > 0 && <MatchGuest weddingId={weddingId} response={r} waiting={waiting} onReload={onReload} />}
       <GroupedList>
         <li><button type="button" onClick={() => onDelete(r)} className={`${rowAction} flex min-h-14 items-center justify-center gap-2 text-destructive`}><Trash2 aria-hidden="true" className="size-5" />Xoá câu trả lời</button></li>
       </GroupedList>

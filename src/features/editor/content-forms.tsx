@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { fullDate, lunarDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { eventHosts, MAX_EVENTS, sortedEvents, type Person, type WeddingContent, type WeddingEvent } from "@/lib/wedding-view";
-import { ChoiceField, TextAreaField, TextField } from "./fields";
+import { ChoiceField, TextAreaField, TextField } from "@/components/fields";
 import { addItem, newId, patchItem, setContent, useRemoveItem } from "./use-content";
 
 type Props = { content: WeddingContent };

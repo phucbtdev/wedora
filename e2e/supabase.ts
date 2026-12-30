@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import type { BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext } from "@playwright/test";
+import { sampleWedding } from "../src/lib/sample-wedding";
+import type { PublishedContent } from "../src/lib/wedding";
 
 // Chạy với Supabase cục bộ (xem README). Google không đăng nhập tự động được, nên test tạo phiên
 // bằng mật khẩu thử; mọi thứ sau bước đăng nhập giống hệt người dùng thật.
@@ -37,4 +39,17 @@ export async function directClient(user?: User) {
   const client = createClient(url, publishable, { auth: { persistSession: false } });
   if (user) await client.auth.signInWithPassword(user);
   return client;
+}
+
+/** Một đám cưới đã xuất bản, với nội dung mẫu. */
+export async function publishWedding(change: Partial<PublishedContent> = {}) {
+  const owner = await createUser();
+  const slug = newSlug();
+  const admin = createClient(url, secret);
+  const { data, error } = await admin.from("weddings").insert({ owner_id: owner.id }).select("id").single();
+  if (error) throw error;
+  const content = { ...sampleWedding, photos: [], ...change };
+  const result = await admin.rpc("publish_invitation", { p_owner_id: owner.id, p_base_revision: 0, p_slug: slug, p_template_id: "song-hy", p_content: content });
+  expect(result.data[0].status).toBe("ok");
+  return { owner, slug, id: data.id as string, admin, content };
 }

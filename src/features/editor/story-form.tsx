@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { isDemoStory } from "@/lib/demo-wedding";
 import { MAX_STORY, type WeddingContent } from "@/lib/wedding-view";
 import { DemoNotice } from "./demo-notice";
-import { TextAreaField, TextField } from "./fields";
+import { TextAreaField, TextField } from "@/components/fields";
 import { addItem, moveItem, newId, patchItem, useClearDemo, useRemoveItem } from "./use-content";
 
 export function StoryForm({ content }: { content: WeddingContent }) {

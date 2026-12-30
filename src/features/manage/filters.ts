@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import type { PublishedWedding } from "@/features/publish/weddings";
 import { pageOf } from "@/lib/paginate";
 
@@ -47,8 +48,6 @@ export function manageHref({ group, sort, down }: Omit<View, "page">, page = 1) 
   if (page > 1) query.set("trang", String(page));
   return `/quan-ly-thiep${query.size ? `?${query}` : ""}`;
 }
-
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
 
 /** Tìm theo tên không cần gõ dấu, hoặc dán cả link thiệp. */
 export function matches(w: { couple: string; slug?: string }, q: string) {

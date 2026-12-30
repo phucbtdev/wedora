@@ -6,7 +6,7 @@ import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list"
 import { formatDateTime } from "@/lib/dates";
 import { reasonKeys, reasonLabel, reportReasons, type ReportReason } from "@/lib/report-reasons";
 import { moderateWedding } from "./actions";
-import { Confirm } from "./confirm";
+import { Confirm } from "@/components/confirm";
 import type { Moderation } from "./filters";
 import type { WeddingDetail } from "./repository";
 

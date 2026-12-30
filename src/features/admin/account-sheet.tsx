@@ -10,7 +10,7 @@ import { refusal, type AccountChange } from "./account-filters";
 import { AccountBadge, accountName, lastSeen } from "./account-list";
 import type { AccountItem } from "./accounts-repository";
 import { changeAccount } from "./actions";
-import { Confirm } from "./confirm";
+import { Confirm } from "@/components/confirm";
 import { weddingsHref } from "./filters";
 
 type Props = { account: AccountItem | null; open: boolean; onClose: () => void; /** Trả con trỏ về nút vừa bấm */ onClosed: () => void; onChanged: (account: AccountItem) => void; onDeleted: (account: AccountItem) => void };
@@ -35,7 +35,7 @@ const changes: Record<AccountChange, { label: string; doing: string; icon: Lucid
   lock: { label: "Khoá tài khoản", doing: "Đang khoá…", icon: Lock, color: "red", risky: true, ask: "Khoá tài khoản này?", effect: "Người này không đăng nhập và không sửa thiệp được nữa. Thiệp đã gửi vẫn mở và khách vẫn trả lời được. Mở khoá lúc nào cũng được." },
   unlock: { label: "Mở khoá tài khoản", doing: "Đang mở khoá…", icon: LockOpen, color: "green", ask: "Mở khoá tài khoản này?", effect: "Người này đăng nhập và sửa thiệp lại được như trước." },
   grant: { label: "Cấp quyền quản trị", doing: "Đang cấp quyền…", icon: ShieldCheck, color: "plum", ask: "Cấp quyền quản trị?", effect: "Người này xem được mọi đám cưới và email, khoá được tài khoản khác và cấp quyền cho người khác. Chỉ cấp cho người bạn tin." },
-  delete: { label: "Xoá tài khoản", doing: "Đang xoá…", icon: UserX, color: "red", risky: true, ask: "Xoá hẳn tài khoản này?", effect: "Thiệp, ảnh, đường link và mọi câu trả lời của khách đều mất, không lấy lại được. Chỉ xoá khi chính chủ yêu cầu; muốn chặn người vi phạm thì hãy khoá." },
+  delete: { label: "Xoá tài khoản", doing: "Đang xoá…", icon: UserX, color: "red", risky: true, ask: "Xoá hẳn tài khoản này?", effect: "Thiệp, ảnh, đường link, danh sách khách và mọi câu trả lời đều mất, không lấy lại được. Chỉ xoá khi chính chủ yêu cầu; muốn chặn người vi phạm thì hãy khoá." },
   revoke: { label: "Bỏ quyền quản trị", doing: "Đang bỏ quyền…", icon: ShieldOff, color: "gray", risky: true, ask: "Bỏ quyền quản trị?", effect: "Người này trở lại tài khoản thường: không vào được trang quản trị và không tạo thêm được thiệp. Thiệp đã có vẫn còn." },
 };
 
