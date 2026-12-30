@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/count-badge";
 import { LinkLoader } from "@/components/logo-loader";
 import { setAccount, useAccount } from "./account-store";
-import { signOutHere } from "@/features/push/device";
+import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
 import { guestsHref, managesMany, totalNews } from "./weddings";
 import { useCopyLink } from "./share-link";
@@ -54,7 +54,7 @@ function Menu({ account }: { account: SignedInAccount }) {
   async function leave() {
     setError("");
     try {
-      await signOutHere();
+      await signOut();
     } catch {
       return setError("Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.");
     }

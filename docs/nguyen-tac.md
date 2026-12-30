@@ -87,7 +87,7 @@ Từ dùng thống nhất:
 
 ### Dữ liệu và bảo mật
 
-- Mọi bảng **phải** bật Row Level Security và có chính sách theo `wedding_id`. Bảng chỉ máy chủ dùng thì không có chính sách nào và thu hồi mọi quyền của `anon`, `authenticated`.
+- Mọi bảng **phải** bật Row Level Security và có chính sách theo `wedding_id`.
 - Mọi dữ liệu từ bên ngoài (form, URL, webhook) **phải** được kiểm tra bằng Zod **ở máy chủ**. Kiểm tra ở trình duyệt chỉ để báo lỗi sớm.
 - Trình duyệt không gọi thẳng Supabase. Đọc và ghi đi qua máy chủ Wedora; riêng ảnh tải lên bằng link ký sẵn do máy chủ cấp.
 - Mỗi thao tác ghi **phải** tự kiểm tra quyền ở máy chủ. Ẩn nút không phải là phân quyền.
@@ -97,8 +97,6 @@ Từ dùng thống nhất:
 - Dữ liệu riêng của một khách không được nằm trong phần trang lưu cache dùng chung.
 - Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
 - Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi. Lời chúc chưa được cặp đôi cho hiện thì không được gửi về máy của khách khác.
-- Thông báo đẩy không gửi kèm nội dung: máy nhận tín hiệu rồi tự hỏi Wedora số tin mới (`public/sw.js`), nên dữ liệu của khách không đi qua Google hay Apple. Máy chủ chỉ gọi tới các dịch vụ trong `features/push/endpoint.ts`. Khoá ký tính ra từ `SUPABASE_SECRET_KEY`; đổi khoá đó thì mọi máy phải bật lại thông báo.
-- `public/sw.js` chỉ hiện thông báo, không can thiệp việc tải trang.
 - Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
 - Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả.
 - Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.

@@ -1,12 +1,10 @@
 "use server";
 
-import { after } from "next/server";
 import { z } from "zod";
 import { GUEST_LIMIT, type InviteInfo } from "@/features/guests/guests";
 import { findGuest, listGuests } from "@/features/guests/repository";
 import type { Guest } from "@/features/guests/schema";
 import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
-import { pushNews } from "@/features/push/repository";
 import type { Wish } from "@/features/wishes/limits";
 import { readWishes } from "@/features/wishes/repository";
 import { clientHash } from "@/lib/client-hash";
@@ -41,18 +39,12 @@ const messages = {
 };
 const outcome = (result: "ok" | keyof typeof messages): Submitted => (result === "ok" ? { ok: true, message: "" } : fail(messages[result]));
 
-/** Báo cho cặp đôi sau khi đã trả lời khách, để khách không phải chờ. */
-function finish(weddingId: string, result: Parameters<typeof outcome>[0]) {
-  if (result === "ok") after(() => pushNews(weddingId));
-  return outcome(result);
-}
-
 export async function submitRsvp(slug: unknown, input: unknown): Promise<Submitted> {
   const answer = rsvpSchema.safeParse(input);
   if (!answer.success) return fail(INVALID);
   const invitation = await openInvitation(slug, answer.data);
   if (typeof invitation === "string") return fail(invitation);
-  return finish(invitation.weddingId, await saveRsvp(invitation.weddingId, await clientHash("rsvp"), { ...answer.data, eventIds: [...new Set(answer.data.eventIds)] }));
+  return outcome(await saveRsvp(invitation.weddingId, await clientHash("rsvp"), { ...answer.data, eventIds: [...new Set(answer.data.eventIds)] }));
 }
 
 /** Khách có link riêng: tên và bên lấy từ danh sách của cặp đôi, không nhận từ trình duyệt. */
@@ -64,7 +56,7 @@ export async function submitGuestRsvp(slug: unknown, code: unknown, input: unkno
   const guest = await findGuest(invitation.weddingId, code);
   if (!guest) return fail("Link mời này đã được thay. Hãy xin cô dâu, chú rể link mới.");
   if (reply.data.attending && reply.data.partySize > guest.maxParty) return fail(`Lời mời này dành cho tối đa ${guest.maxParty} người. Hãy chọn lại số người.`);
-  return finish(invitation.weddingId, await saveGuestRsvp(invitation.weddingId, guest.id, await clientHash("rsvp"), { ...reply.data, eventIds: [...new Set(reply.data.eventIds)] }));
+  return outcome(await saveGuestRsvp(invitation.weddingId, guest.id, await clientHash("rsvp"), { ...reply.data, eventIds: [...new Set(reply.data.eventIds)] }));
 }
 
 export type ResponsesResult =

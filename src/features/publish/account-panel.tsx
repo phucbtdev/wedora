@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { setAccount, useAccount } from "./account-store";
-import { signOutHere } from "@/features/push/device";
-import { PushSwitch } from "@/features/push/push-switch";
+import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
 import { DeleteAccount } from "./delete-account";
@@ -98,14 +97,13 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
       {account.weddings.filter((w) => w.locked).map((w) => <LockedNotice key={w.weddingId} reason={w.locked} />)}
-      {account.weddings.length > 0 && <PushSwitch />}
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
       {published && <DeleteWedding wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
       {!many && !published && deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
       <Discover />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
       <GroupedList>
-        <li><button type="button" className={rowAction} onClick={() => signOutHere().then(() => setAccount({ state: "signed-out" }), () => setError(true))}><ActionRow color="red" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
+        <li><button type="button" className={rowAction} onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}><ActionRow color="red" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
       </GroupedList>
       {!account.admin && <DeleteAccount email={account.email} weddings={account.weddings} onDeleted={() => { setRemoved(true); setAccount({ state: "signed-out" }); }} />}
       {error && <p role="alert" className="px-4 text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
