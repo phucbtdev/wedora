@@ -11,6 +11,8 @@ export type TemplateTheme = {
   line: string;
   /** Dòng thời gian: cách bày chuyện tình yêu, và màu, kiểu của đường nối */
   timeline: { layout: "line" | "center" | "path"; line: string };
+  /** Nút gửi. Không ghi thì nút lấy màu của dải nền kia; cần ghi khi hai dải quá giống nhau. */
+  submit?: string;
   /** Chữ và nút ở màn mở thiệp */
   opening: { text: string; button: string };
   badge: Record<WeddingEvent["host"], string>;

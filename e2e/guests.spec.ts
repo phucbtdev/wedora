@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { directClient, hasLocalSupabase, needSupabase, publishWedding, signIn } from "./supabase";
+import { templateIds } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -270,10 +271,10 @@ test.describe("link chung, khách tự ghi tên", () => {
     await opening.getByRole("button", { name: "Mở thiệp" }).click();
     await expect(page.getByRole("strong").filter({ hasText: "Lan" })).toBeVisible();
   });
-  test("màn hình thấp vẫn thấy trọn nút mở ở cả ba mẫu", async ({ page }) => {
+  test("màn hình thấp vẫn thấy trọn nút mở ở mọi mẫu", async ({ page }) => {
     const w = await publishWedding({ askName: true });
     await page.setViewportSize({ width: 360, height: 620 });
-    for (const template_id of ["song-hy", "ruou-vang", "vuon-som"]) {
+    for (const template_id of templateIds) {
       await w.admin.from("weddings").update({ template_id }).eq("id", w.id).throwOnError();
       await page.goto(`/${w.slug}`);
       await expect(page.getByRole("button", { name: "Mở thiệp" }), template_id).toBeInViewport({ ratio: 1 });

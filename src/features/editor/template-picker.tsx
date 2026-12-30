@@ -13,9 +13,9 @@ export function TemplatePicker({ catalog, templateId, content }: { catalog: Cata
   return (
     <fieldset className="mt-4 min-w-0 rounded-3xl bg-background p-4">
       <legend className="float-left mb-3 w-full font-medium">Mẫu thiệp <span className="text-sm font-normal text-muted-foreground">(đổi mẫu vẫn giữ nội dung)</span></legend>
-      <div className="clear-both flex justify-between gap-2 sm:justify-start sm:gap-5">
+      <div className="clear-both grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-6">
         {choices.map((t) => (
-          <label key={t.id} className="relative group w-[100px] min-w-0 cursor-pointer">
+          <label key={t.id} className="relative group min-w-0 cursor-pointer">
             <input type="radio" name="template" className="sr-only" checked={t.id === templateId} onChange={() => updateDraft((d) => withTemplate(d, t.id))} />
             <span aria-hidden="true" className="block w-fit max-w-full overflow-hidden rounded-2xl border-3 border-transparent p-0.5 group-has-checked:border-primary group-has-focus-visible:outline-3 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-ring">
               <span className="block overflow-hidden rounded-xl"><CoverScale width={76}><t.Cover content={content} /></CoverScale></span>

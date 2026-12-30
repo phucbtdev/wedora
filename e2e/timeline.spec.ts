@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, signIn } from "./supabase";
+import { templateIds, templateNames } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -59,7 +60,7 @@ test("lịch trình và chuyện tình yêu: thêm, xếp thứ tự, sửa trê
   await photo.blur();
   await expect.poll(() => times(page)).toEqual(["18:00", "18:30", "19:00", "20:00"]);
 
-  for (const name of ["Rượu Vang", "Vườn Sớm", "Song Hỷ"]) {
+  for (const name of templateNames) {
     await switchTab(page, "Sửa");
     await page.locator("label", { hasText: name }).click();
     await switchTab(page, "Xem");
@@ -107,7 +108,7 @@ test("khách thấy lịch trình đúng thứ tự, mốc bỏ trống thì kh�
 });
 
 test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yêu, bấm Dùng mẫu thì bản nháp cũng có", async ({ page }) => {
-  for (const id of ["song-hy", "ruou-vang", "vuon-som"]) {
+  for (const id of templateIds) {
     await page.goto(`/mau-thiep/${id}`);
     await expect(page.getByRole("heading", { name: "Lịch trình" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Lời cầu hôn" })).toBeVisible();
@@ -144,7 +145,7 @@ test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yê
 });
 
 test("tên trên bìa mỗi mẫu nằm gọn mỗi người một dòng", async ({ page }) => {
-  for (const id of ["song-hy", "ruou-vang", "vuon-som"]) {
+  for (const id of templateIds) {
     await page.goto(`/mau-thiep/${id}`);
     await page.evaluate(() => document.fonts.ready);
     const [name, both] = await page.getByText("Trọng Phúc", { exact: true }).first().evaluate((el) => [el.getBoundingClientRect().height, el.parentElement!.getBoundingClientRect().height]);

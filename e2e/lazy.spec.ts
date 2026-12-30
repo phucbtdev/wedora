@@ -26,7 +26,8 @@ test("hộp xuất bản chỉ tải khi bấm; mất mạng thì báo lỗi, b�
 
 test("ảnh nền bìa tải trễ trong kho mẫu, tải ngay ở đầu thiệp", async ({ page }) => {
   await page.goto("/mau-thiep");
-  await expect(page.getByRole("region", { name: "Danh sách mẫu" }).locator("img[loading=lazy]")).toHaveCount(3);
+  // Mỗi mẫu một tranh, riêng Gạch Bông có thêm bậc thềm.
+  await expect(page.getByRole("region", { name: "Danh sách mẫu" }).locator("img[loading=lazy]")).toHaveCount(7);
   await page.goto("/mau-thiep/song-hy");
   await expect(page.getByRole("article").locator("img").first()).toHaveAttribute("loading", "eager");
 });

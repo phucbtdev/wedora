@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { templateNames } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -32,7 +33,7 @@ test("chọn ảnh trong form, chỉnh vị trí, đổi mẫu và tải lại v
   await expect(slider).toHaveValue("30");
   await slider.focus();
   await page.keyboard.press("Home");
-  for (const name of ["Song Hỷ", "Rượu Vang", "Vườn Sớm"]) {
+  for (const name of templateNames) {
     await page.locator("label", { hasText: name }).click();
     await expect(onInvitation(page), name).toHaveCSS("object-position", "0% 0%");
   }

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { sampleWedding } from "../src/lib/sample-wedding";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, secret, url } from "./supabase";
+import { templateIds } from "./templates";
 
 const openButton = (page: Page) => page.getByRole("button", { name: "Mở thiệp" });
 const scroll = async (page: Page) => {
@@ -23,7 +24,7 @@ async function publish() {
 }
 
 test("mỗi mẫu: chưa mở thì không cuộn được; bấm thì mở, có nhạc, cuộn được", async ({ page }) => {
-  for (const id of ["song-hy", "ruou-vang", "vuon-som"]) {
+  for (const id of templateIds) {
     await page.goto(`/mau-thiep/${id}`);
     await expect(openButton(page)).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("heading", { name: "Lễ và tiệc" })).toBeHidden();

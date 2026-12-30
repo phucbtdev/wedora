@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { templateList } from "./templates";
 
 const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
 const sounding = (page: Page) => page.evaluate(() => [...document.querySelectorAll("audio")].filter((a) => !a.paused && a.currentTime > 0).map((a) => new URL(a.src).pathname));
@@ -57,10 +58,10 @@ test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", as
 });
 
 test("mỗi mẫu có hiệu ứng riêng; chữ không bao giờ bị mờ; giảm chuyển động thì tắt", async ({ page }) => {
-  for (const [id, kind] of [["song-hy", "confetti"], ["ruou-vang", "glow"], ["vuon-som", "petals"]] as const) {
+  for (const { id, effect } of templateList) {
     await page.goto(`/mau-thiep/${id}`);
     await openCard(page);
-    await expect(invitation(page).locator(`[data-cover-effect=${kind}]`)).toBeVisible();
+    await expect(invitation(page).locator(`[data-cover-effect=${effect}]`)).toBeVisible();
   }
   const items = invitation(page).locator(".reveal");
   // Safari từng giữ hiệu ứng ở điểm đầu, nên cả chữ chưa cuộn tới cũng phải rõ.

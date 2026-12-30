@@ -7,63 +7,10 @@ import math
 import random
 from pathlib import Path
 
-W, H = 800, 1000
+from drawing import H, W, circle, double_joy, ellipse, flower, glow, group, leaf, n, path, rect, rose, shade
+from sample_scenes import more_scenes
+
 OUT = Path("public/anh-mau")
-
-
-def n(x):
-    return f"{x:.1f}".rstrip("0").rstrip(".")
-
-
-def rect(x, y, w, h, fill, rx=0, extra=""):
-    return f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" rx="{n(rx)}" fill="{fill}" {extra}/>'
-
-
-def circle(x, y, r, fill, extra=""):
-    return f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}" fill="{fill}" {extra}/>'
-
-
-def ellipse(x, y, rx, ry, fill, extra=""):
-    return f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(rx)}" ry="{n(ry)}" fill="{fill}" {extra}/>'
-
-
-def path(d, fill="none", stroke=None, width=0, extra=""):
-    line = f'stroke="{stroke}" stroke-width="{n(width)}" stroke-linecap="round" stroke-linejoin="round"' if stroke else ""
-    return f'<path d="{d}" fill="{fill}" {line} {extra}/>'
-
-
-def group(items, x=0, y=0, scale=1, rotate=0):
-    return f'<g transform="translate({n(x)} {n(y)}) rotate({n(rotate)}) scale({scale:.3f})">{"".join(items)}</g>'
-
-
-def flower(x, y, r, petal, heart, turn=0, petals=5):
-    items = [f'<ellipse cx="0" cy="{n(-r * .62)}" rx="{n(r * .4)}" ry="{n(r * .5)}" fill="{petal}" transform="rotate({n(360 / petals * i)})"/>' for i in range(petals)]
-    return group([*items, circle(0, 0, r * .26, heart)], x, y, 1, turn)
-
-
-def rose(x, y, r, dark, mid, light):
-    return "".join([
-        circle(x, y, r, dark), circle(x - r * .12, y - r * .12, r * .76, mid),
-        path(f"M{n(x - r * .5)} {n(y)}A{n(r * .5)} {n(r * .5)} 0 0 1 {n(x + r * .42)} {n(y - r * .22)}M{n(x + r * .5)} {n(y + r * .08)}A{n(r * .5)} {n(r * .5)} 0 0 1 {n(x - r * .28)} {n(y + r * .42)}", stroke=dark, width=r * .13),
-        circle(x, y, r * .2, light),
-    ])
-
-
-def leaf(x, y, size, turn, fill):
-    return path(f"M0 0C{n(size * .32)} {n(-size * .3)} {n(size * .3)} {n(-size * .75)} 0 {n(-size)}C{n(-size * .3)} {n(-size * .75)} {n(-size * .32)} {n(-size * .3)} 0 0Z", fill, extra=f'transform="translate({n(x)} {n(y)}) rotate({n(turn)})"')
-
-
-def double_joy(x, y, scale, color, width=5):
-    d = "M22 2V24M3 10H41M8 23H36M11 31H33V42H11ZM14 46L17 53M30 46L27 53M9 65H35V86H9ZM70 2V24M51 10H89M56 23H84M59 31H81V42H59ZM62 46L65 53M78 46L75 53M57 65H83V86H57ZM0 57H92"
-    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" transform="translate({n(x - 46 * scale)} {n(y - 44 * scale)}) scale({scale})"/>'
-
-
-def glow(name, color, opacity=.55):
-    return f'<radialGradient id="{name}"><stop offset="0" stop-color="{color}" stop-opacity="{opacity}"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>'
-
-
-def shade(name, top, bottom):
-    return f'<linearGradient id="{name}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
 
 
 # ---------- Song Hỷ ----------
@@ -165,7 +112,8 @@ def bulbs(y, sag, count):
     return "".join(items)
 
 
-def ruou_vang_1():
+def evening_couple():
+    """Hai người khiêu vũ, dùng lại cho mẫu khác bằng cách đổi màu."""
     man = [
         path("M-104 -30C-96 -74 -60 -90 -18 -92C30 -90 52 -60 56 -10L48 250H-88Z", "#1B0509"), path("M-88 236H48L40 560H-6L-20 300L-38 560H-84Z", "#120306"), path("M-20 -92L12 -30L30 -88Z", IVORY), path("M2 -84l14 10l-14 10zM30 -84l-14 10l14 10z", ROSE),
         path("M-2 -110H26V-80Q12 -66 -2 -80Z", "#C98D6B"), ellipse(16, -146, 36, 43, "#E0A581"), path("M-24 -140C-34 -204 40 -212 52 -170C30 -176 6 -168 -4 -146L-10 -122Z", "#1A0A0C"),
@@ -178,13 +126,17 @@ def ruou_vang_1():
         path("M56 -140C130 -60 170 160 186 330C120 220 70 60 50 -112Z", IVORY, extra='opacity=".35"'),
     ]
     arms = [path("M322 432C376 470 430 490 494 476", stroke="#1B0509", width=36), circle(500, 474, 17, "#E0A581"), path("M448 402C404 372 366 366 324 378", stroke="#F0C1A0", width=20), circle(320, 380, 12, "#F0C1A0")]
+    return "".join([group(man, 322, 400, .98), group(woman, 470, 402, .98), *arms])
+
+
+def ruou_vang_1():
     random.seed(4)
     stars = "".join(circle(random.uniform(0, 800), random.uniform(150, 620), random.uniform(1.5, 3.6), BLUSH, 'opacity=".6"') for _ in range(46))
     return [
         f'<defs>{glow("glow", LIGHT, .6)}{shade("sky", NIGHT, "#6E1A2E")}</defs>', rect(0, 0, W, H, "url(#sky)"), stars,
         circle(400, 470, 300, "#7C2338"), circle(400, 470, 300, "none", f'stroke="{ROSE}" stroke-width="5"'), circle(400, 470, 278, "none", 'stroke="#A24A58" stroke-width="2"'),
         ellipse(400, 938, 520, 96, "#23050D"), ellipse(400, 926, 330, 44, "#5A1526"),
-        group(man, 322, 400, .98), group(woman, 470, 402, .98), *arms, bulbs(60, 60, 8), bulbs(-6, 44, 6),
+        evening_couple(), bulbs(60, 60, 8), bulbs(-6, 44, 6),
     ]
 
 
@@ -251,7 +203,7 @@ def meadow(y0, y1, count, seed):
     return "".join(path(f"M{n(x)} {n(y)}v26", stroke=LEAF, width=3) + flower(x, y, random.uniform(10, 17), random.choice([CORAL, PEACH, BUTTER]), SUN if i % 3 else CORAL, random.uniform(0, 70)) for i, (y, x) in enumerate(spots))
 
 
-def vuon_som_1():
+def garden_couple():
     # Hai người nhìn từ phía sau, nắm tay đi về phía nắng.
     man = [path("M-46 170H-4L-8 390H-44ZM4 170H46L44 390H8Z", "#C9B48C"), path("M-56 0C-52 -26 -22 -36 0 -36S52 -26 56 0L50 186H-50Z", "#E6D3AB"), path("M0 -34V186", stroke="#C9B48C", width=3), path("M-50 6C-74 60 -76 110 -66 158", stroke="#DCC79B", width=26), circle(-66, 172, 13, "#D99B72"),
            rect(-13, -58, 26, 28, "#D99B72", 8), ellipse(0, -86, 33, 40, "#E9B58E"), path("M-35 -74C-40 -142 40 -142 35 -74C24 -52 -24 -52 -35 -74Z", "#3B2418")]
@@ -259,11 +211,15 @@ def vuon_som_1():
              path("M-36 -18C-20 -34 20 -34 36 -18L30 6H-30Z", "#FFFDF6"), rect(-11, -52, 22, 32, "#E3AE8B", 8), ellipse(0, -78, 30, 36, "#F0C1A0"), path("M-32 -76C-36 -128 36 -128 32 -76C36 -30 26 10 0 14C-26 10 -36 -30 -32 -76Z", "#5A3322"),
              *[flower(x, y, 11, c, SUN) for x, y, c in [(-28, -96, CORAL), (-10, -108, PEACH), (10, -108, CORAL), (28, -96, PEACH)]],
              group([*[leaf(0, 0, 40, t, LEAF) for t in (-60, 0, 60, 140)], *[flower(x, y, 16, c, SUN) for x, y, c in [(-12, -4, CORAL), (12, -8, PEACH), (2, 14, CORAL)]]], 60, 136)]
+    return "".join([group(man, 326, 512, .98), group(woman, 478, 516, .98), path("M382 520C392 570 398 610 402 640M444 514C424 560 412 600 402 640", stroke="#E9B58E", width=17), path("M380 516C388 552 392 580 397 606", stroke="#DCC79B", width=26)])
+
+
+def vuon_som_1():
     return [
         f'<defs>{glow("glow", SUN, .75)}{shade("sky", "#FFF4D6", "#FBE2A8")}</defs>', rect(0, 0, W, H, "url(#sky)"), circle(400, 400, 330, "url(#glow)"), circle(400, 400, 124, SUN),
         path("M0 520C130 440 260 470 400 520S680 450 800 490V1000H0Z", "#BDD4A0"), path("M0 620C160 560 300 590 440 620S700 580 800 600V1000H0Z", "#9DBF80"), path("M0 724C180 670 340 700 480 722S720 690 800 700V1000H0Z", SAGE),
         path("M360 1000C340 900 420 820 396 722H424C470 820 520 900 560 1000Z", BUTTER),
-        group(man, 326, 512, .98), group(woman, 478, 516, .98), path("M382 520C392 570 398 610 402 640M444 514C424 560 412 600 402 640", stroke="#E9B58E", width=17), path("M380 516C388 552 392 580 397 606", stroke="#DCC79B", width=26),
+        garden_couple(),
         meadow(880, 975, 30, 3),
         branch(arc(400, 470, 372, 176, 268, 13), 62), branch(arc(400, 470, 372, 4, -88, 13), 62),
         *[flower(x, y, r, c, SUN, t) for x, y, r, c, t in [(62, 300, 44, CORAL, 10), (112, 226, 32, PEACH, 40), (738, 300, 44, CORAL, 0), (690, 226, 32, PEACH, 30), (400, 92, 48, CORAL, 0), (330, 104, 32, PEACH, 20), (470, 104, 32, PEACH, 50), (212, 150, 28, CORAL, 10), (588, 150, 28, CORAL, 40)]],
@@ -302,7 +258,9 @@ def vuon_som_3():
     ]
 
 
-for name, scenes in {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3)}.items():
+SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(song_hy_couple, evening_couple, garden_couple)}
+
+for name, scenes in SCENES.items():
     for i, scene in enumerate(scenes, 1):
         # Kích thước thật ghi ở 1280×1600, để khi xuất bản đổi sang JPEG vẫn nét.
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600" viewBox="0 0 {W} {H}">{"".join(scene())}</svg>\n'

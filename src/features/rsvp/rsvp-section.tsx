@@ -16,7 +16,7 @@ export function RsvpSection({ content, theme, target, guest }: Props) {
       <p className="mb-6">{content.rsvp.deadline ? `Bạn hãy trả lời trước hết ${fullDate(content.rsvp.deadline)}.` : "Câu trả lời của bạn giúp hai gia đình chuẩn bị chu đáo."}</p>
       <RsvpForm
         events={sortedEvents(content.events).map((e) => ({ id: e.id, name: e.name || "Lễ cưới", when: [e.time, fullDate(e.date)].filter(Boolean).join(", ") }))}
-        buttonClass={theme.page}
+        buttonClass={theme.submit ?? theme.page}
         target={target}
         guest={guest}
       />

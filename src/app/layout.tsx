@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Cormorant_Garamond, Lora, Yeseva_One } from "next/font/google";
+import { Be_Vietnam_Pro, Cormorant_Garamond, Dancing_Script, Lora, Philosopher, Playfair_Display, Yeseva_One } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -7,6 +7,9 @@ const beVietnam = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["4
 const yeseva = Yeseva_One({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-yeseva-one" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin", "vietnamese"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-cormorant-garamond", preload: false });
 const lora = Lora({ subsets: ["latin", "vietnamese"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-lora-serif", preload: false });
+const philosopher = Philosopher({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-philosopher-sans", preload: false });
+const dancing = Dancing_Script({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-dancing-script", preload: false });
+const playfair = Playfair_Display({ subsets: ["latin", "vietnamese"], weight: "400", style: ["normal", "italic"], variable: "--font-playfair-display", preload: false });
 
 export const metadata: Metadata = {
   // Zalo và Messenger cần địa chỉ ảnh đầy đủ. Không đặt SITE_URL thì Next.js tự lấy theo Vercel.
@@ -18,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable}`}>
       <body>{children}</body>
     </html>
   );

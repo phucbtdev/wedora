@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { templateNames } from "./templates";
 
 const openSection = (page: Page, name: string) => page.locator("summary", { has: page.getByRole("heading", { name, exact: true }) }).click();
 const showInvitation = async (page: Page) => {
@@ -114,7 +115,7 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
   const overflow = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  for (const name of ["Song Hỷ", "Rượu Vang", "Vườn Sớm"]) {
+  for (const name of templateNames) {
     await showForm(page);
     await page.locator("label", { hasText: name }).click();
     await showInvitation(page);
@@ -130,6 +131,14 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
     });
     expect(cut, name).toEqual([]);
   }
+});
+
+test("phần chọn mẫu hiện trọn bìa của mọi mẫu", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  const covers = page.getByRole("group", { name: /^Mẫu thiệp/ }).locator("label > span:first-of-type");
+  await expect(covers).toHaveCount(templateNames.length);
+  expect(await covers.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length)).toBe(0);
 });
 
 test("thẻ tiến độ dẫn tới phần kế tiếp và giảm dần khi sửa xong", async ({ page }) => {

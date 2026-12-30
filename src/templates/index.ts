@@ -3,9 +3,21 @@ import { RuouVangCover } from "./ruou-vang/cover";
 import { RuouVangMarker } from "./ruou-vang/marker";
 import { RuouVangOpening } from "./ruou-vang/opening";
 import { ruouVangTheme } from "./ruou-vang/theme";
+import { GachBongCover } from "./gach-bong/cover";
+import { GachBongMarker } from "./gach-bong/marker";
+import { GachBongOpening } from "./gach-bong/opening";
+import { gachBongTheme } from "./gach-bong/theme";
+import { GiayTrangCover } from "./giay-trang/cover";
+import { GiayTrangMarker } from "./giay-trang/marker";
+import { GiayTrangOpening } from "./giay-trang/opening";
+import { giayTrangTheme } from "./giay-trang/theme";
 import type { CoverProps } from "./shared/cover";
 import type { CoverEffectStyle } from "./shared/cover-effect";
 import type { TemplateTheme } from "./shared/theme";
+import { SongBienCover } from "./song-bien/cover";
+import { SongBienMarker } from "./song-bien/marker";
+import { SongBienOpening } from "./song-bien/opening";
+import { songBienTheme } from "./song-bien/theme";
 import { SongHyCover } from "./song-hy/cover";
 import { SongHyMarker } from "./song-hy/marker";
 import { SongHyOpening } from "./song-hy/opening";
@@ -76,7 +88,49 @@ export const vuonSom: InvitationTemplate = {
   share: { background: "#DDE9CB", names: "#1F3D29", text: "#1F3D29" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom];
+export const gachBong: InvitationTemplate = {
+  id: "gach-bong",
+  name: "Gạch Bông",
+  description: "Cửa vòm, lá sách và giàn hoa giấy kiểu Đông Dương. Hợp với tiệc ở nhà cổ, nhà vườn.",
+  free: false,
+  Cover: GachBongCover,
+  Marker: GachBongMarker,
+  OpeningArt: GachBongOpening,
+  theme: gachBongTheme,
+  music: "tram-nam",
+  effect: { kind: "petals", colors: ["#C2356B", "#E0688F", "#D9A441"] },
+  share: { background: "#1F5350", names: "#F0C566", text: "#FAF0DC" },
+};
+
+export const songBien: InvitationTemplate = {
+  id: "song-bien",
+  name: "Sóng Biển",
+  description: "Thuyền buồm trong nắng chiều và những lớp sóng cắt giấy. Hợp với cưới bên biển.",
+  free: false,
+  Cover: SongBienCover,
+  Marker: SongBienMarker,
+  OpeningArt: SongBienOpening,
+  theme: songBienTheme,
+  music: "nang-som",
+  effect: { kind: "bubbles", colors: ["#FFFFFF", "#E9F7F4", "#FFE3A3"] },
+  share: { background: "#0E4A5A", names: "#FFC7A8", text: "#E9F7F4" },
+};
+
+export const giayTrang: InvitationTemplate = {
+  id: "giay-trang",
+  name: "Giấy Trắng",
+  description: "Cành lá nét mực trên giấy ngà, nhiều khoảng trống. Hợp với tiệc nhỏ, thân mật.",
+  free: false,
+  Cover: GiayTrangCover,
+  Marker: GiayTrangMarker,
+  OpeningArt: GiayTrangOpening,
+  theme: giayTrangTheme,
+  music: "dem-tiec",
+  effect: { kind: "petals", colors: ["#EBCFC0", "#D9BBA9", "#C79C86"] },
+  share: { background: "#FAF7F2", names: "#2B2826", text: "#5E5751" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

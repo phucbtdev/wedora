@@ -1,12 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
+import { templateIds } from "./templates";
 
 // Chạy một mình sau các test khác (xem playwright.config.ts), vì đổi danh mục mẫu là đổi cả website.
 test.describe.configure({ mode: "serial" });
 test.skip(!hasLocalSupabase, needSupabase);
 
-const defaults = [{ id: "song-hy", free: true, visible: true }, { id: "ruou-vang", free: false, visible: true }, { id: "vuon-som", free: false, visible: true }];
+const defaults = templateIds.map((id) => ({ id, free: id === "song-hy", visible: true }));
 const card = (page: Page, name: string) => page.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem", { name, exact: true });
 const saved = (page: Page) => expect(page.getByRole("status").filter({ hasText: "Đã lưu, website đã đổi theo" })).toBeVisible();
 const dialog = (page: Page) => page.getByRole("dialog");
@@ -61,9 +62,9 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await expect(card(page, "Vườn Sớm")).toContainText("Đang ẩn");
     const guest = await (await browser.newContext({ baseURL, reducedMotion: "reduce" })).newPage();
     await guest.goto("/mau-thiep");
-    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem")).toHaveCount(2);
+    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem")).toHaveCount(templateIds.length - 1);
     await guest.goto("/");
-    await expect(guest.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem")).toHaveCount(2);
+    await expect(guest.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem")).toHaveCount(3);
     if (shotDir) await guest.screenshot({ path: `${shotDir}/mt-home.png` });
     await guest.goto("/tao-thiep");
     await expect(guest.getByRole("radio", { name: /Rượu Vang/ })).toHaveCount(1);
@@ -100,7 +101,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await card(page, "Vườn Sớm").getByRole("button", { name: "Đưa Vườn Sớm lên trước" }).click();
     await saved(page);
     await guest.goto("/mau-thiep");
-    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("heading", { level: 2 })).toHaveText(["Song Hỷ", "Vườn Sớm", "Rượu Vang"]);
+    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("heading", { level: 2 })).toHaveText(["Song Hỷ", "Vườn Sớm", "Rượu Vang", "Gạch Bông", "Sóng Biển", "Giấy Trắng"]);
 
     // Mất mạng thì trả lại như cũ và báo rõ.
     await page.route("**/quan-tri/mau-thiep", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()));

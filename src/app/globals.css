@@ -39,6 +39,9 @@
   --font-yeseva: var(--font-yeseva-one), Georgia, serif;
   --font-cormorant: var(--font-cormorant-garamond), Georgia, serif;
   --font-lora: var(--font-lora-serif), Georgia, serif;
+  --font-philosopher: var(--font-philosopher-sans), system-ui, sans-serif;
+  --font-dancing: var(--font-dancing-script), cursive;
+  --font-playfair: var(--font-playfair-display), Georgia, serif;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;
   --text-display: 2.5rem;

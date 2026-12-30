@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { templateIds } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -8,7 +9,7 @@ test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem th�
   await page.getByLabel("Chú rể").fill("Hữu Phước");
   await page.getByRole("navigation", { name: "Menu chính" }).getByRole("link", { name: "Mẫu thiệp" }).click();
   await expect(page).toHaveURL(/\/mau-thiep$/);
-  await expect(page.getByRole("img", { name: /với tên Hữu Phước và/ })).toHaveCount(3);
+  await expect(page.getByRole("img", { name: /với tên Hữu Phước và/ })).toHaveCount(templateIds.length);
   await page.getByLabel("Cô dâu").fill("Thuỷ Nghiêng");
   await page.getByRole("link", { name: "Xem thử mẫu Vườn Sớm" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vườn Sớm" })).toBeVisible();
@@ -21,9 +22,9 @@ test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem th�
 test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được", async ({ page }) => {
   await page.goto("/mau-thiep?trang=99");
   const items = page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(templateIds.length);
   const filter = page.getByRole("navigation", { name: "Lọc theo gói" });
-  // Mới có ba mẫu nên chưa cần bộ lọc; vào bằng link đã lọc thì có để quay lại.
+  // Chưa đủ bảy mẫu nên chưa cần bộ lọc; vào bằng link đã lọc thì có để quay lại.
   await expect(filter).toHaveCount(0);
   await page.goto("/mau-thiep?goi=mien-phi");
   await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
@@ -31,11 +32,11 @@ test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được
   await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("img", { name: /Phước Khương/ })).toBeVisible();
   await filter.getByRole("link", { name: /Trọn vẹn/ }).click();
-  await expect(items).toHaveCount(2);
+  await expect(items).toHaveCount(templateIds.length - 1);
   await filter.getByRole("link", { name: /Tất cả/ }).click();
-  await expect(items).toHaveCount(3);
-  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(3);
-  // Mới có ba mẫu nên chưa cần thanh phân trang.
+  await expect(items).toHaveCount(templateIds.length);
+  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(templateIds.length);
+  // Chưa quá mười hai mẫu nên chưa cần thanh phân trang.
   await expect(page.getByRole("navigation", { name: "Các trang mẫu thiệp" })).toHaveCount(0);
 });
 
