@@ -17,6 +17,8 @@ import { ResponsesMenu } from "./responses-menu";
 import { ResponsesSummary } from "./responses-summary";
 import type { RsvpResponse } from "./schema";
 import { eventTotals, toCsv } from "./summary";
+import { isNew } from "./is-new";
+import { useSeen } from "./use-seen";
 import { WeddingPicker } from "./wedding-picker";
 
 const message = {
@@ -40,6 +42,16 @@ export function ResponsesPanel({ weddingId }: { weddingId: string | undefined })
     getResponses(weddingId).then((d) => active && setData(d), () => active && setData("error"));
     return () => { active = false; };
   }, [attempt, weddingId]);
+  // Quay lại trang sau một lúc thì lấy câu trả lời mới. Chưa lấy được thì giữ nguyên thứ đang xem.
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (Date.now() - hiddenAt > 30_000) getResponses(weddingId).then((d) => d.state === "ready" && setData(d), () => {});
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [weddingId]);
   const reload = () => setAttempt((n) => n + 1);
 
   if (data === "loading") {
@@ -76,14 +88,23 @@ export function ResponsesPanel({ weddingId }: { weddingId: string | undefined })
   return <Responses data={data} onReload={reload} onRefresh={() => getResponses(weddingId).then(setData)} onChange={(responses) => setData({ ...data, responses })} />;
 }
 
+const Dot = () => <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warning" />;
+
 type Ready = Extract<ResponsesResult, { state: "ready" }>;
+
+/** Có tin mới thì mở đúng mục có tin. Đã có câu trả lời mà chưa lập danh sách thì xem câu trả lời trước; còn lại thì lập danh sách là việc nên làm. */
+function firstTab({ responses, wishes: { wishes }, guests, seenAt }: Ready): "guests" | "answers" | "wishes" {
+  if (responses.some((r) => isNew(r.sentAt, seenAt.answers))) return "answers";
+  if (wishes.some((w) => isNew(w.createdAt, seenAt.wishes))) return "wishes";
+  return guests.length === 0 && responses.length > 0 ? "answers" : "guests";
+}
 
 function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onReload: () => void; /** Tải lại và chờ xong */ onRefresh: () => Promise<void>; onChange: (r: RsvpResponse[]) => void }) {
   const { weddingId, events, guests, invite } = data;
   // Ghép lại ở đây vì khách vừa sửa hay xoá thì câu trả lời phải đổi theo.
   const responses = matchGuests(data.responses, guests);
-  // Đã có câu trả lời mà chưa lập danh sách thì xem câu trả lời trước; còn lại thì lập danh sách là việc nên làm.
-  const [tab, setTab] = useState<"guests" | "answers" | "wishes">(guests.length === 0 && responses.length > 0 ? "answers" : "guests");
+  const [tab, setTab] = useState(() => firstTab(data));
+  const { first, news } = useSeen(weddingId, data.seenAt, { answers: data.responses.map((r) => r.sentAt), wishes: data.wishes.wishes.map((w) => w.createdAt) }, tab === "guests" ? null : tab);
   const waiting = data.wishes.wishes.filter((w) => !w.shown).length;
   const [removed, setRemoved] = useState<RsvpResponse | null>(null);
   const [error, setError] = useState("");
@@ -108,13 +129,13 @@ function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onRel
       <WeddingPicker weddingId={weddingId} />
       <div role="group" aria-label="Phần đang xem" className={`mb-4 md:max-w-[420px] ${segmentedTrack}`}>
         <button type="button" aria-pressed={tab === "guests"} onClick={() => setTab("guests")} className={segment}>Danh sách</button>
-        <button type="button" aria-pressed={tab === "answers"} onClick={() => setTab("answers")} className={segment}>Trả lời ({responses.length})</button>
-        <button type="button" aria-pressed={tab === "wishes"} aria-label={waiting > 0 ? `Lời chúc, có ${waiting} lời chưa hiện` : undefined} onClick={() => setTab("wishes")} className={segment}>
-          Lời chúc{waiting > 0 && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-warning" />}
+        <button type="button" aria-label={`Trả lời (${responses.length})${news.answers ? `, ${news.answers} mới` : ""}`} aria-pressed={tab === "answers"} onClick={() => setTab("answers")} className={segment}>Trả lời ({responses.length}){news.answers > 0 && <Dot />}</button>
+        <button type="button" aria-pressed={tab === "wishes"} aria-label={`Lời chúc${news.wishes ? `, ${news.wishes} mới` : ""}${waiting ? `, có ${waiting} lời chưa hiện` : ""}`} onClick={() => setTab("wishes")} className={segment}>
+          Lời chúc{(waiting > 0 || news.wishes > 0) && <Dot />}
         </button>
       </div>
       {error && <p role="alert" className="mb-4 rounded-3xl bg-background p-5 font-medium text-destructive">{error}</p>}
-      {tab === "wishes" && <WishPanel weddingId={weddingId} {...data.wishes} onReload={onRefresh} />}
+      {tab === "wishes" && <WishPanel weddingId={weddingId} {...data.wishes} seenAt={first.wishes} onReload={onRefresh} />}
       {tab === "guests" && <GuestPanel weddingId={weddingId} guests={guests} limit={data.guestLimit} responses={responses} events={events} invite={invite} onReload={onRefresh} />}
       {tab === "answers" && <div className={columns}>
         <ResponsesSummary weddingId={weddingId} responses={responses} totals={eventTotals(events, responses)} />
@@ -124,7 +145,7 @@ function Responses({ data, onReload, onRefresh, onChange }: { data: Ready; onRel
             <p className="mt-1 text-muted-foreground">Hãy gửi link thiệp cho khách qua Zalo hoặc Messenger. Câu trả lời sẽ hiện ở đây.</p>
           </div>
         ) : (
-          <ResponseList weddingId={weddingId} events={events} responses={responses} guests={guests} onReload={onRefresh} onDelete={(r) => setDeleted(r, true)} />
+          <ResponseList weddingId={weddingId} events={events} responses={responses} guests={guests} seenAt={first.answers} onReload={onRefresh} onDelete={(r) => setDeleted(r, true)} />
         )}
       </div>}
       <UndoToast label={removed ? `Đã xoá câu trả lời của ${removed.guestName}.` : undefined} onUndo={() => removed && setDeleted(removed, false)} onClose={() => setRemoved(null)} />

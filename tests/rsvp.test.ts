@@ -6,7 +6,7 @@ import { sampleWedding } from "@/lib/sample-wedding";
 import { weddingContentSchema } from "@/lib/wedding";
 
 const response = (r: Partial<RsvpResponse>): RsvpResponse => ({
-  id: "0b3f5a0e-3f43-4b57-9a53-0f3d1d1c2a11", guestName: "Khách", side: "groom", attending: true, eventIds: ["a"], partySize: 1, note: "", guestId: null, createdAt: "", updatedAt: "", ...r,
+  id: "0b3f5a0e-3f43-4b57-9a53-0f3d1d1c2a11", guestName: "Khách", side: "groom", attending: true, eventIds: ["a"], partySize: 1, note: "", guestId: null, createdAt: "", sentAt: null, updatedAt: "", ...r,
 });
 const events = [{ id: "a", name: "Lễ vu quy" }, { id: "b", name: "Tiệc cưới" }];
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HelpButton } from "@/components/help-button";
 import { SiteHeader } from "@/components/site-header";
-import { CoupleTabBar } from "@/components/tab-bar";
+import { CoupleTabBar } from "@/features/publish/couple-tab-bar";
 import { ManageLoading, ManagePage } from "@/features/manage/manage-page";
 
 export const metadata: Metadata = { title: "Quản lý thiệp", robots: { index: false } };

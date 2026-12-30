@@ -34,9 +34,28 @@ export function refreshAccount(): Promise<Account> {
   return request;
 }
 
+/** Hỏi lại máy chủ dù đang có lần hỏi khác chạy dở, vì kết quả của lần đó có thể đã cũ. */
+export function reloadAccount() {
+  latest = null;
+  refreshAccount().catch(() => {});
+}
+
+const FRESH = 30_000;
+let hiddenAt = 0;
+
+/** Quay lại trang sau một lúc thì cập nhật số báo. Không hỏi máy chủ liên tục khi không ai nhìn. */
+function onVisibility() {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (Date.now() - hiddenAt > FRESH && typeof current === "object" && current.state === "signed-in") refreshAccount().catch(() => {});
+}
+
 const subscribe = (listener: () => void) => {
+  if (listeners.size === 0) document.addEventListener("visibilitychange", onVisibility);
   listeners.add(listener);
-  return () => void listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) document.removeEventListener("visibilitychange", onVisibility);
+  };
 };
 
 export function useAccount(): State {

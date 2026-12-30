@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CountBadge } from "@/components/count-badge";
 import { LinkLoader } from "@/components/logo-loader";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
-import { managesMany } from "./weddings";
+import { guestsHref, managesMany, totalNews } from "./weddings";
 import { useCopyLink } from "./share-link";
 
 /** Ảnh đại diện và menu tài khoản. `children` hiện khi chưa đăng nhập. */
@@ -29,6 +30,7 @@ function Menu({ account }: { account: SignedInAccount }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const many = managesMany(account);
+  const news = totalNews(account);
   const published = many ? null : account.weddings[0];
 
   useEffect(() => {
@@ -63,8 +65,9 @@ function Menu({ account }: { account: SignedInAccount }) {
 
   return (
     <div ref={root} className="relative">
-      <button ref={trigger} type="button" aria-label="Tài khoản" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="grid size-11 place-items-center rounded-full">
+      <button ref={trigger} type="button" aria-label={news > 0 ? `Tài khoản, ${news} tin mới từ khách` : "Tài khoản"} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="relative grid size-11 place-items-center rounded-full">
         <Avatar key={account.photo} account={account} />
+        <CountBadge count={news} className="absolute -top-0.5 -right-1 border-2 border-background" />
       </button>
       {open && (
         <div id={id} className="absolute top-full right-0 z-30 mt-2 w-72 max-w-[calc(100vw-32px)] rounded-3xl glass py-2">
@@ -77,7 +80,7 @@ function Menu({ account }: { account: SignedInAccount }) {
             {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp<LinkLoader /></Link></li>}
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp<LinkLoader /></Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}
-            {account.weddings.length > 0 && <li><Link href="/khach-moi" className={item}>Khách mời</Link></li>}
+            {account.weddings.length > 0 && <li><Link href={guestsHref(account)} aria-label={news > 0 ? `Khách mời, ${news} mới` : undefined} className={`${item} justify-between`}>Khách mời<CountBadge count={news} /></Link></li>}
             {account.admin && <li><Link href="/quan-tri" className={item}>Quản trị Wedora</Link></li>}
             <li className="mt-2 border-t border-border pt-2"><button type="button" onClick={leave} className={item}>Đăng xuất</button></li>
           </ul>

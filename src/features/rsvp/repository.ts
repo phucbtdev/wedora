@@ -38,14 +38,14 @@ export async function matchRsvp(weddingId: string, id: string, guestId: string |
 const rowSchema = z
   .object({
     id: z.uuid(), guest_id: z.uuid().nullable(), guest_name: z.string(), side: z.enum(["groom", "bride"]), attending: z.boolean(),
-    event_ids: z.array(z.string()), party_size: z.int(), note: z.string(), created_at: z.string(), updated_at: z.string(),
+    event_ids: z.array(z.string()), party_size: z.int(), note: z.string(), created_at: z.string(), sent_at: z.string().nullable(), updated_at: z.string(),
   })
   .transform((r): RsvpResponse => ({
     id: r.id, guestId: r.guest_id, guestName: r.guest_name, side: r.side, attending: r.attending, eventIds: r.event_ids,
-    partySize: r.party_size, note: r.note, createdAt: r.created_at, updatedAt: r.updated_at,
+    partySize: r.party_size, note: r.note, createdAt: r.created_at, sentAt: r.sent_at, updatedAt: r.updated_at,
   }));
 
-const columns = "id, guest_id, guest_name, side, attending, event_ids, party_size, note, created_at, updated_at";
+const columns = "id, guest_id, guest_name, side, attending, event_ids, party_size, note, created_at, sent_at, updated_at";
 const PAGE = 1000;
 
 export async function listRsvps(weddingId: string): Promise<RsvpResponse[]> {
@@ -80,4 +80,17 @@ export async function setRsvpDeleted(weddingId: string, id: string, deleted: boo
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const purge = await createAdminClient().from("rsvps").delete().eq("wedding_id", weddingId).lt("deleted_at", dayAgo);
   if (purge.error) console.error("Không dọn được câu trả lời đã xoá", purge.error.code);
+}
+
+export async function readSeenAt(weddingId: string) {
+  const { data, error } = await createAdminClient().from("weddings").select("answers_seen_at, wishes_seen_at").eq("id", weddingId).single();
+  if (error) throw new Error(`Đọc mốc đã xem: ${error.code}`);
+  return z.object({ answers_seen_at: z.string(), wishes_seen_at: z.string() }).transform((r) => ({ answers: r.answers_seen_at, wishes: r.wishes_seen_at })).parse(data);
+}
+
+/** Chỉ tiến, không lùi, vì hai máy có thể cùng mở trang này. */
+export async function setSeenAt(weddingId: string, kind: "answers" | "wishes", at: string) {
+  const column = `${kind}_seen_at` as const;
+  const { error } = await createAdminClient().from("weddings").update({ [column]: at }).eq("id", weddingId).lt(column, at);
+  if (error) throw new Error(`Đánh dấu đã xem: ${error.code}`);
 }

@@ -3,20 +3,21 @@
 import { ExternalLink, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Table2, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { CountBadge } from "@/components/count-badge";
 import { LinkLoader, LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
-import { Avatar } from "./avatar";
+import { Avatar, type SignedInAccount } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
 import { DeleteAccount } from "./delete-account";
 import { DeleteWedding } from "./delete-wedding";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
 import { LockedNotice } from "./locked-notice";
-import { managesMany, withoutWedding, withWedding } from "./weddings";
+import { guestsHref, managesMany, totalNews, withoutWedding, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
 
@@ -86,12 +87,12 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
       {many && (
         <GroupedList>
           <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length})</ActionRow></Link></li>
-          {account.weddings.length > 0 && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
+          {account.weddings.length > 0 && <li><GuestsLink account={account} /></li>}
         </GroupedList>
       )}
       {!many && <GroupedList>
         <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow><LinkLoader /></Link></li>
-        {published && <li><Link href="/khach-moi" className={rowAction}><ActionRow color="blue" icon={<Users />} chevron>Khách mời</ActionRow></Link></li>}
+        {published && <li><GuestsLink account={account} /></li>}
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
@@ -107,5 +108,14 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
       {!account.admin && <DeleteAccount email={account.email} weddings={account.weddings} onDeleted={() => { setRemoved(true); setAccount({ state: "signed-out" }); }} />}
       {error && <p role="alert" className="px-4 text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
     </Page>
+  );
+}
+
+function GuestsLink({ account }: { account: SignedInAccount }) {
+  const news = totalNews(account);
+  return (
+    <Link href={guestsHref(account)} aria-label={news > 0 ? `Khách mời, ${news} mới` : undefined} className={rowAction}>
+      <ActionRow color="blue" icon={<Users />} chevron><span className="flex items-center justify-between gap-3">Khách mời<CountBadge count={news} /></span></ActionRow>
+    </Link>
   );
 }

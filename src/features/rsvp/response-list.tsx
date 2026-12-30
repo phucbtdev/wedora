@@ -2,12 +2,14 @@
 
 import { ChevronRight, Link2, UserCheck, Users, UserX } from "lucide-react";
 import { useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { GroupedList, GroupedRow, rowAction } from "@/components/ui/grouped-list";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import type { Guest } from "@/features/guests/schema";
 import { eventHosts } from "@/lib/wedding-view";
 import { ResponseSheet } from "./response-sheet";
 import type { RsvpResponse } from "./schema";
+import { isNew } from "./is-new";
 
 const answers = {
   all: { label: "Tất cả", icon: Users, test: () => true },
@@ -16,9 +18,9 @@ const answers = {
 };
 type Answer = keyof typeof answers;
 
-type Props = { weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; onReload: () => Promise<void>; onDelete: (r: RsvpResponse) => void };
+type Props = { weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; /** Gửi sau mốc này là mới */ seenAt: string; onReload: () => Promise<void>; onDelete: (r: RsvpResponse) => void };
 
-export function ResponseList({ weddingId, events, responses, guests, onReload, onDelete }: Props) {
+export function ResponseList({ weddingId, events, responses, guests, seenAt, onReload, onDelete }: Props) {
   const [answer, setAnswer] = useState<Answer>("all");
   const [side, setSide] = useState<"all" | "groom" | "bride">("all");
   const [onlyUnmatched, setOnlyUnmatched] = useState(false);
@@ -64,7 +66,7 @@ export function ResponseList({ weddingId, events, responses, guests, onReload, o
               <button type="button" aria-haspopup="dialog" className={rowAction} onClick={(e) => { opener.current = e.currentTarget; setSelected(r); setOpen(true); }}>
                 <GroupedRow icon={<StatusIcon attending={r.attending} />} className="min-h-16">
                   <span className="min-w-0 flex-1">
-                    <span className="block wrap-anywhere">{r.guestName}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 wrap-anywhere">{r.guestName}{isNew(r.sentAt, seenAt) && <Badge className="bg-primary/10 text-primary">Mới</Badge>}</span>
                     <span className="block text-sm font-normal text-muted-foreground">{eventHosts[r.side]}</span>
                     {r.note && <span className="block truncate text-sm font-normal text-muted-foreground">Ghi chú: {r.note}</span>}
                   </span>

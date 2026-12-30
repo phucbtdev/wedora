@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
 import { HelpButton } from "@/components/help-button";
-import { CoupleTabBar } from "@/components/tab-bar";
+import { CoupleTabBar } from "@/features/publish/couple-tab-bar";
 import { Button } from "@/components/ui/button";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { UndoToast } from "@/components/undo-toast";

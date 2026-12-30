@@ -6,7 +6,7 @@ import type { MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { GroupedList, GroupedRow, IconTile, rowAction } from "@/components/ui/grouped-list";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { PublishedWedding } from "@/features/publish/weddings";
+import { newsOf, type PublishedWedding } from "@/features/publish/weddings";
 import { formatDateTime, shortDate } from "@/lib/dates";
 import { findTemplate } from "@/templates";
 import { manageHref, sorts, type Sort, type View } from "./filters";
@@ -61,7 +61,7 @@ export function WeddingTable({ items, view, pending, onOpen, onEdit }: Props) {
                 <TableCell className="whitespace-nowrap max-xl:hidden">{findTemplate(w.templateId).name}</TableCell>
                 <TableCell><Status wedding={w} /></TableCell>
                 <TableCell className="tabular-nums">{weddingDate(w)}</TableCell>
-                <TableCell className="text-right tabular-nums"><Link href={`/khach-moi?thiep=${w.weddingId}`} aria-label={`${w.responses} câu trả lời của ${w.couple}`} className="inline-flex min-h-11 min-w-11 items-center justify-end font-medium text-primary underline underline-offset-4">{w.responses}</Link></TableCell>
+                <TableCell className="text-right tabular-nums"><Link href={`/khach-moi?thiep=${w.weddingId}`} aria-label={`${w.responses} câu trả lời của ${w.couple}${newsOf(w) ? `, ${newsOf(w)} mới` : ""}`} className="inline-flex min-h-11 min-w-11 items-center justify-end font-medium text-primary underline underline-offset-4">{w.responses}</Link>{newsOf(w) > 0 && <span aria-hidden="true" className="block text-sm font-medium text-primary">{newsOf(w)} mới</span>}</TableCell>
                 <TableCell className="whitespace-nowrap tabular-nums">{formatDateTime(w.updatedAt)}</TableCell>
                 <TableCell className="pl-0">
                   <div className="flex justify-end">
@@ -83,7 +83,7 @@ export function WeddingTable({ items, view, pending, onOpen, onEdit }: Props) {
                 <span className="min-w-0 flex-1 basis-44">
                   <span className="block wrap-anywhere">{w.couple}</span>
                   <span className="block text-sm font-normal wrap-anywhere text-muted-foreground">/{w.slug}</span>
-                  <span className="block text-sm font-normal text-muted-foreground">Cưới {weddingDate(w)}, {w.responses} câu trả lời</span>
+                  <span className="block text-sm font-normal text-muted-foreground">Cưới {weddingDate(w)}, {w.responses} câu trả lời{newsOf(w) > 0 && <span className="font-medium text-primary">, {newsOf(w)} mới</span>}</span>
                 </span>
                 <Status wedding={w} />
               </GroupedRow>

@@ -4,6 +4,15 @@ import type { PublishedWedding } from "./repository";
 export type { PublishedWedding };
 type SignedIn = Extract<Account, { state: "signed-in" }>;
 
+export const newsOf = ({ news }: Pick<PublishedWedding, "news">) => news.answers + news.wishes;
+export const totalNews = (account: SignedIn) => account.weddings.reduce((n, w) => n + newsOf(w), 0);
+
+/** Có nhiều thiệp thì vào thẳng thiệp đang có tin mới, để số báo ở menu và trang mở ra khớp nhau. */
+export function guestsHref(account: SignedIn) {
+  const fresh = account.weddings.length > 1 && account.weddings.find((w) => newsOf(w) > 0);
+  return fresh ? `/khach-moi?thiep=${fresh.weddingId}` : "/khach-moi";
+}
+
 /** Tài khoản làm việc với nhiều thiệp: quản trị, hoặc người từng là quản trị và còn nhiều thiệp. */
 export const managesMany = (account: SignedIn) => account.admin || account.weddings.length > 1;
 

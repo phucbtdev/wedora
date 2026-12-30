@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HelpButton } from "@/components/help-button";
 import { SiteHeader } from "@/components/site-header";
-import { CoupleTabBar } from "@/components/tab-bar";
+import { CoupleTabBar } from "@/features/publish/couple-tab-bar";
 import { returnPath } from "@/lib/sign-in";
 import { AccountPanel } from "@/features/publish/account-panel";
 

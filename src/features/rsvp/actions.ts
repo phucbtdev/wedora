@@ -13,7 +13,7 @@ import { rsvpStatus } from "@/lib/rsvp-status";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, publishedContentSchema, sortedEvents } from "@/lib/wedding";
-import { listRsvps, saveGuestRsvp, saveRsvp, setRsvpDeleted } from "./repository";
+import { listRsvps, readSeenAt, saveGuestRsvp, saveRsvp, setRsvpDeleted, setSeenAt } from "./repository";
 import { replySchema, rsvpSchema, type RsvpReply, type RsvpResponse } from "./schema";
 
 type Submitted = { ok: boolean; message: string };
@@ -61,7 +61,7 @@ export async function submitGuestRsvp(slug: unknown, code: unknown, input: unkno
 
 export type ResponsesResult =
   | { state: "unavailable" | "signed-out" | "unpublished" }
-  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; guestLimit: number; wishes: { wishes: Wish[]; auto: boolean; /** Phần lời chúc có trên thiệp */ open: boolean }; invite: InviteInfo };
+  | { state: "ready"; weddingId: string; events: { id: string; name: string }[]; responses: RsvpResponse[]; guests: Guest[]; guestLimit: number; wishes: { wishes: Wish[]; auto: boolean; /** Phần lời chúc có trên thiệp */ open: boolean }; invite: InviteInfo; /** Đã xem đến đâu */ seenAt: { answers: string; wishes: string } };
 
 export async function getResponses(weddingId?: unknown): Promise<ResponsesResult> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -72,17 +72,25 @@ export async function getResponses(weddingId?: unknown): Promise<ResponsesResult
   const wedding = (id && (await findOwnedWedding(user.id, id))) || (await findOwnedWedding(user.id));
   if (!wedding || wedding.revision === 0 || !wedding.slug) return { state: "unpublished" };
   const content = publishedContentSchema.parse(wedding.content);
-  const [guests, responses, wishes] = await Promise.all([listGuests(wedding.id), listRsvps(wedding.id), readWishes(wedding.id)]);
+  const [guests, responses, wishes, seenAt] = await Promise.all([listGuests(wedding.id), listRsvps(wedding.id), readWishes(wedding.id), readSeenAt(wedding.id)]);
   return {
     state: "ready",
     weddingId: wedding.id,
     events: sortedEvents(content.events).map(({ id, name }) => ({ id, name: name || "Lễ chưa có tên" })),
     responses,
+    seenAt,
     guests,
     wishes: { ...wishes, open: !content.hidden.includes("wishes") },
     guestLimit: isAdmin(user) ? GUEST_LIMIT.unlimited : GUEST_LIMIT.free,
     invite: { slug: wedding.slug, visible: wedding.is_visible && !wedding.locked_reason, couple: coverNames(content).join(" và "), date: content.date, deadline: rsvpStatus(content, todayInVietnam()) === "open" ? content.rsvp.deadline : "" },
   };
+}
+
+/** Cặp đôi vừa xem câu trả lời hoặc lời chúc đến thời điểm `at`. */
+export async function markSeen(weddingId: unknown, kind: unknown, at: unknown) {
+  const user = await currentUser();
+  const wedding = user && (await findOwnedWedding(user.id, z.uuid().parse(weddingId)));
+  if (wedding) await setSeenAt(wedding.id, z.enum(["answers", "wishes"]).parse(kind), z.iso.datetime({ offset: true }).parse(at));
 }
 
 /** Xoá hoặc hoàn tác xoá. Trả về false khi phiên đăng nhập đã hết. */

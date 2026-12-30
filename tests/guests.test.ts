@@ -5,7 +5,7 @@ import { guestSchema, type Guest } from "@/features/guests/schema";
 import type { RsvpResponse } from "@/features/rsvp/schema";
 
 const guest = (g: Partial<Guest> = {}): Guest => ({ id: "0b3f5a0e-3f43-4b57-9a53-0f3d1d1c2a11", code: "abcdefghjkmn", name: "Nguyễn Văn Hùng", salutation: "Bác Hùng và gia đình", side: "groom", maxParty: 4, note: "", sentAt: "", createdAt: "", ...g });
-const response = (r: Partial<RsvpResponse> = {}): RsvpResponse => ({ id: "r", guestId: null, guestName: "hung nguyen", side: "bride", attending: true, eventIds: ["a"], partySize: 2, note: "", createdAt: "", updatedAt: "", ...r });
+const response = (r: Partial<RsvpResponse> = {}): RsvpResponse => ({ id: "r", guestId: null, guestName: "hung nguyen", side: "bride", attending: true, eventIds: ["a"], partySize: 2, note: "", sentAt: null, createdAt: "", updatedAt: "", ...r });
 
 describe("đọc danh sách dán vào", () => {
   it("chỉ có tên thì dùng bên đang chọn, bỏ dòng trống", () => {

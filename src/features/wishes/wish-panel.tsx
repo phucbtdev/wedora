@@ -3,6 +3,7 @@
 import { Eye, EyeOff, MessageCircleHeart, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { UndoToast } from "@/components/undo-toast";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { SwitchRow } from "@/components/ui/switch";
@@ -12,9 +13,9 @@ import { changeWish } from "./actions";
 import type { Wish } from "./limits";
 
 const PAGE = 30;
-type Props = { weddingId: string; wishes: Wish[]; auto: boolean; /** Phần lời chúc có trên thiệp */ open: boolean; onReload: () => Promise<void> };
+type Props = { weddingId: string; wishes: Wish[]; auto: boolean; /** Phần lời chúc có trên thiệp */ open: boolean; /** Gửi sau mốc này là mới */ seenAt: string; onReload: () => Promise<void> };
 
-export function WishPanel({ weddingId, wishes, auto, open, onReload }: Props) {
+export function WishPanel({ weddingId, wishes, auto, open, seenAt, onReload }: Props) {
   const waiting = wishes.filter((w) => !w.shown);
   // Còn lời chờ duyệt thì mở nhóm đó trước, vì đó là việc cần làm.
   const [shown, setShown] = useState(waiting.length === 0 && wishes.length > 0);
@@ -66,7 +67,7 @@ export function WishPanel({ weddingId, wishes, auto, open, onReload }: Props) {
               <ul className="flex flex-col gap-3">
                 {list.slice(0, limit).map((w) => (
                   <li key={w.id} className="rounded-3xl bg-background p-5">
-                    <p className="font-semibold wrap-anywhere">{w.author}</p>
+                    <p className="flex flex-wrap items-center gap-x-2 font-semibold wrap-anywhere">{w.author}{w.createdAt > seenAt && <Badge className="bg-primary/10 text-primary">Mới</Badge>}</p>
                     <p className="text-sm text-muted-foreground">{formatDateTime(w.createdAt)}</p>
                     <p className="mt-2 whitespace-pre-line wrap-anywhere">{w.message}</p>
                     <div className="mt-3 flex flex-wrap gap-3">

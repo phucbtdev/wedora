@@ -150,7 +150,7 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0 });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 } });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });

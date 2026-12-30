@@ -152,7 +152,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (link riêng):** thiệp hiện tên khách ở màn mở và trên lời mời. Khách không phải nhập tên và chọn bên, số người không vượt mức được mời, câu trả lời lưu ở máy chủ nên mở trên máy nào cũng thấy và sửa được. Mã sai hoặc đã đổi thì thiệp hiện như link chung.
 - **Đã làm (ghi tên trên link chung):** cặp đôi bật **Hỏi tên khách khi mở thiệp** ở mục **Nhạc và hiệu ứng** (mặc định tắt) thì màn mở có ô hỏi tên, khách không bắt buộc ghi. Ghi tên thì thiệp hiện "Thân gửi…" và điền sẵn tên khi trả lời. Tên chỉ nhớ trên máy của khách; cặp đôi chỉ thấy khi khách gửi câu trả lời. Tắt màn mở thì không có ô này.
 - Câu trả lời từ link chung nằm ở mục **chưa đối chiếu**, cặp đôi ghép với khách hoặc bỏ ghép.
-- **Chưa làm:** thông báo khi có câu trả lời hoặc lời chúc mới.
+- **Đã làm (báo tin mới):** số câu trả lời và lời chúc chưa xem hiện ở ảnh đại diện, menu tài khoản, thanh tab, trang Tài khoản và Quản lý thiệp. Bấm Khách mời thì mở đúng thiệp và đúng mục có tin, dòng mới có nhãn **Mới**. Mở mục nào thì mục đó tính là đã xem. Khách sửa câu trả lời thì báo lại; cặp đôi tự ghi giúp khách thì không.
+- **Chưa làm:** báo ra ngoài Wedora (thông báo trên điện thoại hoặc email).
 
 ### 6.6 Tổng quan
 

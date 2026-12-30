@@ -16,4 +16,4 @@ export const rsvpSchema = reply.extend({ id: z.uuid(), guestName: z.string().tri
 
 export type RsvpReply = z.infer<typeof replySchema>;
 export type RsvpAnswer = z.infer<typeof rsvpSchema>;
-export type RsvpResponse = RsvpAnswer & { /** Khách trong danh sách, null khi chưa đối chiếu */ guestId: string | null; createdAt: string; updatedAt: string };
+export type RsvpResponse = RsvpAnswer & { /** Khách trong danh sách, null khi chưa đối chiếu */ guestId: string | null; createdAt: string; /** Lúc khách gửi, null khi cặp đôi ghi giúp */ sentAt: string | null; updatedAt: string };

@@ -35,7 +35,8 @@ export async function findOwnedWedding(ownerId: string, weddingId?: string | nul
 }
 
 /** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
-export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number };
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number; /** Câu trả lời và lời chúc chưa xem */ news: News };
+export type News = { answers: number; wishes: number };
 
 const summarySchema = rowSchema.omit({ content: true }).extend({
   slug: z.string(), template_id: z.string(), updated_at: z.string(), groom: z.string().nullable(), bride: z.string().nullable(), date: z.string().nullable(),
@@ -45,6 +46,7 @@ const LIST_PAGE = 1000;
 
 /** Mọi thiệp đã xuất bản của tài khoản, mới cập nhật đứng trước. */
 export async function listPublished(ownerId: string): Promise<PublishedWedding[]> {
+  const news = readNews(ownerId);
   const rows: unknown[] = [];
   // Supabase trả tối đa 1.000 dòng mỗi lần, mà tài khoản quản trị không giới hạn số thiệp.
   for (let from = 0; ; from += LIST_PAGE) {
@@ -61,10 +63,22 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
     rows.push(...data);
     if (data.length < LIST_PAGE) break;
   }
+  const fresh = await news;
   return z.array(summarySchema).parse(rows).map((w) => ({
     weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible && !w.locked_reason, locked: w.locked_reason ? reasonLabel(w.locked_reason) : "", listed: w.listed_at !== null,
     couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0,
+    news: fresh.get(w.id) ?? { answers: 0, wishes: 0 },
   }));
+}
+
+const newsSchema = z.array(z.object({ wedding_id: z.uuid(), answers: z.int(), wishes: z.int() }));
+
+/** Không bao giờ ném lỗi: thiếu số báo thì người dùng vẫn cần đăng nhập và sửa thiệp được. */
+async function readNews(ownerId: string): Promise<Map<string, News>> {
+  const { data, error } = await createAdminClient().rpc("wedding_news", { p_owner_id: ownerId });
+  if (error) console.error("Không đọc được số tin mới", error.code);
+  const rows = newsSchema.safeParse(data);
+  return new Map(rows.success ? rows.data.map(({ wedding_id, answers, wishes }) => [wedding_id, { answers, wishes }]) : []);
 }
 
 /**
