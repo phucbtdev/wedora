@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Draft } from "./draft";
 import type { EditorSection, Issue } from "./issues";
 import type { PublishPanel } from "./publish-panel";
@@ -52,7 +53,7 @@ export function PublishDialog({ draft, templateFree, issues, onGoTo }: Props) {
           else trigger.current?.focus({ preventScroll: true });
         }}
       >
-        {Panel === "loading" && <p role="status" className="rounded-3xl bg-background p-5">Đang mở phần xuất bản…</p>}
+        {Panel === "loading" && <div role="status"><span className="sr-only">Đang mở phần xuất bản…</span><Skeleton className="h-48 rounded-4xl" /></div>}
         {Panel === "error" && <p role="alert" className="rounded-3xl bg-background p-5">Chưa mở được phần xuất bản. Hãy kiểm tra mạng rồi tải lại trang; bản nháp đã lưu vẫn còn.</p>}
         {typeof Panel === "function" && <Panel key={visit} draft={draft} templateFree={templateFree} issues={issues} onClose={close} onGoTo={(section) => { goAfterClose.current = section; close(); }} />}
       </BottomSheet>

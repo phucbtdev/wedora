@@ -45,7 +45,8 @@ export function useShare(slug: string) {
   return { canShare, failed, share };
 }
 
-export function ShareLink({ slug }: { slug: string }) {
+/** `primary`: gửi link là việc chính của màn hình. Mặc định thì không, vì trình sửa đã có nút chính. */
+export function ShareLink({ slug, primary = false }: { slug: string; primary?: boolean }) {
   const { state, copy } = useCopyLink(slug);
   const { canShare, failed: shareFailed, share } = useShare(slug);
   return (
@@ -53,8 +54,8 @@ export function ShareLink({ slug }: { slug: string }) {
       <p className="text-sm text-muted-foreground">Link gửi cho khách</p>
       <p className="font-semibold break-all select-all">{window.location.origin}/{slug}</p>
       <div className="mt-3 flex flex-wrap gap-3">
-        {canShare && <Button variant="outline" onClick={share}><Send aria-hidden="true" className="size-5" />Gửi link</Button>}
-        <Button variant="outline" onClick={copy}><span aria-live="polite">{state === "copied" ? "Đã sao chép" : "Sao chép link"}</span></Button>
+        {canShare && <Button variant={primary ? "default" : "outline"} onClick={share}><Send aria-hidden="true" className="size-5" />Gửi link</Button>}
+        <Button variant={primary && !canShare ? "default" : "outline"} onClick={copy}><span aria-live="polite">{state === "copied" ? "Đã sao chép" : "Sao chép link"}</span></Button>
         <Button asChild variant="outline"><a href={`/${slug}`} target="_blank" rel="noreferrer">Xem thiệp</a></Button>
       </div>
       {shareFailed && <p role="alert" className="mt-2 text-sm">Chưa mở được bảng chia sẻ. Hãy bấm Sao chép link rồi dán vào Zalo hoặc Messenger.</p>}

@@ -71,6 +71,25 @@ test("xuất bản có ảnh, khách không đăng nhập xem được; sửa r�
   await expect(guest.locator("body")).not.toContainText("Khương");
 });
 
+test("nút xuất bản nằm sẵn trong tầm nhìn; xuất bản xong thì việc chính là gửi link", async ({ page, context }) => {
+  await signIn(context, await createUser());
+  await page.goto("/tao-thiep");
+  await expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+  await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  const publish = dialog(page).getByRole("button", { name: "Xuất bản thiệp" });
+  await expect(publish).toBeInViewport({ ratio: 1 });
+  await expect(dialog(page)).toContainText("Chưa ai xem được");
+  // Còn nội dung mẫu thì vẫn phải nhắc, dù danh sách đang gập.
+  await expect(dialog(page).getByText("chỗ nên xem lại")).toBeInViewport();
+  await dialog(page).getByLabel("Đường link thiệp").fill(newSlug());
+  await publish.click();
+  await succeeded(page);
+  await expect(dialog(page).getByText("Link gửi cho khách")).toBeInViewport();
+  await dialog(page).getByRole("button", { name: "Tạm ẩn thiệp" }).click();
+  await expect(dialog(page)).toContainText("Đang tạm ẩn");
+  expect(await dialog(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("link đã có người dùng thì không chiếm được", async ({ page, context, browser }) => {
   const slug = newSlug();
   await signIn(context, await createUser());
@@ -286,6 +305,7 @@ test("ảnh mẫu còn trong album vẫn xuất bản được, có lời nhắc
   await openEditor(page, "Khương");
   const slug = newSlug();
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await dialog(page).getByText("chỗ nên xem lại").click();
   await expect(dialog(page).getByText("Album vẫn còn ảnh mẫu")).toBeVisible();
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
   await publishAs(page, slug);

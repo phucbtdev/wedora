@@ -91,6 +91,7 @@ test("khách thấy lịch trình đúng thứ tự, mốc bỏ trống thì kh�
   await page.locator("#phan-schedule li", { has: page.getByRole("heading", { name: "Lễ vu quy" }) }).getByRole("button", { name: "Thêm mốc giờ" }).click();
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByText("chỗ nên xem lại").click();
   await expect(dialog.getByText("có mốc giờ chưa ghi việc gì")).toBeVisible();
   const slug = newSlug();
   await dialog.getByLabel("Đường link thiệp").fill(slug);
@@ -121,6 +122,7 @@ test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yê
   // Hộp xuất bản nhắc phần còn mẫu; xoá nhanh được và hoàn tác được.
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
   await expect(page.getByRole("dialog").getByText("lịch trình vẫn là lịch mẫu")).toHaveCount(3);
+  await page.getByRole("dialog").getByText("chỗ nên xem lại").click();
   await page.getByRole("listitem").filter({ hasText: "Chuyện tình yêu vẫn còn mốc mẫu" }).getByRole("button", { name: "Sửa" }).click();
   const story = page.locator("#phan-story");
   await story.getByLabel("Tiêu đề").first().fill("Chuyện Thật Của Mình");

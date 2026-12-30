@@ -1,13 +1,15 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { Check, Eye, EyeOff, Gem, LogOut, Send } from "lucide-react";
 import Link from "next/link";
 import { useContext, useEffect, useId, useState, useTransition } from "react";
 import { PUBLISH_STEP } from "@/lib/sign-in";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
+import { ActionRow, GroupedList, IconTile, rowAction } from "@/components/ui/grouped-list";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
@@ -20,17 +22,15 @@ import { slugSchema, suggestSlug } from "@/lib/slug";
 import { findTemplate } from "@/templates";
 import type { Draft } from "./draft";
 import { currentDraft, flush, updateDraft } from "./draft-store";
-import { IssueList } from "./issue-list";
+import { IssuesCard } from "./issues-card";
 import type { EditorSection, Issue } from "./issues";
 import { publishDraft } from "./publish-draft";
+import { PublishHero } from "./publish-hero";
 import { UndoContext } from "./use-content";
 
 type Props = { draft: Draft; /** Mẫu đang dùng không cần gói Trọn vẹn */ templateFree: boolean; issues: Issue[]; onGoTo: (section: EditorSection) => void; onClose: () => void };
 
 const NETWORK_ERROR = "Không kết nối được máy chủ. Nội dung vẫn còn trên máy này; hãy kiểm tra mạng rồi thử lại.";
-
-/** Nút xuất bản nằm cuối tấm, lời báo nằm đầu tấm, nên phải cuộn lên thì người dùng mới thấy. */
-const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" });
 
 export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: Props) {
   const [account, setAccount] = useState<Account | "loading" | "error">("loading");
@@ -45,7 +45,14 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
   // Header cũng phải biết thay đổi vừa xảy ra trong hộp này.
   const update = (next: Account) => { setAccount(next); shareAccount(next); };
 
-  if (account === "loading") return <p role="status" className="rounded-3xl bg-background p-5">Đang kiểm tra tài khoản…</p>;
+  if (account === "loading") {
+    return (
+      <>
+        <PublishHero draft={draft} />
+        <div role="status"><span className="sr-only">Đang kiểm tra tài khoản…</span><Skeleton className="h-40 rounded-3xl" /></div>
+      </>
+    );
+  }
   if (account === "error") {
     return (
       <div role="alert" className="rounded-3xl bg-background p-5">
@@ -56,19 +63,29 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
   }
   if (account.state === "unavailable") {
     return (
-      <div className="flex flex-col gap-4 rounded-3xl bg-background p-5">
-        <p>Wedora chưa mở phần xuất bản. Bản nháp vẫn được lưu trên trình duyệt này.</p>
-        {issues.length > 0 && <IssueList issues={issues} onGoTo={onGoTo} />}
-      </div>
+      <>
+        <PublishHero draft={draft} />
+        <p className="rounded-3xl bg-background p-5">Wedora chưa mở phần xuất bản. Bản nháp vẫn được lưu trên trình duyệt này.</p>
+        <IssuesCard issues={issues} onGoTo={onGoTo} />
+      </>
     );
   }
   if (account.state === "signed-out") {
     return (
-      <div className="flex flex-col gap-4 rounded-3xl bg-background p-5">
-        <p>Đăng nhập để giữ đường link thiệp và sửa lại khi cần. Nội dung bạn đã nhập vẫn còn nguyên.</p>
-        <GoogleSignIn next={PUBLISH_STEP} before={async () => ((await flush()) ? "" : "Bản nháp chưa lưu được trên máy này nên chưa thể rời trang. Hãy thử lưu lại trước.")} />
-        {issues.length > 0 && <div><h3 className="mb-2 font-semibold">Còn {issues.length} chỗ nên xem lại</h3><IssueList issues={issues} onGoTo={onGoTo} /></div>}
-      </div>
+      <>
+        <PublishHero draft={draft} />
+        <div className="flex flex-col gap-4 rounded-3xl bg-background p-5">
+          <div>
+            <p className="font-semibold">Đăng nhập để xuất bản</p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {["Có đường link riêng để gửi khách", "Sửa lại lúc nào cũng được", "Xem khách nào sẽ đến"].map((t) => <li key={t} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />{t}</li>)}
+            </ul>
+          </div>
+          <GoogleSignIn next={PUBLISH_STEP} before={async () => ((await flush()) ? "" : "Bản nháp chưa lưu được trên máy này nên chưa thể rời trang. Hãy thử lưu lại trước.")} />
+          <p className="text-sm text-muted-foreground">Nội dung bạn đã nhập vẫn còn nguyên.</p>
+        </div>
+        <IssuesCard issues={issues} onGoTo={onGoTo} />
+      </>
     );
   }
   return (
@@ -107,6 +124,8 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
   const mine = content.photos.filter((p) => !isDemoPhoto(p)).length;
   const lost = [content.coverPhoto && "ảnh bìa bạn đã chọn", mine > 0 && `${mine} ảnh trong album`, content.gifts.some((g) => g.qr) && "ảnh QR mừng cưới"].filter(Boolean).join(", ");
   const template = findTemplate(draft.templateId);
+  // Khách đang thấy đúng nội dung này: việc nên làm là gửi link, không phải cập nhật lần nữa.
+  const synced = Boolean(published?.visible) && !conflict && !draft.changed && slug === published?.slug;
   const required = issues.filter((i) => i.required);
 
   const run = (task: () => Promise<void>) =>
@@ -166,13 +185,8 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="px-1 text-sm text-muted-foreground">
-        Đang dùng tài khoản {email}.{" "}
-        <button type="button" disabled={pending} className="min-h-11 font-medium text-primary underline underline-offset-4" onClick={() => run(onSignOut)}>Đăng xuất</button>
-      </p>
-
-      {done && <p ref={reveal} role="status" className="flex items-center gap-3 rounded-3xl bg-background p-4 font-semibold text-success"><CircleCheck aria-hidden="true" className="size-6 shrink-0" />{published?.locked ? "Đã lưu nội dung mới. Hãy nhắn Wedora để được mở khoá." : "Thiệp đã lên mạng. Khách mở link là xem được ngay."}</p>}
-      {published && (published.locked ? <LockedNotice reason={published.locked} /> : published.visible ? <ShareLink slug={published.slug} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
+      <PublishHero draft={draft} published={published} done={done} />
+      {published && (published.locked ? <LockedNotice reason={published.locked} /> : published.visible ? <ShareLink slug={published.slug} primary={synced} /> : <p className="rounded-3xl bg-background p-5">Thiệp đang tạm ẩn, khách mở link chưa xem được.</p>)}
 
       {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/quan-ly-thiep" className="font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>.</p>}
 
@@ -185,25 +199,24 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
       ) : !templateFree && !admin && published?.templateId !== template.id ? (
-        <p className="rounded-3xl bg-background p-5">Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
+        <div className="flex gap-3 rounded-3xl bg-background p-4">
+          <IconTile color="gold"><Gem /></IconTile>
+          <p className="min-w-0 flex-1">Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
+        </div>
       ) : (
         <>
-          {issues.length > 0 && (
-            <div className="rounded-3xl bg-background p-5">
-              <h3 className="mb-2 font-semibold">{required.length > 0 ? "Cần sửa trước khi xuất bản" : `Còn ${issues.length} chỗ nên xem lại`}</h3>
-              <IssueList issues={issues} onGoTo={onGoTo} />
-            </div>
-          )}
+          <IssuesCard issues={issues} onGoTo={onGoTo} />
           <div className="flex flex-col gap-1.5 rounded-3xl bg-background p-5">
             <Label htmlFor={slugId}>Đường link thiệp</Label>
             <Input id={slugId} value={slug} maxLength={60} autoCapitalize="none" autoComplete="off" spellCheck={false} onChange={(e) => setSlug(e.target.value)} aria-invalid={error?.slug || undefined} aria-describedby={`${slugId}-hint`} />
-            <p id={`${slugId}-hint`} className="text-sm wrap-break-word text-muted-foreground">
-              {window.location.host}/{slug.trim().toLowerCase() || "ten-hai-ban"}
-              {published && ". Đổi đường link thì link cũ vẫn mở được."}
+            <p id={`${slugId}-hint`} className="text-sm wrap-anywhere text-muted-foreground">
+              {window.location.host}/<strong className="font-semibold text-primary">{slug.trim().toLowerCase() || "ten-hai-ban"}</strong>
+              {published && <span className="mt-1 block">Đổi đường link thì link cũ vẫn mở được.</span>}
             </p>
           </div>
-          {published?.visible && !conflict && !draft.changed && slug === published.slug && !done && <p className="px-1 text-muted-foreground">Khách đang thấy đúng nội dung này.</p>}
-          <Button size="lg" onClick={submit} disabled={pending || required.length > 0} className="w-full">
+          {synced && !done && <p className="px-1 text-muted-foreground">Khách đang thấy đúng nội dung này.</p>}
+          <Button size="lg" variant={synced ? "outline" : "default"} onClick={submit} disabled={pending || required.length > 0} className="w-full">
+            {!published && !pending && <Send aria-hidden="true" className="size-5" />}
             {pending && progress ? progress : published ? "Cập nhật thiệp" : "Xuất bản thiệp"}
           </Button>
         </>
@@ -211,12 +224,13 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
 
       {error && <p role="alert" className="rounded-3xl bg-background p-5 font-medium text-destructive">{error.message}</p>}
       {published?.visible && !conflict && <ListingSwitch published={published} onChange={onPublished} />}
-      {published && !published.locked && !conflict && (
-        <div>
-          <Button variant="outline" size="lg" className="w-full" onClick={toggleVisible} disabled={pending}>{published.visible ? "Tạm ẩn thiệp" : "Hiện lại thiệp"}</Button>
-          {published.visible && <p className="mt-2 px-1 text-sm text-muted-foreground">Khách sẽ không xem được cho đến khi bạn hiện lại.</p>}
-        </div>
-      )}
+      <GroupedList>
+        {published && !published.locked && !conflict && (
+          <li><button type="button" className={rowAction} onClick={toggleVisible} disabled={pending}><ActionRow color="soft" icon={published.visible ? <EyeOff /> : <Eye />}>{published.visible ? <>Tạm ẩn thiệp<span className="block text-sm font-normal text-muted-foreground">Khách không xem được cho đến khi bạn hiện lại</span></> : "Hiện lại thiệp"}</ActionRow></button></li>
+        )}
+        <li><button type="button" className={rowAction} onClick={() => run(onSignOut)} disabled={pending}><ActionRow color="soft" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
+      </GroupedList>
+      <p className="px-4 text-sm wrap-anywhere text-muted-foreground">Đang dùng tài khoản {email}.</p>
     </div>
   );
 }

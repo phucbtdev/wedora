@@ -101,6 +101,7 @@ test("kiểm tra thiệp đưa tới đúng phần cần sửa", async ({ page }
   await saved(page);
   await showInvitation(page);
   await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await page.getByRole("dialog").getByText("chỗ nên xem lại").click();
   await page.getByRole("listitem").filter({ hasText: "Nhà gái: vẫn còn thông tin mẫu" }).getByRole("button", { name: "Sửa" }).click();
   await expect(page.locator("#phan-families").getByLabel("Cha").first()).toBeInViewport();
 });
