@@ -54,11 +54,9 @@
 @keyframes reveal-left { from { transform: translateX(-46px); } }
 @keyframes reveal-right { from { transform: translateX(46px); } }
 @keyframes reveal-sway { from { transform: translateY(40px) rotate(-3deg); } }
-@keyframes reveal-zoom { from { transform: scale(0.86); } }
 @keyframes reveal-tilt { from { transform: translateY(46px) rotate(5deg); } }
 @keyframes reveal-slide { from { transform: translateX(30px); } }
 @keyframes reveal-bow { from { transform: perspective(900px) translateY(30px) rotateX(-28deg); } }
-@keyframes reveal-lift { from { transform: translateY(60px) scaleY(0.88); } }
 @keyframes reveal-bloom { from { transform: scale(0.9) rotate(-2.5deg); } }
 @keyframes reveal-unroll { from { transform: scaleX(0.82); } }
 @keyframes reveal-drift { from { transform: translate(18px, -26px) rotate(2deg); } }
@@ -71,11 +69,9 @@
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }
 [data-reveal="sway"] .reveal { --reveal: reveal-sway; }
-[data-reveal="zoom"] .reveal { --reveal: reveal-zoom; }
 [data-reveal="tilt"] .reveal { --reveal: reveal-tilt; }
 [data-reveal="slide"] .reveal { --reveal: reveal-slide; }
 [data-reveal="bow"] .reveal { --reveal: reveal-bow; }
-[data-reveal="lift"] .reveal { --reveal: reveal-lift; }
 [data-reveal="drop"] .reveal { --reveal: reveal-drop; }
 
 /* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */

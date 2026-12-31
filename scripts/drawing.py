@@ -66,20 +66,6 @@ def recolor(svg, colors):
     return svg
 
 
-def tile(name, ground, corner, petal, dot):
-    """Viên gạch bông 100×100: bốn góc ghép lại thành vòng tròn, giữa là hoa bốn cánh."""
-    corners = "".join(circle(x, y, 40, corner) + circle(x, y, 28, ground) + circle(x, y, 17, dot) + circle(x, y, 7, corner) for x in (0, 100) for y in (0, 100))
-    petals = "".join(path("M50 50C38 38 36 24 50 10C64 24 62 38 50 50Z", petal, extra=f'transform="rotate({t} 50 50)"') for t in (0, 90, 180, 270))
-    buds = "".join(path("M50 44C46 38 46 33 50 27C54 33 54 38 50 44Z", dot, extra=f'transform="rotate({t} 50 50)"') for t in (45, 135, 225, 315))
-    return f'<symbol id="{name}" viewBox="0 0 100 100">{rect(0, 0, 100, 100, ground)}{corners}{petals}{buds}{circle(50, 50, 9, corner)}{circle(50, 50, 4, ground)}</symbol>'
-
-
-def tiles(name, x, y, size, columns, rows, line):
-    items = [f'<use href="#{name}" x="{n(x + size * c)}" y="{n(y + size * r)}" width="{n(size)}" height="{n(size)}"/>' for r in range(rows) for c in range(columns)]
-    grid = "".join(f"M{n(x + size * c)} {n(y)}v{n(size * rows)}" for c in range(columns + 1)) + "".join(f"M{n(x)} {n(y + size * r)}h{n(size * columns)}" for r in range(rows + 1))
-    return "".join(items) + path(grid, stroke=line, width=1.5)
-
-
 def wave(y, height, length, color, shift=0, bottom=1000, width=800):
     """Dải sóng cắt giấy, đổ kín xuống tới `bottom`."""
     x = -length + shift
@@ -115,14 +101,3 @@ def sprig(points, size, ink, width=3, fill="none"):
 def curve(p0, p1, p2, steps):
     """Các điểm trên một đường cong bậc hai."""
     return [tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c for a, b, c in zip(p0, p1, p2)) for t in (i / steps for i in range(steps + 1))]
-
-
-def paper_flower(x, y, r, petal, vein, turn=0):
-    """Hoa giấy: ba cánh mỏng, nhuỵ trắng."""
-    return group([path(f"M0 0C{n(-r * .8)} {n(-r * .3)} {n(-r * .5)} {n(-r)} 0 {n(-r * 1.15)}C{n(r * .5)} {n(-r)} {n(r * .8)} {n(-r * .3)} 0 0ZM0 0V{n(-r * .8)}", petal, vein, r * .06, f'transform="rotate({t})"') for t in (0, 120, 240)] + [circle(0, 0, r * .16, "#FFF6E0")], x, y, 1, turn)
-
-
-def bougainvillea(spots, colors, vein, green):
-    """Chùm hoa giấy theo danh sách (x, y, cỡ); lá nằm dưới hoa."""
-    leaves = "".join(leaf(x, y, r * 1.7, (i * 67) % 360, green[i % len(green)]) for i, (x, y, r) in enumerate(spots))
-    return leaves + "".join(paper_flower(x, y, r, colors[i % len(colors)], vein, (i * 41) % 120) for i, (x, y, r) in enumerate(spots))

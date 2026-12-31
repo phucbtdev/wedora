@@ -145,11 +145,11 @@ test("tấm chọn mẫu: đủ mẫu, lọc theo phong cách, đổi rồi hoà
   await expect(sheet.getByRole("button", { name: /^Song Hỷ/ })).toHaveAttribute("aria-pressed", "true");
   // Mọi bìa nằm trọn trong tấm.
   expect(await items.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > e.parentElement!.getBoundingClientRect().right).length)).toBe(0);
-  await sheet.getByRole("button", { name: "Truyền thống" }).click();
-  await expect(items).toHaveCount(2);
-  await sheet.getByRole("button", { name: /^Gạch Bông/ }).click();
+  await sheet.getByRole("button", { name: "Nhẹ nhàng" }).click();
+  await expect(items).toHaveCount(3);
+  await sheet.getByRole("button", { name: /^Sóng Biển/ }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(currentTemplate(page)).toHaveText("Gạch Bông");
+  await expect(currentTemplate(page)).toHaveText("Sóng Biển");
   await expect(page.getByRole("button", { name: "Đổi mẫu", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Hoàn tác" }).click();
   await expect(currentTemplate(page)).toHaveText("Song Hỷ");

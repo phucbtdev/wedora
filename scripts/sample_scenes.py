@@ -1,71 +1,8 @@
-"""Ảnh mẫu của ba mẫu Gạch Bông, Sóng Biển và Giấy Trắng. Chạy qua draw-sample-photos.py."""
+"""Ảnh mẫu của hai mẫu Sóng Biển và Giấy Trắng. Chạy qua draw-sample-photos.py."""
 import math
 import random
 
-from drawing import H, W, bougainvillea, circle, curve, ellipse, flower, glow, group, gull, leaf, n, palm, path, recolor, rect, rose, shade, sprig, tile, tiles, wave
-
-# ---------- Gạch Bông ----------
-TEAL, TEAL_DEEP, OCHRE, WALL, BRICK, PAPER, FUCHSIA, PINK, LEAF, LEAF_LIGHT = "#1F5350", "#143B39", "#D9A441", "#EFC777", "#A9472C", "#FAF0DC", "#C2356B", "#E0688F", "#3F6B45", "#6F9A5B"
-GREENS = (LEAF, LEAF_LIGHT)
-FLOOR = tile("gach", PAPER, TEAL, BRICK, OCHRE)
-
-
-def shutter(x, y, w, h, hinge):
-    """Cánh cửa lá sách."""
-    slats = "".join(rect(x + 14, y + 18 + i * 22, w - 28, 13, TEAL_DEEP, 3) for i in range(int((h - 30) / 22)))
-    return rect(x, y, w, h, TEAL, 4) + slats + rect(hinge, y + h * .5 - 14, 7, 28, OCHRE, 3)
-
-
-def cluster(cx, cy, spread, count, seed, size=22):
-    random.seed(seed)
-    return [(cx + random.gauss(0, spread), cy + random.gauss(0, spread * .55), size * random.uniform(.75, 1.2)) for _ in range(count)]
-
-
-def gach_bong_1(couple):
-    people = recolor(couple, {"#4D0910": TEAL, "#35060B": TEAL_DEEP, "#6B1018": TEAL_DEEP, "#A5161D": BRICK, "#7E0D14": BRICK})
-    return [
-        f'<defs>{FLOOR}{glow("sun", "#FFF1C9", .9)}{shade("wall", "#F2CF86", WALL)}</defs>', rect(0, 0, W, H, "url(#wall)"),
-        path("M170 860V400C170 260 270 170 400 170S630 260 630 400V860Z", PAPER), path("M200 860V400C200 280 290 200 400 200S600 280 600 400V860Z", "#F6DFA6"), circle(400, 420, 190, "url(#sun)"),
-        path("M200 400H600M400 200V400M400 400L262 262M400 400L538 262", stroke=PAPER, width=12),
-        shutter(28, 330, 132, 530, 146), shutter(640, 330, 132, 530, 647),
-        tiles("gach", 0, 860, 100, 8, 2, "#D8C39A"), rect(0, 850, W, 14, BRICK),
-        f'<g transform="translate(-18 150) scale(2.14)">{people}</g>',
-        rect(0, 926, W, 16, BRICK), tiles("gach", 0, 942, 100, 8, 1, "#D8C39A"),
-        bougainvillea(cluster(90, 110, 74, 30, 2, 27) + cluster(710, 120, 74, 30, 5, 27) + cluster(260, 90, 60, 14, 8, 23) + cluster(560, 80, 60, 14, 11, 23), (FUCHSIA, PINK), "#8F2350", GREENS),
-    ]
-
-
-def gach_bong_2():
-    cage = [path("M0 -190V-128", stroke=TEAL_DEEP, width=5), circle(0, -196, 9, OCHRE), *[path(f"M{x} 80V-20C{x} -80 {x * .4:.0f} -124 0 -128", stroke=OCHRE, width=4) for x in range(-78, 79, 26)], path("M-78 -20H78M-78 30H78", stroke=OCHRE, width=4), rect(-88, 78, 176, 18, BRICK, 8),
-            path("M-46 52H46", stroke=TEAL_DEEP, width=6), *[group([path("M0 0C-6 -30 26 -46 42 -24C54 -22 58 -16 62 -12L46 -10C42 10 18 14 0 0L-34 16Z", c), circle(42, -20, 3, TEAL_DEEP)], x, 46, .62 * f if f > 0 else .62) for x, c, f in [(-30, BRICK, 1), (14, TEAL, 1)]]]
-    pots = "".join(path(f"M{x - 46} 806H{x + 46}L{x + 34} 890H{x - 34}Z", BRICK) + rect(x - 52, 794, 104, 20, "#C25B3A", 6) for x in (300, 420, 540))
-    plants = "".join(leaf(x, 800, 150, t, GREENS[i % 2]) for x in (300, 540) for i, t in enumerate((-58, -34, -12, 12, 34, 58))) + bougainvillea(cluster(420, 748, 38, 16, 21, 24), (FUCHSIA, PINK), "#8F2350", GREENS)
-    return [
-        f'<defs>{FLOOR}{shade("wall", "#F2CF86", "#E9BC64")}{shade("dusk", "#F8E3B0", "#F0B98A")}</defs>', rect(0, 0, W, H, "url(#wall)"),
-        rect(232, 168, 336, 640, PAPER, 6), rect(254, 190, 292, 600, "url(#dusk)"), circle(400, 600, 92, "#F6CE73"), path("M254 660C320 610 380 640 420 650S510 620 546 640V790H254Z", LEAF_LIGHT), path("M254 710C330 680 440 700 546 690V790H254Z", LEAF),
-        path("M400 190V790M254 380H546", stroke=PAPER, width=12), shutter(60, 178, 160, 620, 206), shutter(580, 178, 160, 620, 587),
-        rect(210, 800, 380, 26, PAPER, 6), group(cage, 400, 392, .96), pots, plants,
-        rect(0, 892, W, 14, BRICK), tiles("gach", 0, 906, 100, 8, 1, "#D8C39A"),
-        bougainvillea(cluster(80, 70, 80, 30, 31, 27) + cluster(300, 62, 90, 24, 34, 25) + cluster(660, 74, 90, 34, 37, 27), (FUCHSIA, PINK), "#8F2350", GREENS),
-    ]
-
-
-def lotus(x, y, s, turn=0):
-    outer = "".join(path("M0 0C-40 -40 -34 -100 0 -136C34 -100 40 -40 0 0Z", c, "#C98A93", 2, f'transform="rotate({t})"') for t, c in [(-78, "#F3BFC4"), (78, "#F3BFC4"), (-52, "#F8D3D3"), (52, "#F8D3D3"), (-26, "#FBE4E0"), (26, "#FBE4E0"), (0, "#FFF4EE")])
-    return group([outer, path("M-26 0C-22 -26 22 -26 26 0C16 14 -16 14 -26 0Z", OCHRE)], x, y, s, turn)
-
-
-def gach_bong_3():
-    rings = "".join(circle(x, 706, 40, "none", f'stroke="{c}" stroke-width="11"') for x, c in ((372, OCHRE), (428, "#C98A1B")))
-    pads = "".join(group([circle(0, 0, 128, c), path("M0 0L-26 -130H26Z", TEAL), *[path(f"M0 0L{n(118 * math.sin(math.radians(a)))} {n(-118 * math.cos(math.radians(a)))}", stroke=LEAF, width=3) for a in range(40, 330, 32)]], x, y, 1, t) for x, y, t, c in [(260, 430, -70, LEAF_LIGHT), (548, 446, 80, LEAF_LIGHT), (400, 330, 10, "#8DAE6F")])
-    tea = "".join(circle(x, y, 66, PAPER, f'stroke="{TEAL}" stroke-width="7"') + circle(x, y, 44, "#B5651D") + path(f"M{x - 24} {y - 14}a28 28 0 0 1 24 -14", stroke="#E9B98A", width=6) for x, y in ((664, 806), (130, 800)))
-    return [
-        f'<defs>{FLOOR}</defs>', tiles("gach", 0, 0, 200, 4, 5, "#D8C39A"),
-        circle(412, 522, 330, TEAL_DEEP, 'opacity=".28"'), circle(400, 510, 330, TEAL), circle(400, 510, 306, "none", f'stroke="{OCHRE}" stroke-width="6"'), circle(400, 510, 286, "none", f'stroke="{OCHRE}" stroke-width="2"'),
-        pads, lotus(400, 560, 1.5), lotus(272, 560, 1, -34), lotus(536, 566, 1, 34), rings, tea,
-        bougainvillea(cluster(720, 110, 60, 20, 41, 30) + cluster(70, 930, 54, 14, 43, 30), (FUCHSIA, PINK), "#8F2350", GREENS),
-    ]
-
+from drawing import H, W, circle, curve, ellipse, flower, glow, group, gull, n, palm, path, recolor, rect, rose, shade, sprig, wave
 
 # ---------- Sóng Biển ----------
 SEA, SEA_MID, SEA_LIGHT, FOAM, SAND, SAND_DARK, SUNSET, SHELL, SUN = "#0E4A5A", "#1C7384", "#5DB0B5", "#E9F7F4", "#F7E3C0", "#E8C994", "#FF9E80", "#FBD0BD", "#FFE3A3"
@@ -159,10 +96,9 @@ def giay_trang_3():
     ]
 
 
-def more_scenes(ao_dai, evening, garden):
-    """Ba cặp đôi đã vẽ ở các mẫu khác, đổi màu áo cho hợp mẫu này."""
+def more_scenes(evening, garden):
+    """Hai cặp đôi đã vẽ ở các mẫu khác, đổi màu áo cho hợp mẫu này."""
     return {
-        "gach-bong": (lambda: gach_bong_1(ao_dai()), gach_bong_2, gach_bong_3),
         "song-bien": (lambda: song_bien_1(garden()), song_bien_2, song_bien_3),
         "giay-trang": (lambda: giay_trang_1(evening()), giay_trang_2, giay_trang_3),
     }

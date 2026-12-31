@@ -1,11 +1,11 @@
-"""Tranh của ba mẫu châu Âu: Cung Điện (rococo), Kính Màu (gothic) và Đêm Paris (art deco).
+"""Tranh của hai mẫu châu Âu: Cung Điện (rococo) và Đêm Paris (art deco).
 
 `europe_scenes` là ảnh mẫu cho album, chạy qua draw-sample-photos.py; các hình còn lại dùng cho bìa ở draw-covers.py.
 """
 import math
 import random
 
-from drawing import H, W, circle, ellipse, flower, glow, group, leaf, n, path, recolor, rect, rose, shade
+from drawing import H, W, circle, ellipse, glow, group, leaf, n, path, recolor, rect, rose, shade
 
 
 def polar(cx, cy, r, a):
@@ -116,101 +116,6 @@ def cung_dien_3():
     ]
 
 
-# ---------- Kính Màu ----------
-NIGHT, LEAD, RUBY, SAPPHIRE, EMERALD, AMBER, VIOLET, PALE = "#14143A", "#0B0B20", "#B3193F", "#2459B8", "#0F8466", "#F2B441", "#7A35A0", "#F8EFD8"
-JEWELS = (RUBY, SAPPHIRE, AMBER, EMERALD, VIOLET)
-BLUES = ("#1B3F8F", "#2459B8", "#17306F", "#3B78CF", "#4B2A8C", "#1D4C9E")
-
-
-def sector(cx, cy, r0, r1, a0, a1, fill, width=3):
-    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = polar(cx, cy, r0, a0), polar(cx, cy, r1, a0), polar(cx, cy, r1, a1), polar(cx, cy, r0, a1)
-    return path(f"M{n(x0)} {n(y0)}L{n(x1)} {n(y1)}A{n(r1)} {n(r1)} 0 0 1 {n(x2)} {n(y2)}L{n(x3)} {n(y3)}A{n(r0)} {n(r0)} 0 0 0 {n(x0)} {n(y0)}Z", fill, LEAD, width)
-
-
-def rose_window(cx, cy, r, line=3):
-    """Cửa sổ hoa hồng: vòng ngoài, vòng hoa tròn, mười hai cánh nhọn và nhuỵ."""
-    k = r / 150
-    items = [circle(cx, cy, r, LEAD)]
-    items += [sector(cx, cy, 128 * k, 148 * k, i * 10, i * 10 + 10, (RUBY, AMBER, SAPPHIRE, AMBER)[i % 4], line) for i in range(36)]
-    items += [sector(cx, cy, 58 * k, 128 * k, i * 30 - 15, i * 30 + 15, BLUES[i % 2], line) for i in range(12)]
-    petal = f"M0 0C{n(-26 * k)} {n(-44 * k)} {n(-22 * k)} {n(-84 * k)} 0 {n(-112 * k)}C{n(22 * k)} {n(-84 * k)} {n(26 * k)} {n(-44 * k)} 0 0Z"
-    items += [path(petal, (RUBY, VIOLET)[i % 2], LEAD, line, f'transform="translate({n(cx)} {n(cy)}) rotate({i * 30})"') for i in range(12)]
-    items += [path(f"M0 {n(-52 * k)}C{n(-10 * k)} {n(-66 * k)} {n(-9 * k)} {n(-84 * k)} 0 {n(-98 * k)}C{n(9 * k)} {n(-84 * k)} {n(10 * k)} {n(-66 * k)} 0 {n(-52 * k)}Z", ("#E8476B", "#A866CC")[i % 2], extra=f'transform="translate({n(cx)} {n(cy)}) rotate({i * 30})"') for i in range(12)]
-    for i in range(12):
-        x, y = polar(cx, cy, 111 * k, i * 30 - 75)
-        items += [circle(x, y, 13 * k, EMERALD, f'stroke="{LEAD}" stroke-width="{line}"'), circle(x, y, 5.5 * k, AMBER)]
-    items += [circle(cx, cy, 44 * k, AMBER, f'stroke="{LEAD}" stroke-width="{line}"'), *[sector(cx, cy, 16 * k, 44 * k, i * 45, i * 45 + 45, ("#FFD983", "#E99A2C")[i % 2], line * .8) for i in range(8)], circle(cx, cy, 16 * k, RUBY, f'stroke="{LEAD}" stroke-width="{line}"')]
-    return "".join(items)
-
-
-def lancet(cx, top, width, bottom):
-    """Đường viền cửa vòm nhọn."""
-    spring = top + width * .866
-    return f"M{n(cx - width / 2)} {n(bottom)}V{n(spring)}A{n(width)} {n(width)} 0 0 1 {n(cx)} {n(top)}A{n(width)} {n(width)} 0 0 1 {n(cx + width / 2)} {n(spring)}V{n(bottom)}Z"
-
-
-def lattice(x, y, w, h, dx, dy, colors, seed, line=2.5):
-    """Ô kính hình thoi phủ kín một vùng."""
-    random.seed(seed)
-    return "".join(path(f"M{n(px)} {n(py - dy)}L{n(px + dx)} {n(py)}L{n(px)} {n(py + dy)}L{n(px - dx)} {n(py)}Z", random.choice(colors), LEAD, line)
-                   for r in range(int(h / dy) + 2) for c in range(int(w / dx / 2) + 2) for px, py in [(x + c * 2 * dx + (r % 2) * dx, y + r * dy)])
-
-
-def glass_window(name, cx, top, width, bottom, colors, seed, dx=22, dy=32, line=2.5):
-    d = lancet(cx, top, width, bottom)
-    return f'<clipPath id="{name}"><path d="{d}"/></clipPath><g clip-path="url(#{name})">{lattice(cx - width / 2, top, width, bottom - top, dx, dy, colors, seed, line)}</g>'
-
-
-def glass_border(x, y, w, h, t, line=2.5):
-    """Viền ô kính nhiều màu quanh một khung chữ nhật."""
-    items, columns, rows = [], round(w / (t * 1.6)), round(h / (t * 1.6))
-    for i in range(columns):
-        items += [rect(x + w * i / columns, yy, w / columns, t, JEWELS[(i + j) % 5], 0, f'stroke="{LEAD}" stroke-width="{line}"') for j, yy in ((0, y), (2, y + h - t))]
-    for i in range(rows):
-        items += [rect(xx, y + h * i / rows, t, h / rows, JEWELS[(i * 2 + j) % 5], 0, f'stroke="{LEAD}" stroke-width="{line}"') for j, xx in ((1, x), (3, x + w - t))]
-    return "".join(items) + "".join(rect(a - t * .1, b - t * .1, t * 1.2, t * 1.2, AMBER, 0, f'stroke="{LEAD}" stroke-width="{line}"') for a in (x, x + w - t) for b in (y, y + h - t))
-
-
-def candle(x, y, h, w=22):
-    return circle(x, y - h - 22, w * 3.6, "url(#flame)") + rect(x - w / 2, y - h, w, h, PALE, 3) + rect(x + w * .14, y - h, w * .36, h, "#DCCBA4", 3) + path(f"M{n(x)} {n(y - h - w * 1.9)}c{n(w * .6)} {n(w * .9)} {n(w * .4)} {n(w * 1.6)} 0 {n(w * 1.6)}s{n(-w * .6)} {n(-w * .7)} 0 {n(-w * 1.6)}z", "#FFD36B")
-
-
-def kinh_mau_1(couple):
-    light = "".join(path(f"M{x} 866H{x + 60}L{x + d + 130} 1000H{x + d - 40}Z", c, extra='opacity=".28"') for x, d, c in [(170, -150, RUBY), (270, -80, AMBER), (370, -10, SAPPHIRE), (470, 60, EMERALD), (560, 130, VIOLET)])
-    return [
-        f'<defs>{glow("flame", "#FFE09A", .8)}{glow("halo", "#9CC2FF", .5)}{shade("wall", "#26265C", NIGHT)}</defs>', rect(0, 0, W, H, "url(#wall)"), circle(400, 380, 460, "url(#halo)"),
-        path(lancet(400, 44, 580, 860), LEAD, "#3A3A78", 44), path(lancet(400, 44, 580, 860), LEAD, LEAD, 14), glass_window("big", 400, 44, 580, 860, BLUES, 4, 32, 46, 4), rose_window(400, 330, 210, 5),
-        rect(0, 860, W, 140, "#1D1D4A"), light, rect(0, 856, W, 10, "#3A3A78"),
-        group([recolor(couple, {"#3A1712": "#5A2A1A", "#1B0509": "#0E0E28", "#120306": "#08081A"})], -12, 20, 1.03), candle(70, 950, 130, 26), candle(124, 966, 80, 24), candle(730, 950, 130, 26), candle(676, 966, 80, 24),
-    ]
-
-
-def kinh_mau_2():
-    random.seed(12)
-    stars = "".join(circle(random.uniform(0, 800), random.uniform(0, 520), random.uniform(1.5, 4), "#FFF0C9", f'opacity="{random.uniform(.4, 1):.1f}"') for _ in range(70))
-    stone, dark = "#4A4A8C", "#36366F"
-    slit = lambda x, top, w, bottom, i: path(lancet(x, top, w, bottom), JEWELS[i % 5], AMBER, 4)
-    tower = [rect(-74, -440, 148, 440, stone), rect(30, -440, 44, 440, dark), path("M-86 -440H86L0 -700Z", "#2A2A60"), path("M0 -700L86 -440H26Z", "#20204E"), path("M0 -748C3 -730 8 -725 26 -722C8 -719 3 -714 0 -696C-3 -714 -8 -719 -26 -722C-8 -725 -3 -730 0 -748Z", AMBER), slit(-30, -410, 40, -290, 0), slit(28, -410, 40, -290, 2), slit(-30, -230, 40, -90, 1), slit(28, -230, 40, -90, 3), rect(-86, -452, 172, 16, "#6464A8"), rect(-80, -262, 160, 12, "#6464A8")]
-    nave = [path("M-150 0V-330L0 -480L150 -330V0Z", "#55559A"), path("M-150 -330L0 -480L150 -330", stroke="#7C7CC0", width=12), rose_window(0, -290, 84, 3), path(lancet(0, -178, 116, 0), LEAD, AMBER, 7), path(lancet(0, -158, 92, 0), "#8E4B1F"), path("M0 -150V0", stroke=LEAD, width=5), slit(-108, -150, 42, -30, 4), slit(108, -150, 42, -30, 1)]
-    return [
-        f'<defs>{glow("flame", "#FFE09A", .8)}{glow("moon", "#FFF3CF", .8)}{shade("sky", "#10103A", "#5B3B8C")}</defs>', rect(0, 0, W, H, "url(#sky)"), stars, circle(400, 330, 340, "url(#moon)"), circle(400, 300, 176, "#FFF1CC"), circle(350, 260, 26, "#F0DDAC"), circle(450, 340, 36, "#F0DDAC"),
-        path("M0 830C180 740 620 740 800 830V1000H0Z", "#1C1C4C"), group(tower, 190, 860), group(tower, 610, 860), group(nave, 400, 860, 1.06), path("M340 858H460L620 1000H180Z", "#8A6AA8"), path("M0 880C120 850 260 860 330 900L200 1000H0ZM800 880C680 850 540 860 470 900L600 1000H800Z", "#14143A"),
-        *[candle(x, y, 40, 16) for x, y in [(300, 920), (500, 920), (250, 966), (550, 966)]], *[flower(x, y, 17, c, AMBER, x % 60) for x, y, c in [(60, 930, "#E8476B"), (130, 960, "#A866CC"), (90, 980, PALE), (740, 930, "#E8476B"), (670, 960, "#A866CC"), (710, 984, PALE)]],
-    ]
-
-
-def kinh_mau_3():
-    holder = [path("M-190 -150C-190 -60 -60 -70 0 -40C60 -70 190 -60 190 -150M-100 -190C-100 -110 -40 -100 0 -80C40 -100 100 -110 100 -190", stroke="#8C5E1D", width=20), path("M-190 -150C-190 -60 -60 -70 0 -40C60 -70 190 -60 190 -150M-100 -190C-100 -110 -40 -100 0 -80C40 -100 100 -110 100 -190", stroke=AMBER, width=11), path("M-12 -230H12V160C12 190 70 190 80 214H-80C-70 190 -12 190 -12 160Z", AMBER, "#8C5E1D", 4), circle(0, -40, 24, RUBY, 'stroke="#8C5E1D" stroke-width="5"'), circle(0, 60, 17, SAPPHIRE, 'stroke="#8C5E1D" stroke-width="5"'),
-              *[path(f"M{x - 32} {y}H{x + 32}L{x + 14} {y + 24}H{x - 14}Z", AMBER, "#8C5E1D", 4) for x, y in [(-190, -170), (-100, -212), (0, -252), (100, -212), (190, -170)]], *[candle(x, y, h, 26) for x, y, h in [(-190, -170, 110), (-100, -212, 130), (0, -252, 150), (100, -212, 130), (190, -170, 110)]]]
-    red, violet, pale = ("#7E1230", "#D9365B", "#FFC9C9"), ("#4B2070", "#9A57C4", "#E9D2F5"), ("#CDB98A", PALE, "#FFFFFF")
-    spots = [(90, 890, 66, red), (210, 920, 58, violet), (330, 900, 50, pale), (470, 900, 50, red), (590, 920, 58, pale), (710, 890, 66, violet), (30, 960, 50, pale), (400, 956, 56, violet), (770, 966, 50, red)]
-    return [
-        f'<defs>{glow("flame", "#FFE09A", .75)}{shade("wall", "#2A2A66", NIGHT)}</defs>', rect(0, 0, W, H, "url(#wall)"),
-        *[path(lancet(x, 60 if x == 400 else 170, 250 if x == 400 else 196, 800), LEAD, "#4A4A8C", 14) for x in (150, 400, 650)], glass_window("a", 150, 180, 180, 800, (RUBY, "#D9365B", "#8E1737", AMBER), 3, 24, 34, 3.5), glass_window("b", 650, 180, 180, 800, (EMERALD, "#2FAE88", "#0B5E4A", AMBER), 8, 24, 34, 3.5), glass_window("c", 400, 72, 230, 800, BLUES, 5, 24, 34, 3.5), rose_window(400, 270, 86, 3),
-        rect(0, 800, W, 200, "#3B2450"), rect(0, 796, W, 12, AMBER), group(holder, 400, 630), "".join(leaf(x + d, y, r * 1.7, t, c) for x, y, r, _ in spots for d, t, c in [(-20, -60, "#0F6B52"), (20, 60, "#2B8A66")]), *[rose(x, y, r, *c) for x, y, r, c in spots],
-    ]
-
-
 # ---------- Đêm Paris ----------
 BLACK, GILT, CHAMPAGNE, BRONZE, JADE = "#14130F", "#E6C67F", "#F3E7CC", "#8F6C2E", "#1E5A49"
 DECO_SHADE = f'<linearGradient id="gilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C9"/><stop offset=".5" stop-color="{GILT}"/><stop offset="1" stop-color="#B58A3C"/></linearGradient>'
@@ -305,6 +210,5 @@ def dem_paris_3():
 def europe_scenes(evening, garden):
     return {
         "cung-dien": (lambda: cung_dien_1(garden()), cung_dien_2, cung_dien_3),
-        "kinh-mau": (lambda: kinh_mau_1(evening()), kinh_mau_2, kinh_mau_3),
         "dem-paris": (lambda: dem_paris_1(evening()), dem_paris_2, dem_paris_3),
     }

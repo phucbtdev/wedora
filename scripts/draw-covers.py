@@ -1,40 +1,22 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng, ba mẫu châu Âu, Ngọc Trai, Cẩm Tú Cầu và Anh Đào vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu và Anh Đào vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
-`art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới, `wall.svg` là viên gạch lặp lại.
+`art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới.
 """
-import math
 from pathlib import Path
 
 import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
-from drawing import bougainvillea, circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, tile, wave
-from europe_scenes import BLUES, CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, LEAD, PALE, burst, chandelier, eiffel, gilt_oval, glass_border, glass_window, lancet, rays, rose_swag, rose_window
-from sample_scenes import BRICK, FUCHSIA, GREENS, INK, OCHRE, PAPER, PINK, SEA, SEA_LIGHT, SEA_MID, SHELL, TEAL, TEAL_DEEP, cluster, lotus
+from drawing import circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
+from europe_scenes import CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, burst, chandelier, eiffel, gilt_oval, rays, rose_swag
+from sample_scenes import INK, SEA, SEA_LIGHT, SEA_MID, SHELL
 
 ROOT = Path("src/templates")
 
 
 def save(name, width, height, items):
     (ROOT / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{"".join(items)}</svg>\n')
-
-
-def tile_wall():
-    """Ruột của viên gạch lát tường, bỏ vỏ <symbol> để lặp bằng CSS."""
-    symbol = tile("gach", TEAL, "#F0C566", PAPER, BRICK)
-    return symbol[symbol.index(">") + 1:symbol.rindex("<")] + path("M0 0H100V100H0Z", stroke=TEAL_DEEP, width=2)
-
-
-# Gạch Bông: một viên gạch để lát kín tường, hoa giấy phủ hai góc, và hồ sen ở đầu biển hiệu.
-(ROOT / "gach-bong/wall.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">{tile_wall()}</svg>\n')
-save("gach-bong/flowers", 390, 150, [bougainvillea(cluster(30, 34, 42, 30, 2, 17) + cluster(360, 34, 42, 30, 5, 17) + cluster(110, 10, 40, 13, 9, 13) + cluster(280, 10, 40, 13, 14, 13), (FUCHSIA, PINK), "#8F2350", GREENS)])
-save("gach-bong/art", 320, 262, [
-    f'<defs>{shade("sky", "#F6CE73", "#F2A65E")}<clipPath id="fan"><path d="M28 236A132 132 0 0 1 292 236Z"/></clipPath></defs>',
-    path("M18 236A142 142 0 0 1 302 236Z", BRICK), path("M23 236A137 137 0 0 1 297 236Z", OCHRE),
-    '<g clip-path="url(#fan)">', rect(0, 90, 320, 150, "url(#sky)"), *[path(f"M160 236L{n(160 + 200 * math.cos(math.radians(a)))} {n(236 - 200 * math.sin(math.radians(a)))}L{n(160 + 200 * math.cos(math.radians(a + 9)))} {n(236 - 200 * math.sin(math.radians(a + 9)))}Z", "#FBE3A6", extra='opacity=".55"') for a in range(0, 180, 18)],
-    circle(160, 214, 58, BRICK), path("M0 212Q40 204 80 212T160 212T240 212T320 212V240H0Z", TEAL), path("M0 224Q40 217 80 224T160 224T240 224T320 224V240H0Z", TEAL_DEEP), "</g>",
-    lotus(160, 246, .78), lotus(86, 248, .5, -12), lotus(234, 248, .5, 12), gull(102, 156, .6, TEAL_DEEP), gull(222, 146, .7, TEAL_DEEP)])
 
 
 # Sóng Biển: mặt trời lớn, thuyền buồm và các lớp sóng cắt giấy. Trời để trong suốt cho nền của bìa.
@@ -59,6 +41,7 @@ def ink_bloom(x, y, r, fill, layers=4):
     return group([*rings, circle(0, 0, r * .13, INK)], x, y)
 
 
+PAPER = "#FAF0DC"
 stems = [sprig(curve((200, 250), (90, 190), (28, 40), 7), 50, INK, 1.8, PAPER), sprig(curve((200, 250), (300, 190), (372, 60), 7), 50, INK, 1.8, PAPER), sprig(curve((200, 250), (190, 120), (214, 14), 6), 42, INK, 1.8, PAPER), sprig(curve((200, 260), (90, 290), (18, 250), 5), 44, INK, 1.8, PAPER), sprig(curve((200, 260), (310, 300), (374, 262), 5), 44, INK, 1.8, PAPER)]
 save("giay-trang/art", 390, 350, [path("M52 196C26 96 128 34 222 52C330 62 378 150 338 238C300 322 214 336 146 314C92 298 64 262 52 196Z", "#E7B196"), circle(300, 96, 58, "#C96F4A"), *stems,
     ink_bloom(196, 206, 98, ("#FAF7F2", "#F6E3D8", "#EBC2AC", "#C96F4A")), ink_bloom(86, 232, 56, ("#C96F4A", "#DD9A7B", "#F3D9CB"), 3), ink_bloom(308, 222, 52, ("#F6E3D8", "#EBC2AC", "#C96F4A"), 3)])
@@ -83,10 +66,6 @@ def boiserie():
 save("cung-dien/art", 390, 700, [f'<defs>{GOLD_SHADE}{CHANDELIER_GLOW}{glow("light", "#FFFFFF", .9)}</defs>', boiserie(), circle(195, 330, 260, "url(#light)"), gilt_oval(195, 392, 143, 196, IVORY),
     rose_swag([(66, 556), (88, 588), (120, 612), (156, 628), (195, 634), (234, 628), (270, 612), (302, 588), (324, 556)], 24, 3), chandelier(195, 0, 1.12)])
 save("cung-dien/frame", 390, 700, [f'<defs>{GOLD_SHADE}</defs>', boiserie(), gilt_oval(195, 238, 126, 164), rose_swag([(84, 364), (108, 392), (144, 410), (195, 418), (246, 410), (282, 392), (306, 364)], 21, 3)])
-
-# Kính Màu: ô cửa vòm nhọn, cửa sổ hoa hồng ở trên, tấm kính sáng để ghi tên ở dưới.
-save("kinh-mau/art", 390, 700, [f'<defs>{glow("halo", "#7FA8FF", .55)}</defs>', circle(195, 230, 300, "url(#halo)"), path(lancet(195, 8, 374, 690), "#3A3A78"), path(lancet(195, 16, 360, 684), LEAD), glass_window("w", 195, 20, 350, 680, BLUES, 6, 17.5, 25),
-    rose_window(195, 226, 146), rect(28, 382, 334, 290, LEAD), glass_border(31, 385, 328, 284, 17), rect(50, 404, 290, 246, PALE)])
 
 # Đêm Paris: tháp mạ vàng giữa tia sáng và pháo hoa; hai tên nằm trên và dưới tháp.
 save("dem-paris/art", 390, 400, [f'<defs>{DECO_SHADE}</defs>', eiffel(195, 396, 390), burst(72, 104, 40, GILT), burst(322, 82, 48, "#F3E7CC"), burst(306, 206, 24, GILT), burst(90, 214, 26, "#F3E7CC")])

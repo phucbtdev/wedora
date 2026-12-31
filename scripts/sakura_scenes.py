@@ -94,7 +94,6 @@ def ridge(y, height, color_top, color_bottom, seed, name, width=390):
 
 def bridge(x, y, s):
     """Cầu cong sơn hồng đậm, có bóng dưới nước."""
-    rail = "M-150 0Q0 -92 150 0"
     posts = "".join(path(f"M{px} {n(-46 * (1 - (px / 150) ** 2))}v-26", stroke=WINE, width=5) + circle(px, -46 * (1 - (px / 150) ** 2) - 29, 4, COPPER) for px in (-140, -100, -60, -20, 20, 60, 100, 140))
     deck = path("M-150 0Q0 -92 150 0V12Q0 -76 -150 12Z", "#C25B7E") + path("M-150 0Q0 -92 150 0", stroke="#F3B3C4", width=2.5)
     legs = "".join(path(f"M{px} {n(-40 * (1 - (px / 150) ** 2) + 6)}V26", stroke="#8E3152", width=6) for px in (-92, -36, 36, 92))

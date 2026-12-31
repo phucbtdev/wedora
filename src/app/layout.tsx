@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Charm, Cormorant_Garamond, Dancing_Script, Great_Vibes, Grenze_Gotisch, Josefin_Sans, Lora, Philosopher, Playfair_Display, Prata, Style_Script, Yeseva_One } from "next/font/google";
+import { Be_Vietnam_Pro, Charm, Cormorant_Garamond, Dancing_Script, Great_Vibes, Josefin_Sans, Lora, Playfair_Display, Prata, Style_Script, Yeseva_One } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -7,11 +7,9 @@ const beVietnam = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["4
 const yeseva = Yeseva_One({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-yeseva-one" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin", "vietnamese"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-cormorant-garamond", preload: false });
 const lora = Lora({ subsets: ["latin", "vietnamese"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--font-lora-serif", preload: false });
-const philosopher = Philosopher({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-philosopher-sans", preload: false });
 const dancing = Dancing_Script({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-dancing-script", preload: false });
 const playfair = Playfair_Display({ subsets: ["latin", "vietnamese"], weight: "400", style: ["normal", "italic"], variable: "--font-playfair-display", preload: false });
 const greatVibes = Great_Vibes({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-great-vibes-script", preload: false });
-const grenze = Grenze_Gotisch({ subsets: ["latin", "vietnamese"], weight: "500", variable: "--font-grenze-gotisch", preload: false });
 const josefin = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: "600", variable: "--font-josefin-sans", preload: false });
 const prata = Prata({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-prata-serif", preload: false });
 const styleScript = Style_Script({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-style-script-face", preload: false });
@@ -27,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${grenze.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${charm.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${charm.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -33,12 +33,10 @@
     .opening-seal { animation: opening-seal 0.4s ease-in both; }
     .opening-flap { animation: opening-flap 0.7s ease-in-out 0.2s both; }
     .opening-letter { animation: opening-letter 0.75s ease-in 0.7s both; }
-    .opening-tile { animation: opening-tile 0.55s ease-in calc(var(--wait) + 0.1s) both; }
     .opening-rise { animation: opening-rise 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-sink { animation: opening-sink 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-drape-left { animation: opening-drape-left 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-drape-right { animation: opening-drape-right 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
-    .opening-through { animation: opening-through 1.4s cubic-bezier(0.7, 0, 0.6, 1) 0.1s both; }
     .opening-bloom { animation: opening-bloom 1.15s cubic-bezier(0.5, 0, 0.7, 0.6) var(--wait) both; }
     .opening-untie-up { animation: opening-rise 0.7s ease-in 0.25s both; }
     .opening-untie-left { animation: opening-untie-left 0.7s ease-in 0.2s both; }
@@ -57,12 +55,10 @@
 @keyframes opening-seal { to { opacity: 0; transform: scale(1.35); } }
 @keyframes opening-flap { to { transform: rotateX(180deg); } }
 @keyframes opening-letter { to { transform: translateY(130%); } }
-@keyframes opening-tile { to { transform: rotateY(90deg) scale(0.6); } }
 @keyframes opening-rise { to { transform: translateY(-115%); } }
 @keyframes opening-sink { to { transform: translateY(115%); } }
 @keyframes opening-drape-left { to { transform: translateX(-12%) scaleX(0.08); } }
 @keyframes opening-drape-right { to { transform: translateX(12%) scaleX(0.08); } }
-@keyframes opening-through { 55% { opacity: 1; } to { opacity: 0; transform: scale(9) rotate(35deg); } }
 @keyframes opening-bloom { 45% { opacity: 1; } to { opacity: 0; transform: scale(3.4) rotate(26deg); } }
 @keyframes opening-untie-left { to { transform: translateX(-108%); } }
 @keyframes opening-untie-right { to { transform: translateX(108%); } }

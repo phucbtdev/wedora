@@ -19,11 +19,6 @@ import { CungDienMarker } from "./cung-dien/marker";
 import { CungDienOrnament } from "./cung-dien/ornament";
 import { CungDienOpening } from "./cung-dien/opening";
 import { cungDienTheme } from "./cung-dien/theme";
-import { KinhMauCover } from "./kinh-mau/cover";
-import { KinhMauMarker } from "./kinh-mau/marker";
-import { KinhMauOrnament } from "./kinh-mau/ornament";
-import { KinhMauOpening } from "./kinh-mau/opening";
-import { kinhMauTheme } from "./kinh-mau/theme";
 import { DemParisCover } from "./dem-paris/cover";
 import { DemParisMarker } from "./dem-paris/marker";
 import { DemParisOrnament } from "./dem-paris/ornament";
@@ -34,11 +29,6 @@ import { RuouVangMarker } from "./ruou-vang/marker";
 import { RuouVangOrnament } from "./ruou-vang/ornament";
 import { RuouVangOpening } from "./ruou-vang/opening";
 import { ruouVangTheme } from "./ruou-vang/theme";
-import { GachBongCover } from "./gach-bong/cover";
-import { GachBongMarker } from "./gach-bong/marker";
-import { GachBongOrnament } from "./gach-bong/ornament";
-import { GachBongOpening } from "./gach-bong/opening";
-import { gachBongTheme } from "./gach-bong/theme";
 import { GiayTrangCover } from "./giay-trang/cover";
 import { GiayTrangMarker } from "./giay-trang/marker";
 import { GiayTrangOrnament } from "./giay-trang/ornament";
@@ -134,22 +124,6 @@ export const vuonSom: InvitationTemplate = {
   share: { background: "#DDE9CB", names: "#1F3D29", text: "#1F3D29" },
 };
 
-export const gachBong: InvitationTemplate = {
-  id: "gach-bong",
-  name: "Gạch Bông",
-  description: "Tường gạch bông rực rỡ và giàn hoa giấy kiểu Đông Dương. Hợp với tiệc ở nhà cổ, nhà vườn.",
-  style: "traditional",
-  free: false,
-  Cover: GachBongCover,
-  Marker: GachBongMarker,
-  Ornament: GachBongOrnament,
-  OpeningArt: GachBongOpening,
-  theme: gachBongTheme,
-  music: "tram-nam",
-  effect: { kind: "flowers", colors: ["#C2356B", "#E0688F", "#D9A441"] },
-  share: { background: "#1F5350", names: "#F0C566", text: "#FAF0DC" },
-};
-
 export const songBien: InvitationTemplate = {
   id: "song-bien",
   name: "Sóng Biển",
@@ -196,22 +170,6 @@ export const cungDien: InvitationTemplate = {
   music: "nang-som",
   effect: { kind: "feathers", colors: ["#FFFFFF", "#F6E6B4", "#F3CDC8"] },
   share: { background: "#233F6B", names: "#F0D998", text: "#FBF6EA" },
-};
-
-export const kinhMau: InvitationTemplate = {
-  id: "kinh-mau",
-  name: "Kính Màu",
-  description: "Cửa sổ hoa hồng ghép từ hàng trăm ô kính, như nhà thờ cổ châu Âu. Hợp với lễ cưới trang trọng.",
-  style: "elegant",
-  free: false,
-  Cover: KinhMauCover,
-  Marker: KinhMauMarker,
-  Ornament: KinhMauOrnament,
-  OpeningArt: KinhMauOpening,
-  theme: kinhMauTheme,
-  music: "dem-tiec",
-  effect: { kind: "glass", colors: ["#D9365B", "#F2B441", "#3B78CF", "#2FAE88", "#A866CC"] },
-  share: { background: "#14143A", names: "#F7C767", text: "#F8EFD8" },
 };
 
 export const demParis: InvitationTemplate = {
@@ -278,7 +236,7 @@ const anhDao: InvitationTemplate = {
   share: { background: "#FBDDE3", names: "#8E3152", text: "#4A2733" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, ngocTrai, camTuCau, anhDao];
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
