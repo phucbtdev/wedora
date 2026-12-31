@@ -32,7 +32,7 @@ test("lọc theo phong cách giữ tên đã nhập, số trang sai và link l�
   await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(2);
   // Mỗi mẫu thuộc đúng một nhóm, nên các nhóm cộng lại đủ cả kho.
   let sum = 0;
-  for (const name of ["Truyền thống", "Nhẹ nhàng", "Sang trọng", "Rực rỡ"]) {
+  for (const name of ["Truyền thống", "Nhẹ nhàng", "Sang trọng"]) {
     const link = filter.getByRole("link", { name });
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "page");
@@ -48,6 +48,11 @@ test("lọc theo phong cách giữ tên đã nhập, số trang sai và link l�
   await page.goto("/mau-thiep?goi=mien-phi");
   await expect(items).toHaveCount(1);
   await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
+  // Nhóm chưa có mẫu thì không có ô lọc, nhưng link cũ vẫn mở được và chỉ đường quay lại.
+  await expect(filter.getByRole("link", { name: "Rực rỡ" })).toHaveCount(0);
+  await page.goto("/mau-thiep?loc=ruc-ro");
+  await page.getByRole("link", { name: "Xem tất cả mẫu" }).click();
+  await expect(items).toHaveCount(templateIds.length);
 });
 
 test("không cuộn ngang, mẫu lạ trả về 404", async ({ page, request }) => {

@@ -59,9 +59,6 @@
 @keyframes reveal-slide { from { transform: translateX(30px); } }
 @keyframes reveal-bow { from { transform: perspective(900px) translateY(30px) rotateX(-28deg); } }
 @keyframes reveal-lift { from { transform: translateY(60px) scaleY(0.88); } }
-@keyframes reveal-flip { from { transform: perspective(900px) rotateY(38deg); } }
-@keyframes reveal-skew { from { transform: translateX(-30px) skewX(9deg); } }
-@keyframes reveal-swing { from { transform: translateY(-14px) rotate(-6deg); transform-origin: 50% 0; } to { transform-origin: 50% 0; } }
 @keyframes reveal-bloom { from { transform: scale(0.9) rotate(-2.5deg); } }
 @keyframes reveal-unroll { from { transform: scaleX(0.82); } }
 @keyframes reveal-drift { from { transform: translate(18px, -26px) rotate(2deg); } }
@@ -80,9 +77,6 @@
 [data-reveal="bow"] .reveal { --reveal: reveal-bow; }
 [data-reveal="lift"] .reveal { --reveal: reveal-lift; }
 [data-reveal="drop"] .reveal { --reveal: reveal-drop; }
-[data-reveal="flip"] .reveal { --reveal: reveal-flip; }
-[data-reveal="skew"] .reveal { --reveal: reveal-skew; }
-[data-reveal="swing"] .reveal { --reveal: reveal-swing; }
 
 /* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */
 @supports (animation-timeline: view()) {

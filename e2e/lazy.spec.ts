@@ -26,8 +26,8 @@ test("hộp xuất bản chỉ tải khi bấm; mất mạng thì báo lỗi, b�
 
 test("ảnh nền bìa tải trễ trong kho mẫu, tải ngay ở đầu thiệp", async ({ page }) => {
   await page.goto("/mau-thiep");
-  // Mỗi mẫu một tranh; Gạch Bông có thêm giàn hoa giấy, Đêm Paris có thêm khung, Hollywood có thêm lớp màn.
-  await expect(page.getByRole("region", { name: "Danh sách mẫu" }).locator("img[loading=lazy]")).toHaveCount(18);
+  // Mỗi mẫu một tranh; Gạch Bông có thêm giàn hoa giấy, Đêm Paris có thêm khung.
+  await expect(page.getByRole("region", { name: "Danh sách mẫu" }).locator("img[loading=lazy]")).toHaveCount(14);
   await page.goto("/mau-thiep/song-hy");
   await expect(page.getByRole("article").locator("img").first()).toHaveAttribute("loading", "eager");
 });

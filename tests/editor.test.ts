@@ -62,6 +62,13 @@ describe("nội dung mẫu trong bản nháp", () => {
     expect(photos({ ...raw(), content: real() })).toBe(0);
     expect(photos({ ...raw(), published: { weddingId: crypto.randomUUID(), revision: 1 } })).toBe(0);
   });
+  it("bản nháp dùng mẫu đã gỡ thì sang mẫu mặc định, giữ nguyên nội dung và ảnh của người dùng", () => {
+    const mine = { id: "x", src: "data:image/jpeg;base64,x", width: 1, height: 1 };
+    const demo = demoPhotos("miami")[0]!;
+    const draft = parseDraft({ templateId: "miami", content: { ...real(), photos: [demo, mine] }, photosOffered: true })!;
+    expect([draft.templateId, draft.changed]).toEqual(["song-hy", true]);
+    expect(draft.content).toEqual({ ...real(), photos: [demoPhotos("song-hy")[0], mine] });
+  });
   it("chỉ bản còn nguyên mẫu mới được bỏ mà không cất lại", () => {
     expect(isDisposable(old())).toBe(true);
     expect(isDisposable(applyStart(newDraft(), { groom: "Khương" }))).toBe(false);

@@ -28,12 +28,12 @@ export function StyleFilter({ templates, current }: { templates: CatalogItem[]; 
   const groups = (Object.keys(filters) as Filter[]).map((id) => ({ id, items: templates.filter(filters[id].test) })).filter((g) => g.items.length > 0 || g.id === current);
   return (
     <nav aria-label="Lọc theo phong cách" className="mt-6 w-full max-w-[760px]">
-      <ul className="grid grid-cols-3 gap-1.5 min-[390px]:gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
+      <ul className="flex flex-wrap justify-center gap-1.5 min-[390px]:gap-2 sm:flex-nowrap">
         {groups.map(({ id, items }) => {
           // Tất cả thì lấy rải trong kho, để ba tấm không cùng một nhóm.
           const shown = id === "tat-ca" ? [items[0], items[Math.floor(items.length / 2)], items.at(-1)] : items.slice(0, 3);
           return (
-            <li key={id}>
+            <li key={id} className="w-[calc((100%-1rem)/3)] sm:w-auto sm:flex-1">
               <Link href={galleryHref(id)} scroll={false} aria-current={id === current ? "page" : undefined} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-background px-0.5 pt-2.5 pb-2 text-center text-sm font-medium whitespace-nowrap outline-offset-3 aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">
                 <Fan ids={[...new Set(shown.flatMap((t) => t?.id ?? []))]} />
                 <span>{filters[id].label}<span className="sr-only">, {items.length} mẫu</span></span>

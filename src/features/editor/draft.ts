@@ -2,6 +2,7 @@ import { z } from "zod";
 import { demoPhotos, isDemoSchedule, isDemoStory, matchDemoPhotos, withDemo } from "@/lib/demo-wedding";
 import { isSampleName, sampleWedding } from "@/lib/sample-wedding";
 import { weddingContentSchema, type Person, type WeddingContent } from "@/lib/wedding";
+import { templates } from "@/templates";
 
 export const draftSchema = z.object({
   templateId: z.string(),
@@ -20,10 +21,11 @@ export const newDraft = (): Draft => ({ templateId: DEFAULT_TEMPLATE, content: w
 
 const hasSample = ({ groom, bride, story, events }: WeddingContent) => isSampleName("groom", groom.displayName) || isSampleName("bride", bride.displayName) || story.some(isDemoStory) || events.some(isDemoSchedule);
 
-/** Đọc bản nháp đã lưu; null khi không đúng cấu trúc. Bản lưu từ hồi chưa có ảnh mẫu mà còn nội dung mẫu thì được thêm ảnh. */
+/** Đọc bản nháp đã lưu; null khi không đúng cấu trúc. Mẫu đã gỡ khỏi Wedora thì chuyển sang mẫu mặc định, vì ảnh mẫu của nó không còn và không xuất bản được. Bản lưu từ hồi chưa có ảnh mẫu mà còn nội dung mẫu thì được thêm ảnh. */
 export function parseDraft(raw: unknown): Draft | null {
-  const draft = draftSchema.safeParse(raw).data;
-  if (!draft) return null;
+  const saved = draftSchema.safeParse(raw).data;
+  if (!saved) return null;
+  const draft = templates.some((t) => t.id === saved.templateId) ? saved : withTemplate(saved, DEFAULT_TEMPLATE);
   const { content, published, photosOffered, templateId } = draft;
   const add = !photosOffered && !published && content.photos.length === 0 && hasSample(content);
   return { ...draft, photosOffered: true, content: add ? { ...content, photos: demoPhotos(templateId) } : content };
