@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../templates/opening.css";
 @import "../templates/motion.css";
+@import "../templates/cam-tu-cau/lace.css";
 
 :root {
   --background: #ffffff;
@@ -49,6 +50,7 @@
   --font-chonburi: var(--font-chonburi-display), Georgia, serif;
   --font-pacifico: var(--font-pacifico-script), cursive;
   --font-prata: var(--font-prata-serif), Georgia, serif;
+  --font-style-script: var(--font-style-script-face), cursive;
   --font-sansita: var(--font-sansita-swashed), system-ui, sans-serif;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;

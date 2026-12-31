@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings, pearls: PearlStrands };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings, pearls: PearlStrands, ribbon: SatinRibbon };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -249,6 +249,23 @@ function PearlStrands({ items, theme, Marker, onAlt, edit }: StoryProps) {
             <Mark Marker={Marker} className="absolute -bottom-6 left-1/2 -translate-x-1/2" />
           </div>
           <div className="reveal mt-9 px-2"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const satin = "bg-[linear-gradient(90deg,#8DB1DB,#E4F0FC_26%,#A9C8E9_50%,#EAF4FD_76%,#8DB1DB)]";
+
+/** Một dải lụa chạy dọc bên trái, đuôi cắt chữ V ở mốc cuối; hình đánh dấu cài trên lụa. */
+function SatinRibbon({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group relative pb-9 pl-16 last:pb-8">
+          <span aria-hidden="true" className={`absolute inset-y-0 left-1 w-7 group-last:[clip-path:polygon(0_0,100%_0,100%_100%,50%_calc(100%-14px),0_100%)] ${satin}`} />
+          <Mark Marker={Marker} className="absolute top-1 left-0" />
+          <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}
     </ol>

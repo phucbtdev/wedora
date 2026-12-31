@@ -19,6 +19,11 @@ import { NgocTraiMarker } from "./ngoc-trai/marker";
 import { NgocTraiOrnament } from "./ngoc-trai/ornament";
 import { NgocTraiOpening } from "./ngoc-trai/opening";
 import { ngocTraiTheme } from "./ngoc-trai/theme";
+import { CamTuCauCover } from "./cam-tu-cau/cover";
+import { CamTuCauMarker } from "./cam-tu-cau/marker";
+import { CamTuCauOrnament } from "./cam-tu-cau/ornament";
+import { CamTuCauOpening } from "./cam-tu-cau/opening";
+import { camTuCauTheme } from "./cam-tu-cau/theme";
 import { CungDienCover } from "./cung-dien/cover";
 import { CungDienMarker } from "./cung-dien/marker";
 import { CungDienOrnament } from "./cung-dien/ornament";
@@ -299,7 +304,23 @@ const ngocTrai: InvitationTemplate = {
   share: { background: "#FFFFFF", names: "#7A5B1E", text: "#33302C" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami, ngocTrai];
+const camTuCau: InvitationTemplate = {
+  id: "cam-tu-cau",
+  name: "Cẩm Tú Cầu",
+  description: "Những khối cẩm tú cầu xanh phấn, nơ lụa satin và viền ren trắng. Hợp với tiệc sân vườn, tiệc trà sang nhẹ.",
+  style: "elegant",
+  free: false,
+  Cover: CamTuCauCover,
+  Marker: CamTuCauMarker,
+  Ornament: CamTuCauOrnament,
+  OpeningArt: CamTuCauOpening,
+  theme: camTuCauTheme,
+  music: "nang-som",
+  effect: { kind: "florets", colors: ["#8DB6E4", "#C3CAF3", "#A9D8DC", "#FFFFFF"] },
+  share: { background: "#D3E5F7", names: "#2F5687", text: "#24385C" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami, ngocTrai, camTuCau];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

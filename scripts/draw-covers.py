@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu, ba mẫu châu Mỹ và Ngọc Trai vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu, ba mẫu châu Mỹ Ngọc Trai và Cẩm Tú Cầu vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới, `wall.svg` là viên gạch lặp lại.
@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 import america_scenes as us
+import hydrangea_scenes as hy
 import pearl_scenes as pe
 from drawing import bougainvillea, circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, tile, wave
 from europe_scenes import BLUES, CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, LEAD, PALE, burst, chandelier, eiffel, gilt_oval, glass_border, glass_window, lancet, rays, rose_swag, rose_window
@@ -132,3 +133,9 @@ save("ngoc-trai/frame", 390, 700, [f'<defs>{pe.DEFS}</defs>', *paper[:1], pe.bra
 save("ngoc-trai/art", 390, 700, [f'<defs>{pe.DEFS}{shade("wall", "#FFFFFF", "#E7E2DB")}</defs>', rect(0, 0, 390, 700, "url(#wall)"), *[circle(195, 214, r, "#6F675B", 'opacity=".05"') + circle(195, 211, r, c) for r, c in ((178, "#FAF8F5"), (150, "#F3F0EC"))], circle(195, 211, 163, "none", 'stroke="url(#gold)" stroke-width="2.4"'),
     pe.branch(120, 190, 150, -34, 6), pe.branch(270, 170, 150, 30, 6), pe.branch(110, 300, 130, -84), pe.branch(290, 280, 130, 82), pe.gold_branch(196, 130, 104, 2), pe.gold_branch(80, 260, 92, -58), pe.gold_branch(318, 240, 92, 54), pe.gold_branch(300, 330, 90, 118),
     pe.peony(262, 164, 62, 24), pe.peony(118, 190, 54, 40), pe.peony(190, 256, 98, 8), pe.peony(294, 300, 52, 15), pe.peony(92, 312, 48, 5), pe.pearls(pe.swag(34, 170, 150, 372, 26, 15), 4.6), pe.pearls(pe.swag(240, 372, 372, 214, 34, 13), 4.6), *paper])
+
+# Cẩm Tú Cầu: hoa tràn lên từ mép dưới, tên ở nửa trên. `frame` là khung ren cho ảnh cưới, hoa thu về hai góc dưới.
+hang = [hy.sprig(-8, 40, 150, 122), hy.sprig(30, -14, 130, 158), hy.sprig(398, 40, 150, -122), hy.sprig(360, -14, 130, -158)]
+ground = [f'<defs>{hy.DEFS}{shade("air", "#D3E5F7", "#F6FAFE")}</defs>', rect(0, 0, 390, 700, "url(#air)")]
+save("cam-tu-cau/art", 390, 700, [*ground, circle(195, 214, 210, "url(#shine)"), *hang, hy.garden(424), hy.use("bow", 195, 456, 1.06)])
+save("cam-tu-cau/frame", 390, 700, [f"<defs>{hy.DEFS}</defs>", *hang, hy.lace(48, 294, 294, 368, 34), hy.leaves(40, 640, 84, (-40, 10, 60)), hy.leaves(350, 640, 84, (40, -10, -60), "mint"), hy.bloom("lilac", 20, 594, 44, 20), hy.bloom("blue", 48, 658, 58), hy.bloom("pale", 126, 684, 36, 40), hy.bloom("pale", 372, 590, 42, 10), hy.bloom("blue", 344, 656, 58, 50), hy.bloom("lilac", 268, 686, 34), hy.use("bow", 195, 292, .72)])

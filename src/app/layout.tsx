@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Chonburi, Cormorant_Garamond, Dancing_Script, Great_Vibes, Grenze_Gotisch, Josefin_Sans, Lora, Pacifico, Philosopher, Playfair_Display, Prata, Sansita_Swashed, Yeseva_One } from "next/font/google";
+import { Be_Vietnam_Pro, Chonburi, Cormorant_Garamond, Dancing_Script, Great_Vibes, Grenze_Gotisch, Josefin_Sans, Lora, Pacifico, Philosopher, Playfair_Display, Prata, Sansita_Swashed, Style_Script, Yeseva_One } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -16,6 +16,7 @@ const josefin = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: "600", 
 const chonburi = Chonburi({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-chonburi-display", preload: false });
 const pacifico = Pacifico({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-pacifico-script", preload: false });
 const prata = Prata({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-prata-serif", preload: false });
+const styleScript = Style_Script({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-style-script-face", preload: false });
 const sansita = Sansita_Swashed({ subsets: ["latin", "vietnamese"], weight: "600", variable: "--font-sansita-swashed", preload: false });
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${grenze.variable} ${josefin.variable} ${chonburi.variable} ${pacifico.variable} ${prata.variable} ${sansita.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${grenze.variable} ${josefin.variable} ${chonburi.variable} ${pacifico.variable} ${prata.variable} ${styleScript.variable} ${sansita.variable}`}>
       <body>{children}</body>
     </html>
   );
