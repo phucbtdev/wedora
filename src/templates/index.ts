@@ -14,6 +14,11 @@ import { ThienNgaMarker } from "./thien-nga/marker";
 import { ThienNgaOrnament } from "./thien-nga/ornament";
 import { ThienNgaOpening } from "./thien-nga/opening";
 import { thienNgaTheme } from "./thien-nga/theme";
+import { TrauCauCover } from "./trau-cau/cover";
+import { TrauCauMarker } from "./trau-cau/marker";
+import { TrauCauOrnament } from "./trau-cau/ornament";
+import { TrauCauOpening } from "./trau-cau/opening";
+import { trauCauTheme } from "./trau-cau/theme";
 import { AnhDaoCover } from "./anh-dao/cover";
 import { AnhDaoMarker } from "./anh-dao/marker";
 import { AnhDaoOrnament } from "./anh-dao/ornament";
@@ -257,7 +262,23 @@ const thienNga: InvitationTemplate = {
   share: { background: "#F7F8FA", names: "#1D2B53", text: "#1D2B53" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga];
+const trauCau: InvitationTemplate = {
+  id: "trau-cau",
+  name: "Trầu Cau",
+  description: "Buồng cau, lá trầu trước mặt trống đồng thếp vàng, trên nền giấy dó. Hợp với lễ ăn hỏi, lễ cưới theo nếp Việt.",
+  style: "traditional",
+  free: false,
+  Cover: TrauCauCover,
+  Marker: TrauCauMarker,
+  Ornament: TrauCauOrnament,
+  OpeningArt: TrauCauOpening,
+  theme: trauCauTheme,
+  music: "tram-nam",
+  effect: { kind: "birds", colors: ["#C39A4A", "#D9B565", "#B8862F"] },
+  share: { background: "#FBF5E8", names: "#A8281C", text: "#3A1A14" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

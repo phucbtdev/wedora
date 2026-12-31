@@ -1,10 +1,11 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào và Thiên Nga vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga và Trầu Cau vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới.
 """
 from pathlib import Path
 
+import betel_scenes as be
 import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
@@ -98,3 +99,9 @@ save("anh-dao/lake", 390, 700, [f'<defs>{shade("sky", "#F7C6D1", "#FFF1F0")}<lin
 # Thiên Nga: gia huy giữa khoảng trắng. `frame` là khung vàng quanh ảnh cưới, gia huy thu nhỏ nằm đè mép dưới của ảnh.
 save("thien-nga/art", 390, 700, [f'<defs>{sw.DEFS}{glow("light", "#FFFFFF", 1)}</defs>', rect(0, 0, 390, 700, "#F1F3F6"), circle(195, 250, 330, "url(#light)"), sw.border(14), sw.crest(195, 220, 1.0)])
 save("thien-nga/frame", 390, 700, [f'<defs>{sw.DEFS}</defs>', path("M0 0H390V700H0ZM34 34V404H356V34Z", "#FBFBFD", extra='fill-rule="evenodd"'), sw.border(14), path("M34 34H356V404H34Z", stroke="url(#foil)", width=3), path("M34 34H356V404H34Z", stroke=sw.GOLD_DEEP, width=.6), sw.badge(195, 404, .66)])
+
+# Trầu Cau: nửa mặt trống đồng ở đỉnh bìa, buồng cau treo phía trước. `frame` là vòm quanh ảnh cưới, trầu cau thu về hai góc trên.
+arch = "M52 424V206A143 143 0 0 1 338 206V424Z"
+save("trau-cau/art", 390, 700, [f'<defs>{be.DEFS}{glow("light", "#FFFFFF", .9)}</defs>', be.drum(195, 40, 262, width=1.8), circle(195, 150, 150, "url(#light)"), be.spray(195, 66, 1.12, (-112, 112, -76, 76, -40, 40)), be.bunch(195, 74, 1.1)])
+save("trau-cau/frame", 390, 700, [f'<defs>{be.DEFS}</defs>', path(f"M0 0H390V446H0Z{arch}", be.PAPER, extra='fill-rule="evenodd"'), f'<clipPath id="out"><path d="M0 0H390V446H0Z{arch}" clip-rule="evenodd"/></clipPath><g clip-path="url(#out)" opacity=".75">{be.drum(195, 206, 262, width=1.8)}</g>', path(arch, stroke=be.SON, width=9), path(arch, stroke="url(#gilt)", width=3), *[group([be.spray(0, -20, .62, (-70, 70, -28, 28)), be.bunch(0, 0, .62, (1, 3, 4, 4, 3, 1), False)], x, 34) for x in (48, 342)]])
+save("trau-cau/drum", 400, 400, [f'<defs>{be.DRUM_DEFS}</defs>', be.drum(200, 200, 197, width=1.8)])

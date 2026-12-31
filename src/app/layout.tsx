@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Charm, Cormorant_Garamond, Dancing_Script, Great_Vibes, Josefin_Sans, Lora, Pinyon_Script, Playfair_Display, Prata, Style_Script, Yeseva_One } from "next/font/google";
+import { Be_Vietnam_Pro, Charm, Cormorant_Garamond, Cormorant_Upright, Dancing_Script, Great_Vibes, Josefin_Sans, Lora, Pinyon_Script, Playfair_Display, Prata, Style_Script, Yeseva_One } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -14,6 +14,7 @@ const josefin = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: "600", 
 const prata = Prata({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-prata-serif", preload: false });
 const styleScript = Style_Script({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-style-script-face", preload: false });
 const pinyon = Pinyon_Script({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-pinyon-script", preload: false });
+const upright = Cormorant_Upright({ subsets: ["latin", "vietnamese"], weight: "600", variable: "--font-cormorant-upright", preload: false });
 const charm = Charm({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-charm-brush", preload: false });
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${pinyon.variable} ${charm.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${pinyon.variable} ${upright.variable} ${charm.variable}`}>
       <body>{children}</body>
     </html>
   );

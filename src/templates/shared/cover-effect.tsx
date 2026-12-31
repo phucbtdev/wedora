@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá, chim Lạc. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil" | "birds"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
@@ -23,9 +23,13 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   florets: (i) => (i % 3 ? <Svg size={20 + (i % 4) * 5} className={spin}>{[0, 90, 180, 270].map((t) => <path key={t} d="M20 20C6 17 5 3 13 1C17 0 19 1 20 2C21 1 23 0 27 1C35 3 34 17 20 20Z" fill="currentColor" stroke="#5F86BD" strokeOpacity="0.6" strokeWidth="1" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3.4" fill="#FFFFFF" /></Svg> : <Svg size={38} className={spin}><path d="M8 3C26 7 28 13 16 18C4 23 8 30 30 37" fill="none" stroke="#5F86BD" strokeOpacity="0.5" strokeWidth="6.6" /><path d="M8 3C26 7 28 13 16 18C4 23 8 30 30 37" fill="none" stroke="#DCEBFA" strokeWidth="5" /></Svg>),
   sakura: (i) => (i % 3 ? <Svg size={15 + (i % 4) * 4} className={spin}><path d="M20 38C4 28 4 10 15 3L20 10L25 3C36 10 36 28 20 38Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="1.2" /></Svg> : <Svg size={24 + (i % 4) * 4} className={spin}>{[0, 72, 144, 216, 288].map((t) => <path key={t} d="M20 20C10 16 7 6 13 1C15 0 17 0 18.500 1.500L20 3.500L21.500 1.500C23 0 25 0 27 1C33 6 30 16 20 20Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="0.8" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3.6" fill="#A63D62" /></Svg>),
   foil: (i) => <Svg size={9 + (i % 5) * 4} className={spin}><path d={flakes[i % 3]} fill="currentColor" /><path d={flakes[(i + 1) % 3]} fill="#FFF6D6" fillOpacity="0.75" transform="translate(9 9) scale(0.5)" /></Svg>,
+  birds: (i) => <svg width={44 + (i % 3) * 12} viewBox="-48 -28 96 54" className="block"><path d="M46 -1L20 -5C14 -10 6 -9 2 -5L-8 -4C-14 -14 -22 -22 -34 -26C-30 -16 -26 -10 -20 -4L-46 -2L-24 2L-44 8L-18 5C-22 12 -24 18 -34 24C-20 22 -12 14 -6 6L8 5C14 5 18 2 21 0ZM10 -8C4 -14 -4 -16 -12 -15C-6 -12 -2 -9 2 -6Z" fill="currentColor" /></svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall", birds: "animate-effect-glide" };
+
+/** Bay ngang màn hình, thay vì rơi xuống hay bay lên. */
+const crossing = (kind: Kind) => kind === "butterflies" || kind === "birds";
 
 const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
 const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";
@@ -40,10 +44,10 @@ export function CoverEffect({ kind, colors }: CoverEffectStyle) {
     <>
       <div aria-hidden="true" className={`${layer} z-[1]`}>
         <div data-cover-effect={kind} className={screen}>
-          {Array.from({ length: kind === "butterflies" ? 9 : 18 }, (_, i) => {
+          {Array.from({ length: crossing(kind) ? 9 : 18 }, (_, i) => {
             // Vị trí tính theo số thứ tự, không ngẫu nhiên, để máy chủ và trình duyệt vẽ giống nhau.
             const duration = 10 + ((i * 5) % 7);
-            const flying = kind === "butterflies";
+            const flying = crossing(kind);
             // Pháo hoa nở tại chỗ, nên cần cả vị trí dọc.
             const still = kind === "fireworks";
             const style = { [flying ? "top" : "left"]: flying ? `${(i * 31 + 6) % 78}%` : `${(i * 37 + 3) % 96}%`, ...(still && { top: `${(i * 23 + 4) % 84}%` }), color: colors[i % colors.length], animationDuration: `${duration}s`, animationDelay: `${((i * 13) % 18) * 0.6}s`, "--sway": `${((i * 29) % 110) - 55}px` } as CSSProperties;
@@ -56,7 +60,7 @@ export function CoverEffect({ kind, colors }: CoverEffectStyle) {
           {Array.from({ length: 8 }, (_, i) => {
             const still = kind === "fireworks";
             const style = { [i % 2 ? "right" : "left"]: still ? "-22px" : `${((i * 3) % 5) - 3}%`, ...(still && { top: `${(i * 37 + 8) % 88}%` }), color: colors[i % colors.length], animationDuration: `${12 + ((i * 5) % 7)}s`, animationDelay: `${i * 1.7}s`, "--sway": `${(i % 2 ? -1 : 1) * 10}px` } as CSSProperties;
-            return <span key={i} className={`absolute opacity-0 ${still ? "" : "inset-y-0"} ${kind === "butterflies" ? "animate-effect-rise" : paths[kind]}`} style={style}>{shapes[kind](0)}</span>;
+            return <span key={i} className={`absolute opacity-0 ${still ? "" : "inset-y-0"} ${crossing(kind) ? "animate-effect-rise" : paths[kind]}`} style={style}>{kind === "birds" ? <span className="block -rotate-75">{shapes.birds(0)}</span> : shapes[kind](0)}</span>;
           })}
         </div>
       </div>

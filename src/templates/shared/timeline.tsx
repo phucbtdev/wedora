@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -228,6 +228,27 @@ function Chapters({ items, theme, onAlt, edit }: StoryProps) {
             <span className={`font-serif text-[26px] leading-none tracking-widest ${onAlt ? theme.altAccent : theme.accent}`}>{roman[i] ?? i + 1}</span>
           </div>
           <div className="reveal mx-auto max-w-[320px]"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Những tấm thẻ gỗ treo nối nhau bằng hai sợi chỉ, tấm cuối có tua. */
+function HangingTags({ items, theme, onAlt, edit }: StoryProps) {
+  const cord = `border-l-2 ${theme.timeline.line}`;
+  return (
+    <ol className="mx-auto max-w-[330px] text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group">
+          <div aria-hidden="true" className="flex h-9 justify-between px-[22%]"><span className={cord} /><span className={cord} /></div>
+          <div className={`rounded-[26px] border-2 px-5 py-5 ${theme.line} ${onAlt ? theme.page : theme.alt}`}>
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+          <svg aria-hidden="true" width="30" height="74" viewBox="0 0 30 74" fill="none" className={`mx-auto hidden group-last:block ${onAlt ? theme.altAccent : theme.accent}`}>
+            <path d="M15 0V12M15 12L23 20L15 28L7 20ZM15 28V34M9 40V70M13 40V74M17 40V74M21 40V70" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path d="M8 34H22V41H8Z" fill="currentColor" />
+          </svg>
         </li>
       ))}
     </ol>
