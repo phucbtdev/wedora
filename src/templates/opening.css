@@ -39,6 +39,10 @@
     .opening-drape-left { animation: opening-drape-left 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-drape-right { animation: opening-drape-right 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-through { animation: opening-through 1.4s cubic-bezier(0.7, 0, 0.6, 1) 0.1s both; }
+    .opening-clap { animation: opening-clap 0.32s cubic-bezier(0.5, 0, 1, 0.6) both; }
+    .opening-reel { animation: opening-reel 0.75s cubic-bezier(0.3, 0, 0.3, 1) var(--wait) both; }
+    .opening-iris { animation: opening-iris 0.55s ease-in 0.95s both; }
+    .opening-roll { animation: opening-roll 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
@@ -57,5 +61,9 @@
 @keyframes opening-drape-left { to { transform: translateX(-12%) scaleX(0.08); } }
 @keyframes opening-drape-right { to { transform: translateX(12%) scaleX(0.08); } }
 @keyframes opening-through { 55% { opacity: 1; } to { opacity: 0; transform: scale(9) rotate(35deg); } }
+@keyframes opening-clap { 80%, 100% { transform: rotate(9deg) translateY(12%); } }
+@keyframes opening-reel { to { transform: translateY(-75%); } }
+@keyframes opening-iris { from { clip-path: circle(120% at 50% 24vh); } to { clip-path: circle(0 at 50% 24vh); } }
+@keyframes opening-roll { to { transform: scaleY(0); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
 @keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

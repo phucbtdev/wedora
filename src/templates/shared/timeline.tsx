@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -175,6 +175,57 @@ function Staircase({ items, theme, Marker, onAlt, edit }: StoryProps) {
           <div className={`relative border-y-2 border-r-2 border-l-[10px] border-l-current px-5 py-5 ${theme.timeline.line} ${onAlt ? theme.page : theme.alt}`}>
             <span aria-hidden="true" className={`absolute inset-y-0 left-1.5 border-l-2 ${theme.timeline.line}`} />
             <Mark Marker={Marker} className="float-right -mt-1 ml-3" />
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const perforations = "absolute inset-y-0 w-2.5 bg-[repeating-linear-gradient(currentColor_0_12px,transparent_12px_24px)]";
+
+/** Một cuộn phim chạy dọc: mỗi mốc là một khung hình, có số khung. */
+function FilmStrip({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="relative flex flex-col gap-2.5 bg-[#16171D] px-7 py-3 text-white wrap-break-word">
+      <span aria-hidden="true" className={`${perforations} left-2`} /><span aria-hidden="true" className={`${perforations} right-2`} />
+      {items.map((s, i) => (
+        <li key={s.id} className={`px-5 py-5 ${onAlt ? theme.page : theme.alt}`}>
+          <div aria-hidden="true" className="mb-3 flex items-center justify-between"><Mark Marker={Marker} className="" /><span className={`text-2xl ${theme.heading}`}>{i + 1}</span></div>
+          <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Biển hiệu neon gắn trên một cột đèn ở giữa, hình đánh dấu nằm ở góc biển. */
+function NeonSigns({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="relative flex flex-col gap-9 wrap-break-word">
+      <span aria-hidden="true" className={`absolute inset-y-4 left-1/2 border-l-4 border-dotted ${theme.timeline.line}`} />
+      {items.map((s, i) => (
+        <li key={s.id} className={`reveal relative ${onAlt ? theme.accent : theme.altAccent}`}>
+          <div className={`relative border-[3px] border-current shadow-[0_0_18px_currentColor] ${i % 2 ? "ml-6 rounded-[8px_48px_8px_48px]" : "mr-6 rounded-[48px_8px_48px_8px]"}`}>
+            <div className={`rounded-[inherit] px-8 py-6 ${onAlt ? theme.page : theme.alt}`}><Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} /></div>
+            <Mark Marker={Marker} className={`absolute -top-4 ${i % 2 ? "-left-4" : "-right-4"}`} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Quầy hàng ven biển: mỗi mốc nằm dưới một mái hiên sọc. */
+function Awnings({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-8 text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="reveal">
+          <span aria-hidden="true" className={`-mx-2 block h-11 bg-[repeating-linear-gradient(90deg,currentColor_0_24px,#FFFFFF_24px_48px)] [mask:radial-gradient(circle_12px_at_12px_calc(100%-12px),#000_98%,#0000)_0_0/24px_100%_repeat-x,linear-gradient(#000,#000)_0_0/100%_calc(100%-12px)_no-repeat] ${onAlt ? theme.altAccent : theme.accent}`} />
+          <div className={`rounded-b-[32px] px-6 pt-5 pb-7 ${onAlt ? theme.page : theme.alt}`}>
+            <Mark Marker={Marker} className="mx-auto mb-2" />
             <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
           </div>
         </li>

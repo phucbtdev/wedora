@@ -7,6 +7,7 @@ import math
 import random
 from pathlib import Path
 
+from america_scenes import america_scenes
 from drawing import H, W, circle, double_joy, ellipse, flower, glow, group, leaf, n, path, rect, rose, shade
 from europe_scenes import europe_scenes
 from sample_scenes import more_scenes
@@ -259,7 +260,7 @@ def vuon_som_3():
     ]
 
 
-SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(song_hy_couple, evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple)}
+SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(song_hy_couple, evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple), **america_scenes(evening_couple, garden_couple)}
 
 for name, scenes in SCENES.items():
     for i, scene in enumerate(scenes, 1):

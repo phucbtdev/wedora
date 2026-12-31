@@ -1,12 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves" | "feathers" | "glass" | "fireworks"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa, sao vàng, chất bài, bóng bay. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves" | "feathers" | "glass" | "fireworks" | "stars" | "suits" | "balloons"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
 const petal = "M20 20C6 14 9 2 20 1C31 2 34 14 20 20Z";
 const shards = ["M20 2L33 18L22 38L7 20Z", "M8 6L34 12L18 37Z", "M12 4H30L36 22L20 37L5 24Z"];
+const suits = ["M20 37C2 24 4 6 12 5C16.5 4.6 19 8 20 11C21 8 23.5 4.6 28 5C36 6 38 24 20 37Z", "M20 2L34 20L20 38L6 20Z", "M20 2C34 13 38 27 28 28C24 28.4 21.5 26 20 23C18.5 26 16 28.4 12 28C2 27 6 13 20 2ZM20 23V37M14 37H26"];
 const star = "M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z";
 
 const Svg = ({ size, className = "", children }: { size: number; className?: string; children: ReactNode }) => <svg width={size} height={size} viewBox="0 0 40 40" className={`block ${className}`}>{children}</svg>;
@@ -22,9 +23,12 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   feathers: (i) => <Svg size={30 + (i % 3) * 8} className={spin}><path d="M35 3C20 3 8 12 7 29C20 30 32 21 35 3Z" fill="currentColor" /><path d="M31 8C22 16 12 24 3 38M24 14L15 13M19 19L9 20M27 11L27 20M20 18L20 26" stroke="#94702B" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" fill="none" /></Svg>,
   glass: (i) => <Svg size={20 + (i % 3) * 6} className={spin}><path d={shards[i % 3]} fill="currentColor" stroke="#0B0B20" strokeWidth="2.4" strokeLinejoin="round" /><path d="M16 12L13 20" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="2.4" strokeLinecap="round" /></Svg>,
   fireworks: (i) => <Svg size={58 + (i % 3) * 28}>{Array.from({ length: 12 }, (_, k) => <path key={k} d={k % 2 ? "M20 13V7" : "M20 12V2"} stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" transform={`rotate(${k * 30} 20 20)`} />)}</Svg>,
+  stars: (i) => <Svg size={18 + (i % 4) * 6} className={spin}><path d="M20 2L25 15H38L27.5 23L31.5 36L20 28L8.5 36L12.5 23L2 15H15Z" fill="currentColor" /><path d="M20 2V21L2 15H15ZM38 15L20 21L31.5 36L27.5 23ZM8.5 36L20 21V28Z" fill="#6E4A0C" fillOpacity="0.28" /></Svg>,
+  suits: (i) => <Svg size={24 + (i % 3) * 6} className="overflow-visible"><path d={suits[i % 3]} fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="8" strokeLinejoin="round" /><path d={suits[i % 3]} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /></Svg>,
+  balloons: (i) => <svg width={30 + (i % 3) * 8} height={(30 + (i % 3) * 8) * 2} viewBox="0 0 40 80" className="block"><path d="M20 38C16 50 25 58 20 78" fill="none" stroke="#B01E5C" strokeOpacity="0.6" strokeWidth="1.4" /><path d="M20 38C2 25 3 5 13 4C17 4 19 7 20 10C21 7 23 4 27 4C37 5 38 25 20 38Z" fill="currentColor" /><path d="M9 14C9 10 11 8 14 8" fill="none" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="2.6" strokeLinecap="round" /></svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", glass: "animate-effect-fall", fireworks: "animate-effect-burst" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", glass: "animate-effect-fall", fireworks: "animate-effect-burst", stars: "animate-effect-fall", suits: "animate-effect-rise", balloons: "animate-effect-rise" };
 
 const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
 const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";

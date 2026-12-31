@@ -23,8 +23,8 @@ async function publish() {
   return slug;
 }
 
-test("mỗi mẫu: chưa mở thì không cuộn được; bấm thì mở, có nhạc, cuộn được", async ({ page }) => {
-  for (const id of templateIds) {
+for (const id of templateIds) {
+  test(`mẫu ${id}: chưa mở thì không cuộn được; bấm thì mở, có nhạc, cuộn được`, async ({ page }) => {
     await page.goto(`/mau-thiep/${id}`);
     await expect(openButton(page)).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("heading", { name: "Lễ và tiệc" })).toBeHidden();
@@ -35,8 +35,8 @@ test("mỗi mẫu: chưa mở thì không cuộn được; bấm thì mở, có 
     await expect(page.locator("[data-opening]")).toBeHidden();
     await expect(page.getByRole("heading", { name: "Lễ và tiệc" })).toBeVisible();
     expect(await scroll(page), id).toBeGreaterThan(300);
-  }
-});
+  });
+}
 
 test("mở được bằng bàn phím; giảm chuyển động hoặc không có JavaScript thì thấy thiệp ngay", async ({ page, browser, baseURL }) => {
   await page.goto("/mau-thiep/song-hy");

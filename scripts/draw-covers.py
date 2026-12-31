@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng và ba mẫu châu Âu vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu và ba mẫu châu Mỹ vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới, `wall.svg` là viên gạch lặp lại.
@@ -6,6 +6,7 @@ Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 import math
 from pathlib import Path
 
+import america_scenes as us
 from drawing import bougainvillea, circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, tile, wave
 from europe_scenes import BLUES, CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, LEAD, PALE, burst, chandelier, eiffel, gilt_oval, glass_border, glass_window, lancet, rays, rose_swag, rose_window
 from sample_scenes import BRICK, FUCHSIA, GREENS, INK, OCHRE, PAPER, PINK, SEA, SEA_LIGHT, SEA_MID, SHELL, TEAL, TEAL_DEEP, cluster, lotus
@@ -89,3 +90,35 @@ save("kinh-mau/art", 390, 700, [f'<defs>{glow("halo", "#7FA8FF", .55)}</defs>', 
 save("dem-paris/art", 390, 400, [f'<defs>{DECO_SHADE}</defs>', eiffel(195, 396, 390), burst(72, 104, 40, GILT), burst(322, 82, 48, "#F3E7CC"), burst(306, 206, 24, GILT), burst(90, 214, 26, "#F3E7CC")])
 save("dem-paris/frame", 390, 700, [f'<defs>{DECO_SHADE}</defs>', rays(195, 520, 640, 180, 360, 26, GILT, .13),
     *[path(f"M{i} {i + s}H{i + s}V{i}H{390 - i - s}V{i + s}H{390 - i}V{700 - i - s}H{390 - i - s}V{700 - i}H{i + s}V{700 - i - s}H{i}Z", stroke=c, width=w) for i, s, c, w in ((10, 16, "url(#gilt)", 3), (17, 16, "#8F6C2E", 1.5))]])
+
+
+# Hollywood: màn ảnh giữa hai cánh màn nhung (ảnh cưới thay cho ngôi sao), bảng đèn ghi tên, thảm đỏ ở chân.
+save("hollywood/art", 390, 700, [f'<defs>{us.STAR_SHADE}{glow("spot", "#FFFFFF", .95)}</defs>', rect(0, 0, 390, 700, us.INK), rect(40, 40, 310, 330, "#F4F5F8"), '<clipPath id="screen"><rect x="40" y="40" width="310" height="330"/></clipPath><g clip-path="url(#screen)">', rays(195, 212, 260, 0, 360, 20, us.SILVER, .7), "</g>", circle(195, 212, 130, "url(#spot)"), us.star(195, 218, 112),
+    *[us.star(x, y, r, us.GOLD, False, t) for x, y, r, t in [(86, 104, 13, -10), (304, 104, 13, 10), (82, 316, 10, 0), (308, 316, 10, 0)]]])
+save("hollywood/curtain", 390, 700, [f'<defs>{us.STAR_SHADE}</defs>', us.curtain(0, 62, 400, 34), us.curtain(390, 62, 400, 34, True), us.valance(390, 84, 4),
+    rect(0, 560, 390, 140, "#0E0F14"), path("M120 600H270L352 700H38Z", us.CARPET), path("M126 600L46 700M264 600L344 700", stroke=us.GOLD, width=3), us.rope(34, 632, 92, 612, 26), us.rope(356, 632, 298, 612, 26), *[us.stanchion(x, y, .5) for x, y in [(34, 692), (92, 668), (356, 692), (298, 668)]],
+    path("M18 366H372L384 604H6Z", us.CARPET, us.GOLD, 4), rect(36, 388, 318, 194, "#FFFDF6"), us.bulbs(25, 377, 340, 216, 22, 4)])
+
+
+# Las Vegas: trái tim neon trên đại lộ đêm. `frame` có tim nhỏ hơn và phố thấp hơn, để tên nằm dưới ảnh cưới.
+def vegas(y, size, ground, scale, photo):
+    return [f'<defs>{glow("haze", us.PINK, .5)}</defs>', *[circle((i * 137 + 20) % 390, (i * 71 + 12) % 420, 1 + i % 3 * .5, "#FFFFFF", 'opacity=".75"') for i in range(34) if not photo or (i * 71 + 12) % 420 > 325], "" if photo else circle(195, y, 230, "url(#haze)"),
+        us.strip(ground, scale, 390), rect(0, ground, 390, 700 - ground, "#12062A"), *[path(f"M{x} {ground + 2}L{n(195 + (x - 195) * 1.8)} 700", stroke=c, width=4, extra='opacity=".45"') for x, c in zip(range(15, 390, 60), (us.PINK, us.CYAN, us.LEMON) * 3)],
+        us.neon_heart(195, y, size, fill="none" if photo else "#1C0B3A", width=6), us.neon_heart(195, y, size * (1.1 if photo else .92), us.CYAN, width=2.6)]
+
+
+save("las-vegas/art", 390, 700, vegas(236, 1.82, 664, .52, False))
+save("las-vegas/frame", 390, 700, vegas(178, 1.5, 686, .42, True))
+(ROOT / "las-vegas/heart.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="194" height="174" viewBox="-97 -84 194 174" preserveAspectRatio="none"><path d="{us.HEART}"/></svg>\n')
+
+
+# Miami: mái hiên sọc, đôi hồng hạc trước mặt trời, nhãn trắng ghi tên trên mặt nước. `frame` không có hồng hạc.
+def miami(photo):
+    birds = [] if photo else [circle(195, 232, 142, "#FFFFFF"), circle(195, 232, 130, us.SUNNY)]
+    front = [] if photo else [group([path(us.HEART, us.HOT)], 195, 128, .2), us.flamingo(105, 306, .76), us.flamingo(285, 306, .76, -1)]
+    return [*birds, *[us.fan_palm(x, y, r, t, c) for x, y, r, t, c in [(-6, 330, 150, 44, "#28A088"), (396, 330, 150, -44, "#28A088"), (-4, 408, 150, 66, us.PALM), (394, 408, 150, -66, us.PALM), (-8, 120, 104, 118, us.PALM), (398, 120, 104, -118, us.PALM)]],
+        us.pool(436, width=390, bottom=700), *front, *[us.hibiscus(x, y, r, c, x) for x, y, r, c in [(28, 446, 34, us.HOT), (362, 446, 34, us.HOT), (24, 674, 30, us.CORAL), (366, 674, 30, us.CORAL)]], us.awning(390, 58, 13)]
+
+
+save("miami/art", 390, 700, miami(False))
+save("miami/frame", 390, 700, miami(True))

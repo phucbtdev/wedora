@@ -1,4 +1,19 @@
 import type { ComponentType } from "react";
+import { HollywoodCover } from "./hollywood/cover";
+import { HollywoodMarker } from "./hollywood/marker";
+import { HollywoodOrnament } from "./hollywood/ornament";
+import { HollywoodOpening } from "./hollywood/opening";
+import { hollywoodTheme } from "./hollywood/theme";
+import { LasVegasCover } from "./las-vegas/cover";
+import { LasVegasMarker } from "./las-vegas/marker";
+import { LasVegasOrnament } from "./las-vegas/ornament";
+import { LasVegasOpening } from "./las-vegas/opening";
+import { lasVegasTheme } from "./las-vegas/theme";
+import { MiamiCover } from "./miami/cover";
+import { MiamiMarker } from "./miami/marker";
+import { MiamiOrnament } from "./miami/ornament";
+import { MiamiOpening } from "./miami/opening";
+import { miamiTheme } from "./miami/theme";
 import { CungDienCover } from "./cung-dien/cover";
 import { CungDienMarker } from "./cung-dien/marker";
 import { CungDienOrnament } from "./cung-dien/ornament";
@@ -204,7 +219,52 @@ export const demParis: InvitationTemplate = {
   share: { background: "#14130F", names: "#E6C67F", text: "#F3E7CC" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis];
+export const hollywood: InvitationTemplate = {
+  id: "hollywood",
+  name: "Hollywood",
+  description: "Màn nhung, bảng đèn rạp hát và thảm đỏ như đêm công chiếu phim. Hợp với tiệc lớn, có sân khấu.",
+  free: false,
+  Cover: HollywoodCover,
+  Marker: HollywoodMarker,
+  Ornament: HollywoodOrnament,
+  OpeningArt: HollywoodOpening,
+  theme: hollywoodTheme,
+  music: "dem-tiec",
+  effect: { kind: "stars", colors: ["#E2AE45", "#FFD98A", "#C9952F"] },
+  share: { background: "#8E0E22", names: "#FFE2A0", text: "#FFF6E4" },
+};
+
+export const lasVegas: InvitationTemplate = {
+  id: "las-vegas",
+  name: "Las Vegas",
+  description: "Trái tim neon rực sáng trên đại lộ về đêm. Hợp với tiệc tối sôi động.",
+  free: false,
+  Cover: LasVegasCover,
+  Marker: LasVegasMarker,
+  Ornament: LasVegasOrnament,
+  OpeningArt: LasVegasOpening,
+  theme: lasVegasTheme,
+  music: "dem-tiec",
+  effect: { kind: "suits", colors: ["#FF4FA8", "#4FE8FF", "#FFD84F"] },
+  share: { background: "#1C0B3A", names: "#FF8AC6", text: "#8FF3FF" },
+};
+
+export const miami: InvitationTemplate = {
+  id: "miami",
+  name: "Miami",
+  description: "Đôi hồng hạc, mái hiên sọc và lá cọ trong tông hồng phấn, bạc hà. Hợp với tiệc hồ bơi, khu nghỉ dưỡng.",
+  free: false,
+  Cover: MiamiCover,
+  Marker: MiamiMarker,
+  Ornament: MiamiOrnament,
+  OpeningArt: MiamiOpening,
+  theme: miamiTheme,
+  music: "nang-som",
+  effect: { kind: "balloons", colors: ["#E8457E", "#FF8FA3", "#FFC04D"] },
+  share: { background: "#FFDDE4", names: "#B01E5C", text: "#4A1532" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
