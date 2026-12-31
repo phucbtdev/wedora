@@ -53,6 +53,7 @@
   --font-upright: var(--font-cormorant-upright), Georgia, serif;
   --font-allura: var(--font-allura-script), cursive;
   --font-serif-display: var(--font-noto-serif-display), Georgia, serif;
+  --font-viaoda: var(--font-viaoda-libre), Georgia, serif;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;

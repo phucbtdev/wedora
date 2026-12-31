@@ -24,6 +24,11 @@ import { TuDangMarker } from "./tu-dang/marker";
 import { TuDangOrnament } from "./tu-dang/ornament";
 import { TuDangOpening } from "./tu-dang/opening";
 import { tuDangTheme } from "./tu-dang/theme";
+import { PhuongHoangCover } from "./phuong-hoang/cover";
+import { PhuongHoangMarker } from "./phuong-hoang/marker";
+import { PhuongHoangOrnament } from "./phuong-hoang/ornament";
+import { PhuongHoangOpening } from "./phuong-hoang/opening";
+import { phuongHoangTheme } from "./phuong-hoang/theme";
 import { HoDiepCover } from "./ho-diep/cover";
 import { HoDiepMarker } from "./ho-diep/marker";
 import { HoDiepOrnament } from "./ho-diep/ornament";
@@ -320,7 +325,23 @@ const hoDiep: InvitationTemplate = {
   share: { background: "#F7F6F4", names: "#2A2723", text: "#6E5119" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep];
+const phuongHoang: InvitationTemplate = {
+  id: "phuong-hoang",
+  name: "Phượng Hoàng",
+  description: "Đôi phượng thếp vàng chầu chữ hỷ trên gấm đỏ đô, hoa mẫu đơn. Hợp với lễ cưới truyền thống sang trọng.",
+  style: "traditional",
+  free: false,
+  Cover: PhuongHoangCover,
+  Marker: PhuongHoangMarker,
+  Ornament: PhuongHoangOrnament,
+  OpeningArt: PhuongHoangOpening,
+  theme: phuongHoangTheme,
+  music: "tram-nam",
+  effect: { kind: "sparkles", colors: ["#D9AE5C", "#F0D08A", "#C6973F"] },
+  share: { background: "#5C0C1A", names: "#F5D994", text: "#FBF1DD" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

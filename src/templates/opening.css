@@ -49,6 +49,7 @@
     .opening-iris { animation: opening-iris 1.15s cubic-bezier(0.6, 0, 0.7, 0.5) 0.3s both; mask-image: radial-gradient(circle at 50% 27vh, transparent var(--iris), #000 calc(var(--iris) + 1px)); }
     .opening-drum { animation: opening-drum 1.2s cubic-bezier(0.5, 0, 0.7, 0.6) both; }
     .opening-strip { animation: opening-rise 0.95s cubic-bezier(0.6, 0, 0.4, 1) var(--wait) both; }
+    .opening-slat-down { animation: opening-sink 0.95s cubic-bezier(0.6, 0, 0.4, 1) var(--wait) both; }
     .opening-split-up { animation: opening-split-up 1.25s cubic-bezier(0.6, 0, 0.4, 1) 0.1s both; }
     .opening-split-down { animation: opening-split-down 1.25s cubic-bezier(0.6, 0, 0.4, 1) 0.1s both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }

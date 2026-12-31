@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng và Hồ Điệp vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp và Phượng Hoàng vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -11,6 +11,7 @@ import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
 import orchid_scenes as orc
+import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
 from drawing import circle, double_joy, ellipse, curve, flower, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
@@ -189,3 +190,21 @@ save("trau-cau/frame", 390, 700, [f'<defs>{be.DEFS}</defs>', circle(195, 706, 32
 slope = "M0 398C90 398 150 456 250 452S350 430 390 432"
 save("tu-dang/frame", 390, 700, [light, wi.canopy(390, [(8, "long", .8), (44, "mid", .72), (84, "short", .72), (130, "short", .5), (195, "short", .36), (262, "short", .48), (306, "short", .7), (346, "mid", .74), (384, "long", .86)], .9),
     wi.stalks(range(2, 150, 13), 440, .95, 1), panel(slope, "url(#air)", ("#FFFFFF", 9), ("url(#gilt)", 2)), wi.hills(640, 390, 700), group([wi.bouquet(0, 0, .72)], 300, 440)])
+
+# Phượng Hoàng: đôi phượng chầu chữ hỷ, đuôi ôm xuống khóm mẫu đơn. Có ảnh cưới thì phượng thu nhỏ, đậu hai bên chữ hỷ ở mép ảnh.
+silk = f"<defs>{ph.DEFS}{ph.HALO}{ph.COINS}{ph.BIRDS}</defs>"
+
+
+def fret(top=14, bottom=686):
+    """Khung vàng hai nét, góc hồi văn."""
+    corner = lambda x, y, sx, sy: f'<path d="M0 46V0H46M12 46V12H34V24H24V34H12" fill="none" stroke="url(#gold2)" stroke-width="2" transform="translate({x} {y}) scale({sx} {sy})"/>'
+    return path(f"M60 {top}H330M376 {top + 46}V{bottom - 46}M330 {bottom}H60M14 {bottom - 46}V{top + 46}", stroke=ph.GOLD, width=1.6) + corner(14, top, 1, 1) + corner(376, top, -1, 1) + corner(14, bottom, 1, -1) + corner(376, bottom, -1, -1)
+
+
+peonies = ph.bouquet([(195, 366, 48, 0), (138, 386, 31, 20), (252, 386, 31, 50)], [(112, 370, .5, -64), (278, 370, .5, 64), (195, 322, .4, 0)])
+save("phuong-hoang/art", 390, 700, [silk, ph.brocade(390, 700), circle(195, 160, 230, "url(#halo)", 'opacity=".5"'), fret(), ph.pair(86, 172, .8), ph.seal(195, 136, 46), group([peonies], 0, -8)])
+save("phuong-hoang/gate", 390, 844, [silk, ph.brocade(390, 844), circle(195, 200, 250, "url(#halo)", 'opacity=".6"'), ph.pair(86, 214, .8), ph.seal(195, 178, 46), group([peonies], 0, 30)])
+ogee = "M0 446C70 446 150 442 195 392C240 442 320 446 390 446"
+bird = f'<g id="bird">{ph.phoenix(ph.TRAIL)}</g>'
+save("phuong-hoang/frame", 390, 700, [f"<defs>{ph.DEFS}{ph.HALO}{ph.COINS}{bird}<clipPath id=\"low\"><path d=\"{ogee}V700H0Z\"/></clipPath></defs>", f'<g clip-path="url(#low)">{ph.brocade(390, 700)}{fret(400)}</g>', path(ogee, stroke=ph.NIGHT, width=9), path(ogee, stroke="url(#gold)", width=5), group([path(ogee, stroke=ph.GOLD, width=1.2)], 0, 10),
+    both([ph.use("bird", 106, 420, .46), ph.bouquet([(8, 446, 30, 10), (44, 460, 18, 40)], [(30, 420, .36, 30)])]), ph.seal(195, 424, 34)])

@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -280,6 +280,23 @@ function FlowerStem({ items, theme, Marker, onAlt, edit }: StoryProps) {
           </svg>
           <span aria-hidden="true" className={`absolute top-1/2 -translate-y-1/2 [&_svg]:size-14 ${i % 2 ? "right-0" : "right-[34px]"}`}><Marker /></span>
           <Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Hai sợi tơ bện nhau dọc bên trái, mỗi mốc nằm ở chỗ hai sợi mở ra. */
+function SilkBraid({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="relative flex min-h-36 items-center py-4 pl-[84px]">
+          <svg aria-hidden="true" viewBox="0 0 64 100" preserveAspectRatio="none" fill="none" className={`absolute inset-y-0 left-0 h-full w-16 ${onAlt ? theme.altAccent : theme.accent}`}>
+            {["M32 0C32 12 4 22 4 50S32 88 32 100", "M32 0C32 12 60 22 60 50S32 88 32 100"].map((d) => <path key={d} d={d} stroke="currentColor" strokeWidth="2.500" vectorEffect="non-scaling-stroke" />)}
+          </svg>
+          <Mark Marker={Marker} className="absolute top-1/2 left-3.5 -translate-y-1/2" />
+          <div className="reveal w-full"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}
     </ol>
