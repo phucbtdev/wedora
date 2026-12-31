@@ -1,33 +1,48 @@
 import { describe, expect, it, vi } from "vitest";
-import { billingSettingsSchema, orderFiltersSchema, ordersHref } from "@/features/admin/order-filters";
+import { orderFiltersSchema, ordersHref, paymentAccountSchema } from "@/features/admin/order-filters";
+import { planConflict, planSchema } from "@/features/admin/plan-schema";
+import { sectionOf, sections } from "@/features/admin/sections";
 import { banks } from "@/features/billing/banks";
-import { amountFor, defaultOffers, formatMoney, mergeOffers, overFree, planFromSlug, planHref, planIds, plans } from "@/lib/plans";
+import { amountFor, defaultPlans, featuresOf, formatMoney, mergePlans, overPlan, planCeiling, planFor, planFromSlug, planHref, type Plan, type Plans } from "@/lib/plans";
 import { MAX_PHOTOS } from "@/lib/wedding-view";
 
 vi.mock("server-only", () => ({}));
 
+const change = (id: keyof Plans, values: Partial<Plan>): Plans => ({ ...defaultPlans, [id]: { ...defaultPlans[id], ...values } });
+
 describe("gói", () => {
   it("giá mặc định là 179.000đ và 379.000đ; đã mua Trọn vẹn thì lên Làm hộ chỉ trả phần chênh", () => {
-    expect(defaultOffers.map((o) => formatMoney(o.price))).toEqual(["179.000đ", "379.000đ"]);
-    expect(amountFor(defaultOffers, "free", "full")).toBe(179_000);
-    expect(amountFor(defaultOffers, "free", "assisted")).toBe(379_000);
-    expect(amountFor(defaultOffers, "full", "assisted")).toBe(200_000);
+    expect([defaultPlans.full, defaultPlans.assisted].map((p) => formatMoney(p.price))).toEqual(["179.000đ", "379.000đ"]);
+    expect(amountFor(defaultPlans, "free", "full")).toBe(179_000);
+    expect(amountFor(defaultPlans, "free", "assisted")).toBe(379_000);
+    expect(amountFor(defaultPlans, "full", "assisted")).toBe(200_000);
   });
   it("không bán gói đang có, gói thấp hơn, gói đang ngừng, hay khi chênh lệch không dương", () => {
-    expect([amountFor(defaultOffers, "full", "full"), amountFor(defaultOffers, "assisted", "full")]).toEqual([null, null]);
-    const offers = mergeOffers([{ plan_id: "full", price: 500_000, is_open: false }]);
-    expect(offers).toEqual([{ id: "full", price: 500_000, open: false }, defaultOffers[1]]);
-    expect(amountFor(offers, "free", "full")).toBeNull();
-    expect(amountFor(offers, "full", "assisted")).toBeNull();
-    expect(amountFor(offers, "free", "assisted")).toBe(379_000);
+    expect([amountFor(defaultPlans, "full", "full"), amountFor(defaultPlans, "assisted", "full")]).toEqual([null, null]);
+    const plans = change("full", { price: 500_000, open: false });
+    expect([amountFor(plans, "free", "full"), amountFor(plans, "full", "assisted"), amountFor(plans, "free", "assisted")]).toEqual([null, null, 379_000]);
   });
-  it("mẫu trả phí và ảnh thứ 11 mới cần gói", () => {
-    const base = { templateFree: true, templateName: "Song Hỷ", photos: 10 };
-    expect(overFree(base)).toEqual([]);
-    expect(overFree({ ...base, photos: 11 })).toEqual(["11 ảnh cưới"]);
-    expect(overFree({ templateFree: false, templateName: "Rượu Vang", photos: 12 })).toEqual(["mẫu Rượu Vang", "12 ảnh cưới"]);
+  it("chỗ quản trị chưa sửa thì lấy mặc định, kể cả dòng lưu từ trước khi có đủ cột", () => {
+    const old = { plan_id: "full", price: 200_000, is_open: false, name: null, note: null, photos: null, guests: null, months: null, perks: null };
+    expect(mergePlans([old])).toEqual(change("full", { price: 200_000, open: false }));
+    expect(mergePlans([{ ...old, name: "Vẹn toàn", photos: 30, perks: ["Quà"] }]).full).toMatchObject({ name: "Vẹn toàn", photos: 30, guests: 1000, perks: ["Quà"] });
   });
-  it("trình sửa nhận đúng mức ảnh của gói cao nhất", () => expect(Math.max(...planIds.map((p) => plans[p].photos))).toBe(MAX_PHOTOS));
+  it("nói rõ thứ vượt gói và chọn gói rẻ nhất đủ dùng", () => {
+    const usage = { templateFree: true, templateName: "Song Hỷ", photos: 10 };
+    expect(overPlan(defaultPlans.free, usage)).toEqual([]);
+    expect(overPlan(defaultPlans.free, { ...usage, photos: 11 })).toEqual(["11 ảnh cưới"]);
+    expect(overPlan(defaultPlans.free, { templateFree: false, templateName: "Rượu Vang", photos: 12 })).toEqual(["mẫu Rượu Vang", "12 ảnh cưới"]);
+    expect(overPlan(defaultPlans.full, { ...usage, templateFree: false })).toEqual([]);
+    const plans = change("full", { photos: 20 });
+    expect([planFor(plans, "free", { ...usage, photos: 15 }), planFor(plans, "free", { ...usage, photos: 30 }), planFor(plans, "assisted", { ...usage, photos: 60 })]).toEqual(["full", "assisted", null]);
+  });
+  it("quyền lợi đi theo giới hạn thật; ngừng bán Trọn vẹn thì Làm hộ tự liệt kê đủ", () => {
+    expect(featuresOf(change("full", { photos: 30, perks: ["Quà"] }), "full")).toEqual(["Tất cả các mẫu", "30 ảnh cưới", "1.000 khách có link riêng", "Tắt được dòng Tạo bằng Wedora", "Lưu thiệp 24 tháng sau ngày cưới", "Quà"]);
+    expect(featuresOf(defaultPlans, "free", ["Song Hỷ"])[0]).toBe("Mẫu Song Hỷ");
+    expect(featuresOf(change("full", { photos: 30, name: "Đủ" }), "assisted").slice(0, 2)).toEqual(["Mọi thứ của gói Đủ", "50 ảnh cưới"]);
+    expect(featuresOf(change("full", { open: false }), "assisted")[0]).toBe("Tất cả các mẫu");
+  });
+  it("trình sửa nhận đúng mức ảnh cao nhất quản trị đặt được", () => expect(planCeiling.photos).toBe(MAX_PHOTOS));
   it("đọc gói từ URL", () => {
     expect([planHref("full"), planHref("assisted", "a"), planHref()]).toEqual(["/nang-cap?goi=tron-ven", "/nang-cap?goi=lam-ho&thiep=a", "/nang-cap"]);
     expect([planFromSlug("lam-ho"), planFromSlug("free"), planFromSlug(["tron-ven"])]).toEqual(["assisted", undefined, undefined]);
@@ -48,15 +63,26 @@ describe("mã VietQR", () => {
 });
 
 describe("quản trị gói", () => {
-  const offers = [{ id: "full", price: 179_000, open: true }, { id: "assisted", price: 379_000, open: true }];
-  it("chuẩn hoá tài khoản, bỏ dấu tên; giá Làm hộ phải cao hơn", () => {
-    const ok = billingSettingsSchema.parse({ offers, account: { bin: "970436", account: "0123 456-789", holder: " Đặng  Thuỷ " } });
-    expect(ok.account).toEqual({ bin: "970436", account: "0123456789", holder: "DANG THUY" });
-    expect(billingSettingsSchema.safeParse({ offers: [offers[0], { ...offers[1], price: 179_000 }], account: null }).success).toBe(false);
-    expect(billingSettingsSchema.safeParse({ offers, account: { bin: "", account: "1", holder: "" } }).success).toBe(false);
+  it("bỏ dòng quyền lợi trống; gói miễn phí luôn 0đ và luôn mở", () => {
+    expect(planSchema.parse({ ...defaultPlans.free, name: " Cơ bản ", price: 5000, open: false, perks: ["", " A ", " "] })).toEqual({ ...defaultPlans.free, name: "Cơ bản", perks: ["A"] });
+    for (const bad of [{ photos: 51 }, { photos: 0 }, { guests: 1001 }, { price: 0 }, { name: " " }, { perks: ["x".repeat(61)] }, { perks: Array(9).fill("a") }]) expect(planSchema.safeParse({ ...defaultPlans.full, ...bad }).success, JSON.stringify(bad)).toBe(false);
+  });
+  it("gói cao phải đắt hơn, không kém gói thấp và không trùng tên", () => {
+    expect(planConflict(defaultPlans)).toBe("");
+    expect(planConflict(change("full", { price: 379_000 }))).toContain("phải cao hơn");
+    expect(planConflict(change("full", { photos: 5 }))).toContain("không được thấp hơn");
+    expect(planConflict(change("full", { name: "làm HỘ" }))).toContain("trùng tên");
+  });
+  it("chuẩn hoá tài khoản, bỏ dấu tên", () => {
+    expect(paymentAccountSchema.parse({ bin: "970436", account: "0123 456-789", holder: " Đặng  Thuỷ " })).toEqual({ bin: "970436", account: "0123456789", holder: "DANG THUY" });
+    expect(paymentAccountSchema.safeParse({ bin: "", account: "1", holder: "" }).success).toBe(false);
   });
   it("bộ lọc giữ được qua URL, giá trị lạ thì về mặc định", () => {
     expect(orderFiltersSchema.parse({ view: "x", page: "-1", q: ["a"] })).toEqual({ q: "", view: "cho-kiem-tra", page: 1 });
     expect(ordersHref({ q: "a@b", view: "da-mo", page: 2 })).toBe("/quan-tri/goi?q=a%40b&trang-thai=da-mo&trang=2");
+  });
+  it("menu quản trị có bốn mục, trang con sáng đúng mục", () => {
+    expect(sections.map((s) => s.label)).toEqual(["Tổng quan", "Khách hàng", "Gói", "Kho mẫu"]);
+    expect(["/quan-tri/tai-khoan", "/quan-tri/goi/cac-goi", "/quan-tri/nhac"].map((p) => sectionOf(p).label)).toEqual(["Khách hàng", "Gói", "Kho mẫu"]);
   });
 });

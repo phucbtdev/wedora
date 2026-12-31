@@ -17,7 +17,7 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
   const { q, status } = filters;
   return (
     <>
-      <SearchFilters action="/quan-tri/dam-cuoi" label="Tìm đám cưới" hint="Nhập tên, email hoặc dán link thiệp." placeholder="Ví dụ: Ngọc Tiền" q={q} status={status} statuses={statuses} hrefOf={(s) => weddingsHref({ q, status: s, page: 1 })} />
+      <SearchFilters action="/quan-tri/dam-cuoi" label="Tìm đám cưới theo tên, email hoặc link" placeholder="Ví dụ: Ngọc Tiền" q={q} status={status} statuses={statuses} hrefOf={(s) => weddingsHref({ q, status: s, page: 1 })} />
       <AdminData key={weddingsHref(filters)} load={listWeddings} input={filters} loading={<div className="flex flex-col gap-3"><LogoLoader />{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
         {({ items, total, page, pages }) =>
           total === 0 ? (

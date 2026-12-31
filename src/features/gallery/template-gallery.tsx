@@ -39,7 +39,7 @@ export function TemplateGallery({ templates, filter, requestedPage }: { template
                 <div className="mt-3 flex items-center justify-between gap-1 pl-1">
                   <div className="min-w-0">
                     <h2 className="text-sm leading-tight font-semibold min-[390px]:text-base md:text-xl">{t.name}</h2>
-                    <p className="text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Trọn vẹn"}</p>
+                    <p className="text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Trả phí"}</p>
                   </div>
                   <StartButton templateId={t.id} variant="outline" className="shrink-0 px-2.5 min-[390px]:px-3.5" aria-label={`Dùng mẫu ${t.name}`}>Dùng</StartButton>
                 </div>

@@ -17,7 +17,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
   test.setTimeout(90_000);
   await signIn(context, await createUser({}, true));
   await page.goto("/quan-tri");
-  await page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Mẫu thiệp" }).click();
+  await page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Kho mẫu" }).click();
   await expect(card(page, "Vườn Sớm")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   if (shotDir) {
@@ -25,9 +25,14 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     for (const [w, h] of [[360, 740], [390, 844], [1280, 800]] as const) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300); await page.screenshot({ path: `${shotDir}/mt-${w}.png`, fullPage: w === 1280 }); }
     await page.setViewportSize({ width: 360, height: 740 });
   }
-  for (const box of await card(page, "Song Hỷ").getByRole("checkbox").all()) await expect(box).toBeDisabled();
-  const free = card(page, "Vườn Sớm").getByRole("checkbox", { name: "Dùng miễn phí" });
-  const visible = card(page, "Vườn Sớm").getByRole("checkbox", { name: "Hiện trong kho mẫu" });
+  await card(page, "Song Hỷ").getByRole("button").click();
+  await expect(dialog(page).getByRole("checkbox")).toHaveCount(2);
+  for (const box of await dialog(page).getByRole("checkbox").all()) await expect(box).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await card(page, "Vườn Sớm").getByRole("button").click();
+  const free = dialog(page).getByRole("checkbox", { name: "Dùng miễn phí" });
+  const visible = dialog(page).getByRole("checkbox", { name: "Hiện trong kho mẫu" });
   const sent = page.waitForRequest((r) => r.method() === "POST" && (r.postData() ?? "").includes('"vuon-som"'));
   await free.click();
   const save = await sent;
@@ -59,7 +64,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await saved(page);
     await visible.click();
     await saved(page);
-    await expect(card(page, "Vườn Sớm")).toContainText("Đang ẩn");
+    await expect(page.locator("li", { hasText: "Vườn Sớm" }).first()).toContainText("Đang ẩn");
     const guest = await (await browser.newContext({ baseURL, reducedMotion: "reduce" })).newPage();
     await guest.goto("/mau-thiep");
     await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem")).toHaveCount(templateIds.length - 1);
@@ -87,7 +92,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await signIn(other, await createUser());
     const body = published.postData()!.replaceAll(slug, newSlug());
     const answer = await other.request.post("/tao-thiep", { data: body, headers: { ...headers, "next-action": published.headers()["next-action"]!, "content-type": published.headers()["content-type"]! } });
-    expect(await answer.text()).toContain("thuộc gói Trọn vẹn");
+    expect(await answer.text()).toContain("nhiều hơn gói đang có");
 
     // Người thường không lưu được danh mục; danh mục thiếu mẫu cũng bị từ chối.
     const rows = async () => (await createClient(url, secret).from("template_settings").select("template_id, is_visible, is_free, position").order("position")).data;
@@ -99,7 +104,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
 
     await visible.click();
     await saved(page);
-    await card(page, "Vườn Sớm").getByRole("button", { name: "Đưa Vườn Sớm lên trước" }).click();
+    await dialog(page).getByRole("button", { name: "Đưa Vườn Sớm lên trước" }).click();
     await saved(page);
     await guest.goto("/mau-thiep");
     await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("heading", { level: 2 })).toHaveText(["Song Hỷ", "Vườn Sớm", "Rượu Vang", "Sóng Biển", "Giấy Trắng", "Cung Điện", "Đêm Paris", "Ngọc Trai", "Cẩm Tú Cầu", "Anh Đào", "Thiên Nga", "Trầu Cau", "Tử Đằng", "Hồ Điệp", "Phượng Hoàng"]);

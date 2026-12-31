@@ -22,8 +22,8 @@ test("khoá thì phiên đang mở mất hiệu lực ngay, mở khoá thì vào
 
   await signIn(context, await createUser({}, true));
   await page.goto("/quan-tri");
-  await page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Tài khoản" }).click();
-  await expect(page.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Khách hàng" }).click();
+  await page.getByRole("navigation", { name: "Khách hàng" }).getByRole("link", { name: "Tài khoản" }).click();
   await page.getByLabel("Tìm tài khoản").fill(`dang thuy ${code}`);
   await page.getByRole("button", { name: "Tìm", exact: true }).click();
   const row = page.getByRole("button", { name: `Đặng Thuỷ ${code}` });
@@ -57,7 +57,7 @@ test("khoá thì phiên đang mở mất hiệu lực ngay, mở khoá thì vào
   await expect(sheet(page).getByText("Quản trị", { exact: true })).toBeVisible();
   await expect(sheet(page).getByRole("button", { name: "Khoá tài khoản" }), "phải bỏ quyền trước khi khoá").toHaveCount(0);
   await visitor.reload();
-  await expect(visitor.getByRole("heading", { name: "Tài khoản", exact: true })).toBeVisible();
+  await expect(visitor.getByRole("heading", { name: "Khách hàng" })).toBeVisible();
   await sheet(page).getByRole("button", { name: "Bỏ quyền quản trị" }).click();
   await sheet(page).getByRole("button", { name: "Bỏ quyền quản trị" }).click();
   await expect(sheet(page).getByText("Thường", { exact: true })).toBeVisible();

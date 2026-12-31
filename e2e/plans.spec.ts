@@ -191,10 +191,33 @@ test("quản trị tặng gói từ trang đám cưới, khách có gói thì th
   await page.goto(`/quan-tri/dam-cuoi?q=${encodeURIComponent(owner.email)}`);
   await page.getByRole("button", { name: /&/ }).first().click();
   await dialog(page).getByRole("button", { name: "Tặng gói Trọn vẹn" }).click();
-  await dialog(page).getByRole("button", { name: "Tặng gói" }).click();
+  await dialog(page).getByRole("button", { name: "Tặng gói", exact: true }).click();
   await expect(dialog(page).getByText("Trọn vẹn", { exact: true })).toBeVisible();
   await context.clearCookies();
   await signIn(context, owner);
   await page.goto("/khach-moi");
   await expect(page.getByText("Còn thêm được 1000 khách.")).toBeVisible();
+});
+
+test("thiệp đã có nhiều ảnh hơn mức của gói vẫn cập nhật được", async ({ context, page }) => {
+  const { owner, id, admin, content, slug } = await publishWedding();
+  const photos = Array.from({ length: 12 }, () => ({ id: randomUUID(), key: randomUUID(), width: 480, height: 600 }));
+  const image = Buffer.from("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==", "base64");
+  for (const p of photos) for (const size of [480, 960, 1600]) expect((await admin.storage.from("photos").upload(`${id}/${p.key}/${size}.jpg`, image, { contentType: "image/jpeg" })).error).toBeNull();
+  // Như thiệp mua gói rồi bị thu hồi, hoặc quản trị hạ số ảnh của gói.
+  await admin.from("weddings").update({ content: { ...content, photos } }).eq("id", id).throwOnError();
+  await signIn(context, owner);
+  await page.goto("/tao-thiep");
+  await expect(page.getByText("Đã lưu trên máy này")).toBeVisible();
+  await page.locator("header").getByRole("button", { name: /Xuất bản thiệp|Cập nhật thiệp/ }).click();
+  await dialog(page).getByRole("button", { name: "Sửa tiếp thiệp đã xuất bản" }).click();
+  await expect(dialog(page).getByText("Khách đang thấy đúng nội dung này")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
+  await page.getByLabel("Tên chú rể trên bìa").fill("Phúc Mới");
+  await page.locator("header").getByRole("button", { name: "Cập nhật thiệp" }).click();
+  await dialog(page).getByRole("button", { name: "Cập nhật thiệp" }).click();
+  await expect.poll(async () => (await admin.from("weddings").select("content").eq("slug", slug).single()).data!.content, { timeout: 15_000 }).toMatchObject({ groom: { displayName: "Phúc Mới" } });
+  const kept = (await admin.from("weddings").select("content").eq("id", id).single()).data!.content as { photos: unknown[] };
+  expect(kept.photos).toHaveLength(12);
 });

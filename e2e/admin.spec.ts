@@ -80,9 +80,9 @@ test("tìm theo tên, email, link cũ; lọc trạng thái; xem chi tiết", asy
   await expect(page.getByText("Thiệp đang mở")).toBeVisible();
   await noSideScroll(page);
 
-  const link = page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Đám cưới" });
+  const link = page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Khách hàng" });
   await link.click();
-  await expect(page.getByRole("heading", { name: "Đám cưới" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Khách hàng" })).toBeVisible();
   await expect(link).toHaveAttribute("aria-current", "page");
 
   const couple = page.getByRole("button", { name: `${groom} & Ngọc Tiền` });

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Gem, Heart, LayoutDashboard, LayoutTemplate, Music, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,23 +8,15 @@ import { Logo, LogoMark } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
 import { TabBar } from "@/components/tab-bar";
 import { Button } from "@/components/ui/button";
+import { segment, segmentedTrack } from "@/components/ui/segmented";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountMenu } from "@/features/publish/account-menu";
 import { signInHref } from "@/lib/sign-in";
 import { useAccount } from "@/features/publish/account-store";
+import { sectionOf, sections } from "./sections";
 
-const nav = [
-  { href: "/quan-tri", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/quan-tri/goi", label: "Gói và đơn", icon: Gem },
-  { href: "/quan-tri/dam-cuoi", label: "Đám cưới", icon: Heart },
-  { href: "/quan-tri/tai-khoan", label: "Tài khoản", icon: Users },
-  { href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: LayoutTemplate },
-  { href: "/quan-tri/nhac", label: "Nhạc", icon: Music },
-];
-// Thanh tab ở màn hình 360px chỉ đủ bốn mục; hai trang này vào từ thanh chọn ở đầu mục chứa nó.
-const inside: Record<string, string> = { "/quan-tri": "/quan-tri/goi", "/quan-tri/mau-thiep": "/quan-tri/nhac" };
-const tabs = nav.filter((t) => !Object.values(inside).includes(t.href)).map((t) => ({ ...t, also: inside[t.href] }));
+const tabs = sections.map(({ label, icon, pages }) => ({ href: pages[0]!.href, label, icon, also: pages.slice(1).map((p) => p.href) }));
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const account = useAccount();
@@ -32,6 +24,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (account === "loading") return <div role="status" className="min-h-dvh bg-grouped p-4"><span className="sr-only">Đang kiểm tra quyền…</span><LogoLoader /><Skeleton className="h-11 w-48 rounded-full" /><Skeleton className="mt-6 h-40 rounded-3xl" /></div>;
   // Chỉ để hiển thị. Dữ liệu được bảo vệ ở máy chủ, trong từng server action.
   if (account === "error" || account.state !== "signed-in" || !account.admin) return <Denied state={account === "error" ? "error" : account.state} path={path} />;
+  const section = sectionOf(path);
   return (
     <SidebarProvider>
       <Sidebar>
@@ -39,8 +32,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <SidebarContent>
           <nav aria-label="Menu quản trị">
             <SidebarMenu>
-              {nav.map(({ href, label, icon: Icon }) => (
-                <li key={href}><SidebarMenuButton><Link href={href} aria-current={path === href ? "page" : undefined}><Icon aria-hidden="true" />{label}</Link></SidebarMenuButton></li>
+              {tabs.map(({ href, label, icon: Icon, also }) => (
+                <li key={href}><SidebarMenuButton><Link href={href} aria-current={path === href || also.includes(path) ? "page" : undefined}><Icon aria-hidden="true" />{label}</Link></SidebarMenuButton></li>
               ))}
             </SidebarMenu>
           </nav>
@@ -51,10 +44,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <header className="flex min-h-16 items-center gap-2 px-4 md:px-6">
           <Link href="/" aria-label="Về trang chủ Wedora" className="grid size-11 place-items-center text-primary md:hidden"><LogoMark className="h-6 w-8.5" /></Link>
           <SidebarTrigger variant="outline" className="hidden md:inline-flex" />
-          <p className="font-medium text-muted-foreground">Quản trị Wedora</p>
+          <h1 className="text-xl font-semibold md:text-title">{section.label}</h1>
           <div className="ml-auto"><AccountMenu /></div>
         </header>
-        <main className="w-full max-w-[1200px] px-4 pt-2 pb-28 md:px-6 md:pb-12">{children}</main>
+        <main className="w-full max-w-[1200px] px-4 pt-2 pb-28 md:px-6 md:pb-12">
+          {section.pages.length > 1 && (
+            <nav aria-label={section.label} className="mb-5 max-w-md">
+              <ul className={segmentedTrack}>
+                {section.pages.map((p) => <li key={p.href}><Link href={p.href} aria-current={p.href === path ? "page" : undefined} className={segment}>{p.label}</Link></li>)}
+              </ul>
+            </nav>
+          )}
+          {children}
+        </main>
       </SidebarInset>
       <TabBar label="Menu quản trị" tabs={tabs} />
     </SidebarProvider>

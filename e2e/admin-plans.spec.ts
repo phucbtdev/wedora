@@ -1,86 +1,134 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
-import { createUser, hasLocalSupabase, needSupabase, secret, signIn, url } from "./supabase";
+import { createUser, hasLocalSupabase, needSupabase, publishWedding, secret, signIn, url } from "./supabase";
 
-// Đổi giá và tài khoản nhận tiền là đổi cả website, nên file này chạy sau mọi test khác (xem playwright.config.ts).
+// Đổi gói và tài khoản nhận tiền là đổi cả website, nên file này chạy sau mọi test khác (xem playwright.config.ts).
+test.describe.configure({ mode: "serial" });
 test.skip(!hasLocalSupabase, needSupabase);
 
 const dialog = (page: Page) => page.getByRole("dialog");
+const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+type Values = Record<string, string>;
 
-test("đổi giá, ngừng bán và nhập tài khoản nhận tiền: khách thấy ngay, đơn cũ giữ giá, người thường không lưu được", async ({ page, context, browser, baseURL }) => {
+async function editPlan(page: Page, card: string, values: Values, open?: boolean) {
+  await page.goto("/quan-tri/goi/cac-goi");
+  await page.getByRole("button", { name: `Sửa gói ${card}` }).click();
+  for (const [label, value] of Object.entries(values)) await dialog(page).getByLabel(label, { exact: label !== "Câu giới thiệu" }).fill(value);
+  if (open !== undefined) await dialog(page).getByRole("checkbox", { name: "Đang nhận đăng ký" }).setChecked(open);
+  await dialog(page).getByRole("button", { name: "Lưu gói" }).click();
+}
+const saved = (page: Page) => expect(page.getByRole("status").filter({ hasText: "Website đã đổi theo" })).toBeVisible();
+
+test("sửa tên, giá, giới hạn, quyền lợi: trang chủ và trang đăng ký đổi theo, đơn cũ giữ giá", async ({ page, context, browser, baseURL }) => {
   test.setTimeout(90_000);
   const db = createClient(url, secret);
+  const { owner } = await publishWedding();
+  const customer = await browser.newContext({ baseURL, viewport: { width: 360, height: 740 } });
+  await signIn(customer, owner);
+  const buyer = await customer.newPage();
+  await buyer.goto("/nang-cap");
+  await buyer.getByRole("button", { name: "Đăng ký và xem cách chuyển tiền" }).click();
+  await expect(buyer.getByRole("heading", { name: /^Chuyển 179\.000đ/ })).toBeVisible();
+
+  await signIn(context, await createUser({}, true));
+  const saves: { headers: Record<string, string>; body: string }[] = [];
+  page.on("request", (r) => { if (r.method() === "POST" && r.postData()?.includes("Vẹn toàn")) saves.push({ headers: r.headers(), body: r.postData()! }); });
+  await page.goto("/quan-tri");
+  await page.getByRole("navigation", { name: "Menu quản trị" }).getByRole("link", { name: "Gói" }).click();
+  await page.getByRole("navigation", { name: "Gói", exact: true }).getByRole("link", { name: "Các gói" }).click();
+  await expect(page.getByRole("list", { name: "Các gói" }).getByRole("listitem", { name: "Trọn vẹn" })).toContainText("179.000đ");
+  await noSideScroll(page);
+  try {
+    await editPlan(page, "Trọn vẹn", { "Giá": "999000" });
+    await expect(dialog(page).getByRole("alert")).toContainText("phải cao hơn");
+    await dialog(page).getByLabel("Giá", { exact: true }).fill("189.000");
+    await dialog(page).getByLabel("Số ảnh").fill("5");
+    await dialog(page).getByRole("button", { name: "Lưu gói" }).click();
+    await expect(dialog(page).getByRole("alert")).toContainText("không được thấp hơn");
+    await editPlan(page, "Trọn vẹn", { "Tên gói": "Vẹn toàn", "Giá": "189.000", "Câu giới thiệu": "Được chọn nhiều", "Số ảnh": "30", "Quyền lợi ghi thêm": "Tặng thiệp cảm ơn\n\n" });
+    await saved(page);
+    await editPlan(page, "Miễn phí", { "Số khách": "2" });
+    await saved(page);
+    await editPlan(page, "Làm hộ", {}, false);
+    await saved(page);
+    await noSideScroll(page);
+
+    await buyer.goto("/");
+    const pricing = buyer.locator("#bang-gia");
+    await expect(pricing.getByRole("heading", { level: 3 })).toHaveText(["Miễn phí", "Vẹn toàn"]);
+    for (const text of ["189.000đ", "Được chọn nhiều", "30 ảnh cưới", "Tặng thiệp cảm ơn", "2 khách có link riêng"]) await expect(pricing).toContainText(text);
+    await buyer.goto("/khach-moi");
+    await expect(buyer.getByText("Còn thêm được 2 khách.")).toBeVisible();
+    await buyer.goto("/nang-cap");
+    await expect(buyer.getByRole("heading", { name: "Chuyển 179.000đ cho gói Vẹn toàn" })).toBeVisible();
+
+    // Người thường gửi thẳng yêu cầu sửa gói thì bị từ chối.
+    const forged = saves.at(-1)!;
+    const answer = await customer.request.post("/quan-tri/goi/cac-goi", { data: forged.body.replace("Vẹn toàn", "Bị sửa"), headers: { "next-action": forged.headers["next-action"]!, "content-type": forged.headers["content-type"]!, origin: baseURL! } });
+    expect(await answer.text()).toContain("Phiên quản trị đã hết");
+    expect((await db.from("plan_settings").select("name").eq("plan_id", "full").single()).data!.name).toBe("Vẹn toàn");
+  } finally {
+    // Trả về như cũ qua giao diện, để bản nhớ của trang chủ cũng được làm mới.
+    await editPlan(page, "Làm hộ", {}, true);
+    await saved(page);
+    await editPlan(page, "Miễn phí", { "Số khách": "50" });
+    await saved(page);
+    await page.goto("/quan-tri/goi/cac-goi");
+    await expect(page.getByRole("button", { name: /^Sửa gói/ })).toHaveCount(3);
+    const name = (await page.getByRole("button", { name: /^Sửa gói/ }).nth(1).getAttribute("aria-label"))!.replace("Sửa gói ", "");
+    await editPlan(page, name, { "Tên gói": "Trọn vẹn", "Giá": "179000", "Câu giới thiệu": "", "Số ảnh": "50", "Quyền lợi ghi thêm": "" });
+    await saved(page);
+    await buyer.goto("/");
+  }
+});
+
+test("nhập tài khoản nhận tiền: khách có mã QR, quản trị được nhắc đơn chờ", async ({ page, context, browser, baseURL }) => {
+  test.setTimeout(60_000);
   const customer = await browser.newContext({ baseURL, viewport: { width: 360, height: 740 }, permissions: ["clipboard-read", "clipboard-write"] });
   const user = await createUser();
   await signIn(customer, user);
   const buyer = await customer.newPage();
   await buyer.goto("/nang-cap");
   await buyer.getByRole("button", { name: "Đăng ký và xem cách chuyển tiền" }).click();
-  await expect(buyer.getByRole("heading", { name: /^Chuyển 179\.000đ/ })).toBeVisible();
-  await expect(buyer.getByRole("img", { name: /Mã QR/ })).toHaveCount(0);
   await expect(buyer.getByRole("link", { name: "Nhắn Zalo cho Wedora" })).toBeVisible();
+  await expect(buyer.getByRole("img", { name: /Mã QR/ })).toHaveCount(0);
 
   await signIn(context, await createUser({}, true));
-  const saves: { headers: Record<string, string>; body: string }[] = [];
-  page.on("request", (r) => { if (r.method() === "POST" && r.postData()?.includes("970436")) saves.push({ headers: r.headers(), body: r.postData()! }); });
-  const settings = async () => {
-    await page.goto("/quan-tri/goi");
-    await page.getByRole("button", { name: "Giá gói và tài khoản nhận tiền" }).click();
-    await expect(dialog(page).getByLabel("Giá gói Trọn vẹn")).toBeVisible();
-  };
+  await page.goto("/quan-tri");
+  await page.getByRole("link", { name: /Nhập tài khoản nhận tiền/ }).click();
   const save = async () => {
-    await dialog(page).getByRole("button", { name: "Lưu giá và tài khoản" }).click();
-    await expect(dialog(page).getByRole("status").filter({ hasText: "Đã lưu" })).toBeVisible();
+    await page.getByRole("button", { name: "Lưu tài khoản" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Đã lưu" })).toBeVisible();
   };
   try {
-    await settings();
-    await dialog(page).getByLabel("Giá gói Trọn vẹn").fill("999000");
-    await dialog(page).getByRole("button", { name: "Lưu giá và tài khoản" }).click();
-    await expect(dialog(page).getByRole("alert")).toContainText("phải cao hơn");
-    await dialog(page).getByLabel("Giá gói Trọn vẹn").fill("189.000");
-    await dialog(page).getByRole("checkbox", { name: "Nhận đăng ký gói Làm hộ" }).click();
-    await dialog(page).getByLabel("Ngân hàng").selectOption("970436");
-    await dialog(page).getByLabel("Số tài khoản").fill("0000 111 222");
-    await dialog(page).getByLabel("Tên chủ tài khoản").fill("Tài Khoản Thử");
+    await page.getByLabel("Số tài khoản").fill("0000 111 222");
+    await page.getByRole("button", { name: "Lưu tài khoản" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "chọn ngân hàng" })).toBeVisible();
+    await page.getByLabel("Ngân hàng", { exact: true }).selectOption("970436");
+    await page.getByLabel("Tên chủ tài khoản").fill("Tài Khoản Thử");
     await save();
-    await expect(dialog(page).getByLabel("Tên chủ tài khoản")).toHaveValue("TAI KHOAN THU");
-    await expect(dialog(page).getByRole("img", { name: "Mã QR thử vào tài khoản nhận tiền" })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await expect(page.getByLabel("Tên chủ tài khoản")).toHaveValue("TAI KHOAN THU");
+    await expect(page.getByRole("img", { name: "Mã QR thử vào tài khoản nhận tiền" })).toBeVisible();
+    await noSideScroll(page);
 
-    // Trang chủ đổi giá, bỏ gói đang ngừng.
-    await buyer.goto("/");
-    await expect(buyer.locator("#bang-gia")).toContainText("189.000đ");
-    await expect(buyer.locator("#bang-gia").getByRole("heading", { level: 3 })).toHaveText(["Miễn phí", "Trọn vẹn"]);
-
-    // Đơn đã tạo giữ giá cũ, giờ có mã QR và chép được từng dòng.
-    await buyer.goto("/nang-cap");
+    await buyer.reload();
     await expect(buyer.getByRole("img", { name: "Mã QR chuyển 179.000đ cho TAI KHOAN THU" })).toBeVisible();
     await buyer.getByRole("button", { name: "Sao chép số tiền" }).click();
     expect(await buyer.evaluate(() => navigator.clipboard.readText())).toBe("179000");
     await expect(buyer.getByText("0000111222")).toBeVisible();
-    expect(await buyer.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await noSideScroll(buyer);
     await buyer.getByRole("button", { name: "Tôi đã chuyển khoản" }).click();
     await expect(buyer.getByText("Wedora đang kiểm tra khoản chuyển")).toBeVisible();
 
-    // Quản trị được nhắc ở tổng quan, và đơn nằm ở mục chờ kiểm tra.
     await page.goto("/quan-tri");
+    await expect(page.getByRole("link", { name: /Nhập tài khoản nhận tiền/ })).toHaveCount(0);
     await page.getByRole("link", { name: /đơn chờ kiểm tra tiền/ }).click();
     await expect(page.getByText(user.email).filter({ visible: true })).toBeVisible();
-
-    // Người thường gửi thẳng yêu cầu lưu tài khoản nhận tiền thì bị từ chối.
-    const forged = saves.at(-1)!;
-    const answer = await customer.request.post("/quan-tri/goi", { data: forged.body.replace("0000 111 222", "999999999"), headers: { "next-action": forged.headers["next-action"]!, "content-type": forged.headers["content-type"]!, origin: baseURL! } });
-    expect(await answer.text()).toContain("Phiên quản trị đã hết");
-    expect((await db.from("payment_account").select("account").single()).data!.account).toBe("0000111222");
   } finally {
-    // Trả về như cũ qua giao diện, để bản nhớ của trang chủ cũng được làm mới.
-    await settings();
-    await dialog(page).getByLabel("Giá gói Trọn vẹn").fill("179000");
-    const assisted = dialog(page).getByRole("checkbox", { name: "Nhận đăng ký gói Làm hộ" });
-    if (!(await assisted.isChecked())) await assisted.click();
-    await dialog(page).getByLabel("Ngân hàng").selectOption("");
-    await dialog(page).getByLabel("Số tài khoản").fill("");
-    await dialog(page).getByLabel("Tên chủ tài khoản").fill("");
+    await page.goto("/quan-tri/goi/nhan-tien");
+    await page.getByLabel("Ngân hàng", { exact: true }).selectOption("");
+    await page.getByLabel("Số tài khoản").fill("");
+    await page.getByLabel("Tên chủ tài khoản").fill("");
     await save();
   }
 });

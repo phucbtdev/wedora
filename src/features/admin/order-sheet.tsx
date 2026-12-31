@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, CircleCheck, CircleX, Clock, ExternalLink, Gem, Heart, Mail, Rocket, Send, Undo2 } from "lucide-react";
+import { CircleCheck, CircleX, Clock, ExternalLink, Gem, Heart, Mail, Rocket, Send, Undo2 } from "lucide-react";
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { Confirm } from "@/components/confirm";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -9,7 +9,7 @@ import { ActionRow, DetailRow, GroupedList, rowAction } from "@/components/ui/gr
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/dates";
-import { formatMoney, plans } from "@/lib/plans";
+import { formatMoney } from "@/lib/plans";
 import { AdminData } from "./admin-data";
 import { changeOrderAsAdmin, listOwnWeddings } from "./order-actions";
 import type { OrderChange } from "./order-filters";
@@ -41,25 +41,19 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
   const money = formatMoney(o.amount);
   const waitingForUs = o.status === "paid" && o.plan === "assisted" && !o.handedOverAt;
 
+  // Việc cần làm đứng ngay sau thông tin đơn, để trên điện thoại không phải cuộn mới thấy.
   const row = (next: Step, icon: ReactNode, text: string, color: "green" | "red" | "plum" = "plum") => <li><button type="button" className={rowAction} onClick={() => ask(next)}><ActionRow color={color} icon={icon}>{text}</ActionRow></button></li>;
   return (
     <BottomSheet open={open} onClose={onClose} onClosed={onClosed} title={o.code}>
       <GroupedList>
         <DetailRow color="green" icon={<Rocket />} label="Trạng thái"><OrderBadge status={o.status} /></DetailRow>
-        <DetailRow color="gold" icon={<Gem />} label="Gói">{plans[o.plan].name}</DetailRow>
-        <DetailRow color="gold" icon={<Banknote />} label="Số tiền">{orderMoney(o)}</DetailRow>
+        <DetailRow color="gold" icon={<Gem />} label="Gói">{o.planName}, {orderMoney(o)}</DetailRow>
         <DetailRow color="blue" icon={<Mail />} label="Email">{o.email || "Tài khoản đã xoá"}</DetailRow>
         <DetailRow color="rose" icon={<Heart />} label="Thiệp">{o.gone ? "Đã bị xoá" : o.couple || "Chưa xuất bản"}</DetailRow>
       </GroupedList>
-      <GroupedList>
-        <DetailRow color="gray" icon={<Clock />} label="Đăng ký">{formatDateTime(o.createdAt)}</DetailRow>
-        {o.reportedAt && <DetailRow color="gray" icon={<Clock />} label="Báo đã chuyển">{formatDateTime(o.reportedAt)}</DetailRow>}
-        {o.closedAt && <DetailRow color="gray" icon={<Clock />} label="Xử lý">{formatDateTime(o.closedAt)}</DetailRow>}
-        {o.handedOverAt && <DetailRow color="gray" icon={<Send />} label="Bàn giao thiệp">{formatDateTime(o.handedOverAt)}</DetailRow>}
-      </GroupedList>
       {step === "confirm" ? (
         <Confirm ask={`Đã nhận đủ ${money}?`} label="Đã nhận tiền, mở gói" doing="Đang mở gói…" {...dialog} onConfirm={() => run({ id: o.id, change: "confirm" })}>
-          <p>Hãy mở sao kê và so cả hai: số tiền <strong className="font-semibold">{money}</strong> và nội dung <strong className="font-semibold">{o.code}</strong>. Khách dùng được gói {plans[o.plan].name} ngay sau khi bạn bấm.</p>
+          <p>Hãy mở sao kê và so cả hai: số tiền <strong className="font-semibold">{money}</strong> và nội dung <strong className="font-semibold">{o.code}</strong>. Khách dùng được gói {o.planName} ngay sau khi bạn bấm.</p>
         </Confirm>
       ) : step === "reject" ? (
         <Confirm ask="Huỷ đơn này?" label="Huỷ đơn" doing="Đang huỷ…" risky {...dialog} onConfirm={() => run({ id: o.id, change: "reject" })}>
@@ -82,6 +76,12 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
           {o.status === "paid" && row("refund", <Undo2 />, "Thu hồi gói", "red")}
         </GroupedList>
       )}
+      <GroupedList>
+        <DetailRow color="gray" icon={<Clock />} label="Đăng ký">{formatDateTime(o.createdAt)}</DetailRow>
+        {o.reportedAt && <DetailRow color="gray" icon={<Clock />} label="Báo đã chuyển">{formatDateTime(o.reportedAt)}</DetailRow>}
+        {o.closedAt && <DetailRow color="gray" icon={<Clock />} label="Xử lý">{formatDateTime(o.closedAt)}</DetailRow>}
+        {o.handedOverAt && <DetailRow color="gray" icon={<Send />} label="Bàn giao thiệp">{formatDateTime(o.handedOverAt)}</DetailRow>}
+      </GroupedList>
     </BottomSheet>
   );
 }

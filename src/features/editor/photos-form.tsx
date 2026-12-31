@@ -4,14 +4,13 @@ import { ArrowLeft, ArrowRight, ImagePlus, Images, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { demoPhotos, isDemoPhoto } from "@/lib/demo-wedding";
 import { MAX_PHOTOS, type WeddingContent } from "@/lib/wedding-view";
-import { plans } from "@/lib/plans";
 import { DemoNotice } from "./demo-notice";
 import { useAddPhotos } from "./use-add-photos";
 import { moveItem, setContent, useClearDemo, useRemoveItem } from "./use-content";
 
 const iconButton = "grid size-11 place-items-center rounded-full hover:bg-muted disabled:opacity-30";
 
-export function PhotosForm({ content, templateId }: { content: WeddingContent; templateId: string }) {
+export function PhotosForm({ content, templateId, freePhotos }: { content: WeddingContent; templateId: string; /** Số ảnh của gói miễn phí */ freePhotos: number }) {
   const removeItem = useRemoveItem();
   const { clearPhotos } = useClearDemo();
   const { photos } = content;
@@ -38,7 +37,7 @@ export function PhotosForm({ content, templateId }: { content: WeddingContent; t
         {room > 0 && <Button variant="outline" disabled={busy} onClick={open}><ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm ảnh…" : "Thêm ảnh"}</Button>}
         {photos.length === 0 && !busy && <Button variant="outline" onClick={() => setContent((c) => ({ ...c, photos: demoPhotos(templateId) }))}><Images aria-hidden="true" className="size-5" />Dùng ảnh mẫu</Button>}
       </div>
-      <p className="text-sm text-muted-foreground">{photos.length} trên {MAX_PHOTOS} ảnh. Ảnh đầu tiên hiện lớn nhất.{photos.length > plans.free.photos && ` Từ ảnh thứ ${plans.free.photos + 1} cần gói Trọn vẹn khi xuất bản.`}</p>
+      <p className="text-sm text-muted-foreground">{photos.length} trên {MAX_PHOTOS} ảnh. Ảnh đầu tiên hiện lớn nhất.{photos.length > freePhotos && ` Từ ảnh thứ ${freePhotos + 1} cần gói trả phí khi xuất bản.`}</p>
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
     </>
   );

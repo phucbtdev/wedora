@@ -1,17 +1,18 @@
 "use server";
 
+import type { StoredWedding } from "./repository";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { readBilling } from "@/features/billing/repository";
-import { overFree, plans, type PlanId } from "@/lib/plans";
+import { overPlan, type PlanId, type Plans } from "@/lib/plans";
 import { returnPath, signInHref } from "@/lib/sign-in";
 import { slugSchema, suggestSlug } from "@/lib/slug";
 import { readCatalog } from "@/lib/supabase/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { readProfile } from "@/lib/supabase/profile";
 import { createSessionClient, RETURN_COOKIE } from "@/lib/supabase/session";
-import { getOffers } from "@/lib/supabase/plans";
+import { getPlans } from "@/lib/supabase/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { allPhotos, MAX_GIFTS, MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
@@ -24,20 +25,20 @@ import { removeAccount } from "./remove-account";
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước. Tài khoản thường có tối đa một. */ weddings: PublishedWedding[]; billing: { /** Gói của đám cưới chưa xuất bản */ draftPlan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; /** Giá gói Trọn vẹn, null khi đang ngừng nhận */ fullPrice: number | null } };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước. Tài khoản thường có tối đa một. */ weddings: PublishedWedding[]; billing: { /** Gói của đám cưới chưa xuất bản */ draftPlan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; plans: Plans } };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
   const user = await currentUser();
   if (!user) return { state: "signed-out" };
-  const [weddings, billing, offers] = await Promise.all([listPublished(user.id), readBilling(user.id), getOffers()]);
+  const [billing, plans] = await Promise.all([readBilling(user.id), getPlans()]);
   return {
     state: "signed-in",
     email: user.email ?? "",
     ...readProfile(user.user_metadata),
     admin: isAdmin(user),
-    weddings,
-    billing: { ...billing, fullPrice: offers.find((o) => o.id === "full" && o.open)?.price ?? null },
+    weddings: await listPublished(user.id),
+    billing: { ...billing, plans },
   };
 }
 
@@ -63,7 +64,8 @@ export async function signOut() {
 const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy đăng nhập lại; nội dung của bạn vẫn còn trên máy này.";
 const NOT_FOUND = "Không tìm thấy thiệp này trong tài khoản của bạn. Hãy tải lại trang rồi thử lại.";
 type Failure = { ok: false; message: string };
-const needPlan = (reasons: string[]) => `Thiệp có ${reasons.join(" và ")}, thuộc gói Trọn vẹn. Hãy nâng gói rồi xuất bản; nội dung vẫn giữ nguyên.`;
+const publishedPhotos = (w: StoredWedding) => (w.revision > 0 ? publishedContentSchema.parse(w.content).photos.length : 0);
+const needPlan = (reasons: string[]) => `Thiệp có ${reasons.join(" và ")}, nhiều hơn gói đang có. Hãy nâng gói rồi xuất bản; nội dung vẫn giữ nguyên.`;
 
 /** Mã ảnh nào đã có trên máy chủ, và link tải lên cho những ảnh còn thiếu. */
 export async function preparePhotos(input: unknown, weddingId: unknown): Promise<Failure | { ok: true; existing: string[]; uploads: PhotoUpload[] }> {
@@ -73,7 +75,8 @@ export async function preparePhotos(input: unknown, weddingId: unknown): Promise
   if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh trong album và ${MAX_GIFTS} ảnh QR.` };
   const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), isAdmin(user));
   // Không nhận ảnh vượt gói lên kho, kể cả khi thiệp chưa được xuất bản.
-  if (!isAdmin(user) && keys.data.length > plans[wedding.plan].photos + MAX_GIFTS + 1) return { ok: false, message: needPlan([`${keys.data.length} ảnh`]) };
+  const allowed = Math.max((await getPlans())[wedding.plan].photos, publishedPhotos(wedding));
+  if (!isAdmin(user) && keys.data.length > allowed + MAX_GIFTS + 1) return { ok: false, message: needPlan([`${keys.data.length} ảnh`]) };
   const stored = await listPhotoKeys(wedding.id);
   const missing = keys.data.filter((k) => k === null || !stored.has(k));
   return { ok: true, existing: [...stored], uploads: await Promise.all(missing.map(() => createPhotoUpload(wedding.id))) };
@@ -112,10 +115,11 @@ export async function publish(input: unknown): Promise<PublishResult> {
   const conflict = { ok: false, reason: "conflict", message: "Tài khoản này đã có thiệp mới hơn bản trên máy này." } as const;
   if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
 
-  if (!isAdmin(user) && wedding.plan === "free") {
-    // Đọc thẳng cơ sở dữ liệu chứ không qua bản nhớ. Thiệp đã xuất bản bằng mẫu này thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí.
+  if (!isAdmin(user)) {
+    const plan = (await getPlans())[wedding.plan];
+    // Đọc thẳng cơ sở dữ liệu chứ không qua bản nhớ. Thứ đã có trong thiệp đã xuất bản thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí hay gói giảm số ảnh.
     const templateFree = wedding.template_id === templateId || (await readCatalog()).some((t) => t.id === templateId && t.free);
-    const reasons = overFree({ templateFree, templateName: template.name, photos: content.photos.length });
+    const reasons = overPlan({ ...plan, photos: Math.max(plan.photos, publishedPhotos(wedding)) }, { templateFree, templateName: template.name, photos: content.photos.length });
     if (reasons.length > 0) return { ok: false, message: needPlan(reasons) };
   }
 

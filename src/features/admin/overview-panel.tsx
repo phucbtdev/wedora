@@ -1,50 +1,49 @@
 "use client";
 
-import { EyeOff, Flag, Gem, MailOpen, UserCheck, Users } from "lucide-react";
+import { CircleCheck, Flag, Gem, Landmark } from "lucide-react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
-import { IconTile } from "@/components/ui/grouped-list";
+import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatMoney } from "@/lib/plans";
 import { getOverview } from "./actions";
 import { AdminData } from "./admin-data";
 import { WeddingList } from "./wedding-list";
 
-const grid = "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4";
-const number = new Intl.NumberFormat("vi-VN");
+const count = (n: number) => n.toLocaleString("vi-VN");
 
+/** Việc cần làm đứng trước, số liệu gom một khối, rồi tới vài thiệp mới nhất. */
 export function OverviewPanel() {
   return (
-    <AdminData load={getOverview} input={undefined} loading={<div className={grid}><LogoLoader />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-36 rounded-3xl" />)}</div>}>
+    <AdminData load={getOverview} input={undefined} loading={<div className="flex flex-col gap-4"><LogoLoader /><Skeleton className="h-16 rounded-3xl" /><Skeleton className="h-44 rounded-3xl" /><Skeleton className="h-72 rounded-3xl" /></div>}>
       {(o) => {
-        const cards = [
-          ["Tài khoản", <Users key="i" />, "blue", o.users, "Đã từng đăng nhập"],
-          ["Thiệp đang mở", <MailOpen key="i" />, "green", o.visible, `${number.format(o.fresh)} mới trong 7 ngày`],
-          ["Thiệp không mở", <EyeOff key="i" />, "gold", o.hidden, "Tự ẩn hoặc bị khoá"],
-          ["Khách trả lời", <UserCheck key="i" />, "rose", o.responses, "Trên mọi thiệp"],
-        ] as const;
+        const todo = [
+          o.orders > 0 && { href: "/quan-tri/goi", color: "gold", icon: <Gem />, text: `${count(o.orders)} đơn chờ kiểm tra tiền` },
+          o.reported > 0 && { href: "/quan-tri/dam-cuoi?trang-thai=bi-bao-cao", color: "red", icon: <Flag />, text: `${count(o.reported)} thiệp bị báo cáo, cần bạn xem` },
+          !o.hasAccount && { href: "/quan-tri/goi/nhan-tien", color: "blue", icon: <Landmark />, text: "Nhập tài khoản nhận tiền để khách thấy mã QR" },
+        ].filter((x) => x !== false);
+        const numbers = [
+          ["Thu tháng này", formatMoney(o.totals.monthAmount), `${count(o.totals.monthOrders)} đơn`],
+          ["Thiệp đang mở", count(o.visible), `${count(o.fresh)} mới trong 7 ngày`],
+          ["Tài khoản", count(o.users), "Đã từng đăng nhập"],
+          ["Khách trả lời", count(o.responses), "Trên mọi thiệp"],
+        ];
         return (
           <>
-            {o.orders > 0 && (
-              <Link href="/quan-tri/goi" className="mb-4 flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5 font-medium text-warning hover:underline">
-                <Gem aria-hidden="true" className="size-5 shrink-0" />{number.format(o.orders)} đơn chờ kiểm tra tiền
-              </Link>
-            )}
-            {o.reported > 0 && (
-              <Link href="/quan-tri/dam-cuoi?trang-thai=bi-bao-cao" className="mb-4 flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5 font-medium text-destructive hover:underline">
-                <Flag aria-hidden="true" className="size-5 shrink-0" />{number.format(o.reported)} thiệp bị báo cáo, cần bạn xem
-              </Link>
-            )}
-            <ul className={grid}>
-              {cards.map(([label, icon, color, value, note]) => (
-                <li key={label}><Card className="h-full gap-1"><CardHeader className="gap-2"><span className="flex items-center gap-3 max-sm:flex-col max-sm:items-start"><IconTile color={color}>{icon}</IconTile><CardDescription>{label}</CardDescription></span><CardTitle>{number.format(value)}</CardTitle></CardHeader><CardFooter>{note}</CardFooter></Card></li>
+            {todo.length > 0 ? (
+              <GroupedList aria-label="Việc cần làm">
+                {todo.map((t) => <li key={t.href}><Link href={t.href} className={rowAction}><ActionRow color={t.color as "gold"} icon={t.icon} chevron>{t.text}</ActionRow></Link></li>)}
+              </GroupedList>
+            ) : <p className="flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5"><CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />Không có việc nào đang chờ bạn.</p>}
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl bg-background p-5 lg:grid-cols-4">
+              {numbers.map(([label, value, note]) => (
+                <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-xl font-semibold tabular-nums">{value}</dd><dd className="text-sm text-muted-foreground">{note}</dd></div>
               ))}
-            </ul>
-            <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold">Thiệp cập nhật gần đây</h2>
-              <Button asChild variant="outline"><Link href="/quan-tri/dam-cuoi">Xem tất cả đám cưới</Link></Button>
+            </dl>
+            <div className="mt-6 mb-2 flex items-center justify-between gap-3 pl-1">
+              <h2 className="font-semibold">Thiệp cập nhật gần đây</h2>
+              <Link href="/quan-tri/dam-cuoi" aria-label="Xem tất cả đám cưới" className="flex min-h-11 items-center px-1 font-medium text-primary underline-offset-4 hover:underline">Xem tất cả</Link>
             </div>
             {o.recent.length > 0 ? <WeddingList items={o.recent} /> : <Empty><EmptyTitle>Chưa có thiệp nào</EmptyTitle><EmptyDescription>Khi có cặp đôi xuất bản thiệp, thiệp sẽ hiện ở đây.</EmptyDescription></Empty>}
           </>

@@ -177,7 +177,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Dùng shadcn/ui trước khi tự viết. Chỉ thêm thành phần khi màn hình cần đến, chỉnh theo màu, cỡ chữ và vùng bấm ở trên, và bỏ phần chưa dùng.
 - Biểu tượng dùng Lucide. Nút chỉ có biểu tượng phải có `aria-label`. Không dùng emoji làm biểu tượng.
 - Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng. Màn hình có nhiều dòng như trình sửa thì dùng một màu nhạt (`soft`) cho mọi ô.
-- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại.
+- Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng, tối đa bốn mục; trang cùng mục chuyển bằng thanh chọn (`features/admin/sections.ts`). Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
 - Bảng quản trị không để chữ xuống dòng: tên và email nằm chung ô đầu (`IdentityCell`), mỗi thứ một dòng, dài quá thì cắt bằng dấu ba chấm; bản đầy đủ có trong tấm chi tiết.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
@@ -210,7 +210,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 12. Dữ liệu mẫu phải là giả rõ ràng. Bản nháp mới có đủ nội dung mẫu như trang xem thử, gồm ba ảnh album cho mỗi mẫu; ảnh mẫu là tranh vẽ (`scripts/draw-sample-photos.py`, tranh bìa ở `scripts/draw-covers.py`), không dùng ảnh người trông như thật; trình sửa phải nhắc ở mọi phần còn nội dung mẫu, và không bao giờ chèn nội dung mẫu vào thiệp đã có nội dung của người dùng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 13. Mỗi mẫu thuộc một nhóm phong cách (`templates/styles.ts`), để lọc khi chọn mẫu. Danh sách nhiều mẫu luôn nằm trong tấm trượt, không trải ra giữa form.
-14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Gói của một đám cưới nằm ở `weddings.plan`; giới hạn theo gói lấy từ `lib/plans.ts`. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
+14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Gói của một đám cưới nằm ở `weddings.plan`; tên, giá và giới hạn của gói do quản trị đặt (`plan_settings`), lấy qua `getPlans`, chỗ tính tiền dùng `readPlans`; không viết cứng tên gói hay con số trong giao diện. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 

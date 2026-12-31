@@ -1,11 +1,13 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Heart, LayoutTemplate, Pencil, Plus, Scale, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState, type MouseEvent } from "react";
 import { LogoLoader } from "@/components/logo-loader";
 import { Badge } from "@/components/ui/badge";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { ActionRow, DetailRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SwitchRow } from "@/components/ui/switch";
 import { MusicButton } from "@/templates/shared/music-button";
@@ -24,11 +26,13 @@ export function MusicPanel() {
   );
 }
 
-type Task = { kind: "form" | "remove"; track: TrackItem | null };
+const INTRO = "Các bản đang hiện là những bản cặp đôi chọn được trong trình sửa.";
+
+type Task = { kind: "view" | "form" | "remove"; track: TrackItem | null };
 
 function MusicManager({ initial }: { initial: MusicAdmin }) {
   const [music, setMusic] = useState(initial);
-  const [message, setMessage] = useState<{ text: string; error?: boolean }>({ text: "Các bản đang hiện là những bản cặp đôi chọn được trong trình sửa." });
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>({ text: INTRO });
   const [task, setTask] = useState<Task>({ kind: "form", track: null });
   const [open, setOpen] = useState(false);
   const [removal, setRemoval] = useState({ pending: false, error: "" });
@@ -41,7 +45,7 @@ function MusicManager({ initial }: { initial: MusicAdmin }) {
     if (!result.ok) return result.message;
     setMusic(result.music);
     setMessage({ text: done });
-    setOpen(false);
+    if (change.change !== "show") setOpen(false);
     return "";
   }
   /** Thay đổi ngay tại chỗ, không qua tấm trượt. Lần trước chưa xong thì bỏ qua lần bấm này. */
@@ -64,55 +68,46 @@ function MusicManager({ initial }: { initial: MusicAdmin }) {
     setRemoval({ pending: false, error: await save({ change: "remove", id: track.id }, `Đã xoá bản ${track.name}.`) });
   };
 
+  // Lấy lại từ danh sách mới nhất, để tấm chi tiết đổi theo ngay khi bật tắt.
+  const shown = music.tracks.find((t) => t.id === task.track?.id);
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-3">
         <p role={message.error ? "alert" : "status"} className={message.error ? "font-medium text-destructive" : "text-muted-foreground"}>{message.text}</p>
         <Button size="lg" onClick={(e) => show(e, { kind: "form", track: null })}><Plus aria-hidden="true" className="size-5" />Thêm nhạc</Button>
       </div>
-      <ul aria-label="Các bản nhạc" className="grid gap-4 xl:grid-cols-2">
+      <GroupedList aria-label="Các bản nhạc" className="max-w-3xl">
         {music.tracks.map((t) => (
-          <li key={t.id} aria-label={t.name} className="rounded-3xl bg-background p-4 sm:p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 wrap-anywhere">
-                <h2 className="text-xl font-semibold">{t.name}</h2>
-                {t.note && <p className="text-muted-foreground">{t.note}</p>}
-              </div>
-              <div className="shrink-0"><MusicButton src={t.src} className="rounded-full glass-control font-medium" /></div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Badge variant={t.visible ? "success" : "warning"}>{t.visible ? "Đang hiện" : "Đang ẩn"}</Badge>
-              {t.templates.map((name) => <Badge key={name}>Nhạc của {name}</Badge>)}
-              <Badge>{t.weddings.toLocaleString("vi-VN")} thiệp tự chọn</Badge>
-            </div>
-            <p className="mt-3 text-sm wrap-anywhere text-muted-foreground">Nguồn: {t.source}</p>
-            <div className="mt-2 border-t border-border"><SwitchRow checked={t.visible} onChange={(e) => { const visible = e.target.checked; void quick({ change: "show", id: t.id, visible }, visible ? `Đã hiện bản ${t.name}.` : `Đã ẩn bản ${t.name}. Thiệp đang dùng vẫn phát như cũ.`); }}>Cho cặp đôi chọn</SwitchRow></div>
-            <div className="mt-1 flex flex-wrap gap-2">
-              <Button variant="outline" aria-label={`Sửa ${t.name}`} onClick={(e) => show(e, { kind: "form", track: t })}><Pencil aria-hidden="true" className="size-5" />Sửa</Button>
-              {!t.bundled && <Button variant="outline" aria-label={`Xoá ${t.name}`} className="text-destructive" onClick={(e) => show(e, { kind: "remove", track: t })}><Trash2 aria-hidden="true" className="size-5" />Xoá</Button>}
-            </div>
+          <li key={t.id} aria-label={t.name} className="flex items-center border-t border-border first:border-t-0">
+            <button type="button" aria-haspopup="dialog" aria-label={`Xem ${t.name}`} className={`${rowAction} min-w-0 flex-1 px-4 py-2.5 text-left`} onClick={(e) => show(e, { kind: "view", track: t })}>
+              <span className="flex items-center gap-2"><span className="min-w-0 truncate">{t.name}</span>{!t.visible && <Badge variant="warning">Đang ẩn</Badge>}</span>
+              <span className="block truncate text-sm font-normal text-muted-foreground">{t.note || "Chưa có mô tả"}</span>
+            </button>
+            <div className="shrink-0 pr-4"><MusicButton src={t.src} className="rounded-full glass-control font-medium" /></div>
           </li>
         ))}
-      </ul>
-
-      <section aria-labelledby="nhac-mau" className="mt-10">
-        <h2 id="nhac-mau" className="text-xl font-semibold">Nhạc của từng mẫu</h2>
-        <p className="mt-1 mb-4 text-muted-foreground">Thiệp để “Theo mẫu thiệp” sẽ phát bản này, kể cả thiệp đã gửi.</p>
-        <ul className="rounded-3xl bg-background px-5">
-          {music.templates.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 first:border-t-0">
-              <label htmlFor={`nhac-${t.id}`} className="font-medium">{t.name}</label>
-              <select id={`nhac-${t.id}`} value={t.trackId} onChange={(e) => { const track = music.tracks.find((x) => x.id === e.target.value)!; void quick({ change: "assign", id: track.id, templateId: t.id }, `Mẫu ${t.name} giờ phát bản ${track.name}.`); }} className="h-11 max-w-full min-w-0 rounded-2xl border border-input bg-background px-3 text-base">
-                {music.tracks.filter((x) => x.visible || x.id === t.trackId).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </GroupedList>
+      <p className="mt-5 text-sm text-muted-foreground">Muốn đổi nhạc của một mẫu thì mở mẫu đó ở <Link href="/quan-tri/mau-thiep" className="font-medium text-primary underline underline-offset-4">Mẫu thiệp</Link>.</p>
 
       <BottomSheet open={open} onClose={() => setOpen(false)} onClosed={() => opener.current?.focus({ preventScroll: true })} title={task.track ? task.track.name : "Thêm nhạc"}>
-        {task.kind === "remove" && task.track ? (
-          <Confirm ask="Xoá bản nhạc này?" label="Xoá bản nhạc" doing="Đang xoá…" risky {...removal} onCancel={() => setOpen(false)} onConfirm={() => void remove(task.track!)}>
+        {task.kind === "view" && shown ? (
+          <>
+            <GroupedList>
+              <DetailRow color="soft" icon={<LayoutTemplate />} label="Nhạc của mẫu">{shown.templates.join(", ") || "Chưa mẫu nào"}</DetailRow>
+              <DetailRow color="soft" icon={<Heart />} label="Cặp đôi tự chọn">{shown.weddings.toLocaleString("vi-VN")} thiệp</DetailRow>
+              <DetailRow color="soft" icon={<Scale />} label="Nguồn">{shown.source}</DetailRow>
+            </GroupedList>
+            <div className="rounded-3xl bg-background px-5 py-1">
+              <SwitchRow checked={shown.visible} onChange={(e) => { const visible = e.target.checked; void quick({ change: "show", id: shown.id, visible }, visible ? `Đã hiện bản ${shown.name}.` : `Đã ẩn bản ${shown.name}. Thiệp đang dùng vẫn phát như cũ.`); }}>Cho cặp đôi chọn</SwitchRow>
+            </div>
+            {message.text !== INTRO && <p role={message.error ? "alert" : "status"} className={message.error ? "font-medium text-destructive" : "text-muted-foreground"}>{message.text}</p>}
+            <GroupedList>
+              <li><button type="button" className={rowAction} onClick={() => setTask({ kind: "form", track: shown })}><ActionRow icon={<Pencil />}>Sửa thông tin</ActionRow></button></li>
+              {!shown.bundled && <li><button type="button" className={rowAction} onClick={() => setTask({ kind: "remove", track: shown })}><ActionRow color="red" icon={<Trash2 />}>Xoá bản nhạc</ActionRow></button></li>}
+            </GroupedList>
+          </>
+        ) : task.kind === "remove" && task.track ? (
+          <Confirm ask="Xoá bản nhạc này?" label="Xoá bản nhạc" doing="Đang xoá…" risky {...removal} onCancel={() => setTask({ kind: "view", track: task.track })} onConfirm={() => void remove(task.track!)}>
             <p>File nhạc mất hẳn, muốn dùng lại phải tải lên lần nữa. Bản đang có thiệp dùng hoặc đang là nhạc của mẫu thì không xoá được.</p>
           </Confirm>
         ) : (

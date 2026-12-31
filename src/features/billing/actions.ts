@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { findOwnedWedding, openWedding, type StoredWedding } from "@/features/publish/repository";
-import { amountFor, paidPlanIds, plans, type PlanId } from "@/lib/plans";
+import { amountFor, paidPlanIds, type PlanId } from "@/lib/plans";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { readOffers } from "@/lib/supabase/plans";
+import { getPlans, readPlans } from "@/lib/supabase/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, publishedContentSchema } from "@/lib/wedding";
 import { banks } from "./banks";
@@ -66,8 +66,9 @@ export async function registerPlan(weddingId: unknown, input: unknown): Promise<
   if (isAdmin(user)) return { ok: false, message: "Tài khoản quản trị dùng được mọi mẫu, không cần đăng ký gói." };
   const plan = z.enum(paidPlanIds).parse(input);
   const wedding = (await ownWedding(user.id, weddingId)) ?? (await openWedding(user.id, null, false));
+  const plans = await readPlans();
   // Giá luôn tính lại ở máy chủ, không nhận từ trình duyệt.
-  const amount = amountFor(await readOffers(), wedding.plan, plan);
+  const amount = amountFor(plans, wedding.plan, plan);
   if (amount === null) return { ok: false, message: `Gói ${plans[plan].name} đang không nhận đăng ký, hoặc thiệp của bạn đã có gói này. Hãy tải lại trang.` };
   const result = await createOrder({ ownerId: user.id, weddingId: wedding.id, from: wedding.plan, plan, amount });
   if (result === "too_many") return { ok: false, message: "Bạn đã đổi gói quá nhiều lần hôm nay. Hãy nhắn Wedora để được hỗ trợ." };
@@ -87,5 +88,5 @@ export async function changeCredit(weddingId: unknown, hide: unknown): Promise<{
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   const saved = await saveHideCredit(user.id, z.uuid().parse(weddingId), z.boolean().parse(hide));
-  return saved ? { ok: true } : { ok: false, message: "Tắt dòng này cần gói Trọn vẹn. Hãy tải lại trang." };
+  return saved ? { ok: true } : { ok: false, message: `Tắt dòng này cần gói ${(await getPlans()).full.name}. Hãy tải lại trang.` };
 }

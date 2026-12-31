@@ -8,7 +8,6 @@ import { ActionRow, DetailRow, GroupedList, rowAction } from "@/components/ui/gr
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/dates";
 import { reasonLabel } from "@/lib/report-reasons";
-import { plans } from "@/lib/plans";
 import { getWedding } from "./actions";
 import { AdminData } from "./admin-data";
 import { grantPlan } from "./order-actions";
@@ -40,7 +39,7 @@ function Detail({ initial, onChanged }: { initial: WeddingDetail; onChanged: Pro
         <DetailRow color="blue" icon={<Mail />} label="Email">{w.email}</DetailRow>
         <DetailRow color="gold" icon={<Link2 />} label="Đường link">{w.slugs.length > 0 ? w.slugs.map((s) => <span key={s} className="block">/{s}{w.slugs.length > 1 && s === w.slug && " (đang dùng)"}</span>) : "Chưa có"}</DetailRow>
         <DetailRow color="rose" icon={<LayoutTemplate />} label="Mẫu thiệp">{w.template || "Chưa chọn"}</DetailRow>
-        <DetailRow color="gold" icon={<Gem />} label="Gói">{plans[w.plan].name}</DetailRow>
+        <DetailRow color="gold" icon={<Gem />} label="Gói">{w.planName}</DetailRow>
       </GroupedList>
       <GroupedList>
         <DetailRow color="plum" icon={<Heart />} label="Ngày cưới">{adminDate(w.date)}</DetailRow>
@@ -59,7 +58,7 @@ function Detail({ initial, onChanged }: { initial: WeddingDetail; onChanged: Pro
   );
 }
 
-/** Mở gói Trọn vẹn không thu tiền. Vẫn ghi thành đơn 0đ để xem lại và thu hồi được ở trang Gói và đơn. */
+/** Mở gói Trọn vẹn không thu tiền. Vẫn ghi thành đơn 0đ để xem lại và thu hồi được ở mục Gói. */
 function GrantPlan({ wedding, onChanged }: { wedding: WeddingDetail; onChanged: (w: WeddingDetail) => void }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
@@ -75,10 +74,10 @@ function GrantPlan({ wedding, onChanged }: { wedding: WeddingDetail; onChanged: 
         setError("Chưa làm được. Hãy kiểm tra mạng rồi thử lại.");
       }
     });
-  if (!asking) return <GroupedList><li><button type="button" className={rowAction} onClick={() => setAsking(true)}><ActionRow color="gold" icon={<Gem />}>Tặng gói Trọn vẹn</ActionRow></button></li></GroupedList>;
+  if (!asking) return <GroupedList><li><button type="button" className={rowAction} onClick={() => setAsking(true)}><ActionRow color="gold" icon={<Gem />}>Tặng gói {wedding.giftName}</ActionRow></button></li></GroupedList>;
   return (
-    <Confirm ask="Tặng gói Trọn vẹn cho thiệp này?" label="Tặng gói" doing="Đang tặng…" pending={pending} error={error} onCancel={() => { setAsking(false); setError(""); }} onConfirm={grant}>
-      <p>Cặp đôi dùng được mọi mẫu và quyền lợi của gói mà không phải trả tiền. Thu hồi được ở trang Gói và đơn.</p>
+    <Confirm ask={`Tặng gói ${wedding.giftName} cho thiệp này?`} label="Tặng gói" doing="Đang tặng…" pending={pending} error={error} onCancel={() => { setAsking(false); setError(""); }} onConfirm={grant}>
+      <p>Cặp đôi dùng được mọi mẫu và quyền lợi của gói mà không phải trả tiền. Thu hồi được ở mục Gói.</p>
     </Confirm>
   );
 }

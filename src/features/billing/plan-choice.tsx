@@ -1,17 +1,17 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ChoiceField } from "@/components/fields";
-import { amountFor, formatMoney, paidFeatures, plans, type PaidPlanId, type PlanId, type PlanOffer } from "@/lib/plans";
+import { amountFor, formatMoney, featuresOf, paidPlanIds, type PaidPlanId, type PlanId, type Plans } from "@/lib/plans";
+import { FeatureList } from "@/components/feature-list";
 
-type Props = { offers: PlanOffer[]; from: PlanId; wanted?: PaidPlanId; /** Nút đi tiếp với gói đang chọn */ children: (chosen: PaidPlanId) => ReactNode };
+type Props = { plans: Plans; from: PlanId; wanted?: PaidPlanId; /** Nút đi tiếp với gói đang chọn */ children: (chosen: PaidPlanId) => ReactNode };
 
 /** Chọn gói và xem ngay giá, quyền lợi. Chỉ hiện gói đang bán và cao hơn gói hiện có. */
-export function PlanChoice({ offers, from, wanted, children }: Props) {
-  const options = offers.flatMap((o) => {
-    const amount = amountFor(offers, from, o.id);
-    return amount === null ? [] : [{ id: o.id, amount }];
+export function PlanChoice({ plans, from, wanted, children }: Props) {
+  const options = paidPlanIds.flatMap((id) => {
+    const amount = amountFor(plans, from, id);
+    return amount === null ? [] : [{ id, amount }];
   });
   const [picked, setPicked] = useState(wanted);
   const chosen = options.find((o) => o.id === picked) ?? options[0];
@@ -24,9 +24,8 @@ export function PlanChoice({ offers, from, wanted, children }: Props) {
         <h2 className="font-semibold">{from === "free" ? plans[chosen.id].name : `Nâng lên ${plans[chosen.id].name}`}</h2>
         <p className="text-display font-semibold">{from !== "free" && "+"}{formatMoney(chosen.amount)}</p>
         <p>{from === "free" ? "Trả một lần cho một đám cưới." : `Đã trừ tiền gói ${plans[from].name} bạn đang có.`}</p>
-        <ul className="mt-5 flex flex-col gap-3">
-          {paidFeatures[chosen.id].map((f) => <li key={f} className="flex gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />{f}</li>)}
-        </ul>
+        {plans[chosen.id].note && <p>{plans[chosen.id].note}</p>}
+        <FeatureList features={featuresOf(plans, chosen.id)} className="mt-5" />
       </div>
       {children(chosen.id)}
       <p className="px-4 text-center text-sm text-muted-foreground">Bạn chuyển khoản cho Wedora. Gói mở sau khi Wedora kiểm tra và thấy tiền.</p>

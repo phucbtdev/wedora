@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { arrange, manageHref, matches, readView } from "@/features/manage/filters";
 import type { PublishedWedding } from "@/features/publish/weddings";
 
-const make = (id: string, over: Partial<PublishedWedding>): PublishedWedding => ({ weddingId: id, revision: 1, slug: id, visible: true, locked: "", listed: false, couple: id, templateId: "song-hy", date: "", updatedAt: `2027-01-0${id}`, responses: 0, news: { answers: 0, wishes: 0 }, plan: "free", ...over });
+const make = (id: string, over: Partial<PublishedWedding>): PublishedWedding => ({ weddingId: id, revision: 1, slug: id, visible: true, locked: "", listed: false, couple: id, templateId: "song-hy", date: "", updatedAt: `2027-01-0${id}`, responses: 0, news: { answers: 0, wishes: 0 }, plan: "free", planName: "Miễn phí", photos: 0, ...over });
 const view = (query = "") => readView(new URLSearchParams(query));
 const ids = (list: PublishedWedding[], query: string) => arrange(list, view(query), "").items.map((w) => w.weddingId);
 

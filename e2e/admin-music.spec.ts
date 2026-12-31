@@ -18,12 +18,21 @@ test("thêm nhạc, gắn cho mẫu, cặp đôi chọn được; ẩn thì thi�
   const name = `Chiều ${crypto.randomUUID().slice(0, 6)}`;
   const slug = newSlug();
   let id = "";
+  const assign = async (track: string) => {
+    await page.goto("/quan-tri/mau-thiep");
+    await page.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem", { name: "Vườn Sớm" }).getByRole("button").click();
+    await sheet(page).getByLabel("Nhạc của mẫu").selectOption({ label: track });
+    await says(page, `Mẫu này giờ phát bản ${track}`);
+  };
   await signIn(context, await createUser({}, true));
   await page.goto("/quan-tri/mau-thiep");
-  await page.getByRole("navigation", { name: "Mẫu và nhạc" }).getByRole("link", { name: "Nhạc" }).click();
-  await expect(page.getByRole("heading", { name: "Nhạc", exact: true })).toBeVisible();
-  await expect(card(page, "Trăm năm")).toContainText("Nhạc của Song Hỷ");
-  await expect(card(page, "Trăm năm").getByRole("button", { name: /Xoá/ })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Kho mẫu" }).getByRole("link", { name: "Nhạc" }).click();
+  await card(page, "Trăm năm").getByRole("button", { name: "Xem Trăm năm" }).click();
+  await expect(sheet(page)).toContainText("Song Hỷ");
+  await expect(sheet(page).getByRole("button", { name: "Sửa thông tin" })).toBeVisible();
+  await expect(sheet(page).getByRole("button", { name: /Xoá/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(sheet(page)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   if (shotDir) for (const [w, h] of [[1280, 900], [390, 844], [360, 740]] as const) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(400); await page.screenshot({ path: `${shotDir}/nh-${w}.png`, fullPage: w > 1000 }); }
 
@@ -53,18 +62,18 @@ test("thêm nhạc, gắn cho mẫu, cặp đôi chọn được; ẩn thì thi�
     await expect.poll(async () => (await sounding(page))[0] ?? "").toContain(`${id}.mp3`);
 
     // Gắn cho mẫu: trang xem thử phát bản mới. Đang gắn thì không xoá được.
-    await page.getByLabel("Vườn Sớm", { exact: true }).selectOption({ label: name });
-    await says(page, `Mẫu Vườn Sớm giờ phát bản ${name}`);
+    await assign(name);
     const guest = await (await browser.newContext({ baseURL, reducedMotion: "reduce" })).newPage();
     await guest.goto("/mau-thiep/vuon-som");
     await expect(guest.locator("audio")).toHaveAttribute("src", new RegExp(id));
     expect(await guest.content()).not.toContain("Bí mật nội bộ");
-    await card(page, name).getByRole("button", { name: `Xoá ${name}` }).click();
+    await page.goto("/quan-tri/nhac");
+    await card(page, name).getByRole("button", { name: `Xem ${name}` }).click();
+    await sheet(page).getByRole("button", { name: "Xoá bản nhạc" }).click();
     await sheet(page).getByRole("button", { name: "Xoá bản nhạc" }).click();
     await expect(sheet(page).getByRole("alert")).toContainText("đang là nhạc của một mẫu");
     await sheet(page).getByRole("button", { name: "Để nguyên" }).click();
-    await page.getByLabel("Vườn Sớm", { exact: true }).selectOption({ label: "Nắng sớm" });
-    await says(page, "Mẫu Vườn Sớm giờ phát bản Nắng sớm");
+    await assign("Nắng sớm");
     // Trang dựng sẵn phải đổi theo ngay. Lần xem này cũng ghi lại trang đúng, cho lần chạy test sau trên cùng bản build.
     await guest.goto("/mau-thiep/vuon-som");
     await expect(guest.locator("audio")).toHaveAttribute("src", "/nhac/nang-som.mp3");
@@ -78,9 +87,11 @@ test("thêm nhạc, gắn cho mẫu, cặp đôi chọn được; ẩn thì thi�
     const owner = await createUser();
     await db.from("weddings").insert({ owner_id: owner.id }).throwOnError();
     await db.rpc("publish_invitation", { p_owner_id: owner.id, p_base_revision: 0, p_slug: slug, p_template_id: "song-hy", p_content: { ...sampleWedding, gifts: [], music: id } }).throwOnError();
-    await card(page, name).getByRole("checkbox").click();
+    await page.goto("/quan-tri/nhac");
+    await card(page, name).getByRole("button", { name: `Xem ${name}` }).click();
+    await sheet(page).getByRole("checkbox").click();
     await says(page, `Đã ẩn bản ${name}`);
-    await expect(card(page, name)).toContainText("1 thiệp tự chọn");
+    await expect(sheet(page)).toContainText("1 thiệp");
     await guest.goto(`/${slug}`);
     await expect(guest.getByRole("article").locator("audio")).toHaveAttribute("src", new RegExp(id));
     const fresh = await (await browser.newContext({ baseURL })).newPage();
@@ -89,7 +100,7 @@ test("thêm nhạc, gắn cho mẫu, cặp đôi chọn được; ẩn thì thi�
     await fresh.locator("#phan-mood summary").click();
     await expect(fresh.getByRole("radio", { name: /Trăm năm Đàn/ })).toBeVisible();
     await expect(fresh.getByRole("radio", { name })).toHaveCount(0);
-    await card(page, name).getByRole("button", { name: `Xoá ${name}` }).click();
+    await sheet(page).getByRole("button", { name: "Xoá bản nhạc" }).click();
     const sent = page.waitForRequest((r) => r.method() === "POST" && (r.postData() ?? "").includes('"remove"'));
     await sheet(page).getByRole("button", { name: "Xoá bản nhạc" }).click();
     const headers = (await sent).headers();

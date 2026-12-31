@@ -51,7 +51,7 @@ const statusText: Record<SaveStatus, string> = {
   unreadable: "Không mở được bản nháp cũ",
 };
 
-export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: MusicLibrary }) {
+export function Editor({ catalog, library, freePhotos }: { catalog: CatalogItem[]; library: MusicLibrary; /** Số ảnh của gói miễn phí */ freePhotos: number }) {
   const { status, draft } = useDraft();
   const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
@@ -170,7 +170,7 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
             </SectionGroup>
             <SectionGroup title="Ảnh và câu chuyện">
               <Section icon={<ImageIcon />} id="cover" summary={content.coverPhoto ? "Ảnh của bạn" : "Tranh của mẫu"} {...section}><CoverPhotoForm content={content} templateId={draft.templateId} /></Section>
-              <Section icon={<Images />} id="photos" summary={content.photos.length ? `${content.photos.length} ảnh${content.photos.some(isDemoPhoto) ? " mẫu" : ""}` : "Chưa thêm"} {...section}><PhotosForm content={content} templateId={draft.templateId} /></Section>
+              <Section icon={<Images />} id="photos" summary={content.photos.length ? `${content.photos.length} ảnh${content.photos.some(isDemoPhoto) ? " mẫu" : ""}` : "Chưa thêm"} {...section}><PhotosForm content={content} templateId={draft.templateId} freePhotos={freePhotos} /></Section>
               <Section icon={<BookHeart />} id="story" summary={content.story.length ? `${content.story.length} mốc` : "Chưa thêm"} {...section}><StoryForm content={content} /></Section>
               <Section icon={<Clock />} id="schedule" summary={steps ? `${steps} mốc` : "Chưa thêm"} {...section}><ScheduleForm content={content} /></Section>
             </SectionGroup>

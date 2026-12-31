@@ -1,9 +1,9 @@
-import { Check, ChevronDown, LayoutTemplate, Pencil, Send } from "lucide-react";
+import { ChevronDown, LayoutTemplate, Pencil, Send } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { StartButton } from "@/components/couple-names";
 import { Button } from "@/components/ui/button";
-import { formatMoney, paidFeatures, planHref, plans, type PaidPlanId, type PlanOffer } from "@/lib/plans";
+import { featuresOf, formatMoney, planHref, type Plans } from "@/lib/plans";
+import { FeatureList } from "@/components/feature-list";
 import { shortDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
 
@@ -72,35 +72,26 @@ export function Highlights() {
   );
 }
 
-type PlanCard = { name: string; price: string; features: string[]; featured?: boolean; action: ReactNode };
-
-function plansWith(freeTemplates: string[], offers: PlanOffer[]): PlanCard[] {
-  const { free } = plans;
-  const card = (id: PaidPlanId, action: ReactNode, featured = false) =>
-    offers.filter((o) => o.id === id && o.open).map((o) => ({ name: plans[id].name, price: formatMoney(o.price), features: paidFeatures[id], action, featured }));
-  return [
-    { name: free.name, price: "0đ", features: [`Mẫu ${freeTemplates.join(", ")}`, `${free.photos} ảnh cưới`, `${free.guests} khách có link riêng`, `Lưu thiệp ${free.months} tháng sau ngày cưới`], action: <StartButton variant="outline" size="lg" className="mt-auto">Bắt đầu miễn phí</StartButton> },
-    ...card("full", <StartButton variant="inverse" size="lg" className="mt-auto">Thử trước, trả sau</StartButton>, true),
-    ...card("assisted", <Button asChild variant="outline" size="lg" className="mt-auto"><Link href={planHref("assisted")}>Đăng ký làm hộ</Link></Button>),
-  ];
-}
-
-export function Pricing({ freeTemplates, offers }: { freeTemplates: string[]; offers: PlanOffer[] }) {
-  const cards = plansWith(freeTemplates, offers);
+export function Pricing({ freeTemplates, plans }: { freeTemplates: string[]; plans: Plans }) {
+  const actions = {
+    free: <StartButton variant="outline" size="lg" className="mt-auto">Bắt đầu miễn phí</StartButton>,
+    full: <StartButton variant="inverse" size="lg" className="mt-auto">Thử trước, trả sau</StartButton>,
+    assisted: <Button asChild variant="outline" size="lg" className="mt-auto"><Link href={planHref("assisted")}>Đăng ký {plans.assisted.name.toLocaleLowerCase("vi")}</Link></Button>,
+  };
+  const cards = [plans.free, plans.full, plans.assisted].filter((p) => p.open);
   return (
     <section id="bang-gia" className={`${container} scroll-mt-4`}>
       <h2 className={heading}>Trả một lần, không phí hằng tháng</h2>
       <div className={`mt-8 grid gap-4 md:mt-10 ${cards.length > 2 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
         {cards.map((p) => (
-          <div key={p.name} className={`flex flex-col gap-5 rounded-3xl p-6 ${p.featured ? "bg-primary text-primary-foreground" : "bg-background"}`}>
+          <div key={p.id} className={`flex flex-col gap-5 rounded-3xl p-6 ${p.id === "full" ? "bg-primary text-primary-foreground" : "bg-background"}`}>
             <div>
               <h3 className="font-semibold">{p.name}</h3>
-              <p className="text-display font-semibold">{p.price}</p>
+              <p className="text-display font-semibold">{formatMoney(p.price)}</p>
+              {p.note && <p className="mt-1">{p.note}</p>}
             </div>
-            <ul className="flex flex-col gap-3">
-              {p.features.map((f) => <li key={f} className="flex gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />{f}</li>)}
-            </ul>
-            {p.action}
+            <FeatureList features={featuresOf(plans, p.id, freeTemplates)} />
+            {actions[p.id]}
           </div>
         ))}
       </div>

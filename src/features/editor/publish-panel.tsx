@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlanNotice } from "@/features/billing/plan-notice";
-import { overFree } from "@/lib/plans";
+import { overPlan, planFor } from "@/lib/plans";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
@@ -130,8 +130,9 @@ function SignedIn({ email, published, another, admin, billing, draft, templateFr
   // Khách đang thấy đúng nội dung này: việc nên làm là gửi link, không phải cập nhật lần nữa.
   const synced = Boolean(published?.visible) && !conflict && !draft.changed && slug === published?.slug;
   const plan = published?.plan ?? billing.draftPlan;
-  // Thiệp đã xuất bản bằng mẫu này thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí.
-  const missing = admin || plan !== "free" ? [] : overFree({ templateFree: templateFree || published?.templateId === template.id, templateName: template.name, photos: content.photos.length });
+  // Thứ đã có trong thiệp đã xuất bản thì vẫn cập nhật được, kể cả khi mẫu chuyển sang trả phí hay gói giảm số ảnh.
+  const usage = { templateFree: templateFree || published?.templateId === template.id, templateName: template.name, photos: content.photos.length };
+  const missing = admin ? [] : overPlan({ ...billing.plans[plan], photos: Math.max(billing.plans[plan].photos, published?.photos ?? 0) }, usage);
   const required = issues.filter((i) => i.required);
 
   const run = (task: () => Promise<void>) =>
@@ -156,7 +157,7 @@ function SignedIn({ email, published, another, admin, billing, draft, templateFr
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 }, plan });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 }, plan, planName: billing.plans[plan].name, photos: content.photos.length });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -205,7 +206,7 @@ function SignedIn({ email, published, another, admin, billing, draft, templateFr
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
       ) : missing.length > 0 ? (
-        <PlanNotice reasons={missing} billing={billing} weddingId={published?.weddingId} />
+        <PlanNotice reasons={missing} plans={billing.plans} from={plan} target={planFor(billing.plans, plan, usage)} waiting={billing.waiting} weddingId={published?.weddingId} />
       ) : (
         <>
           <IssuesCard issues={issues} onGoTo={onGoTo} />

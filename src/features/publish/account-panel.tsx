@@ -10,7 +10,7 @@ import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list"
 import { Skeleton } from "@/components/ui/skeleton";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
-import { planHref, plans } from "@/lib/plans";
+import { planHref } from "@/lib/plans";
 import { Avatar, type SignedInAccount } from "./avatar";
 import { CopyLinkRow } from "./copy-link-row";
 import { DeleteAccount } from "./delete-account";
@@ -94,7 +94,7 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
       {!many && <GroupedList>
         <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow><LinkLoader /></Link></li>
         {published && <li><GuestsLink account={account} /></li>}
-        <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {plans[published?.plan ?? account.billing.draftPlan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>
+        <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {account.billing.plans[published?.plan ?? account.billing.draftPlan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}

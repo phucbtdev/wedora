@@ -4,13 +4,12 @@ import { CircleCheck, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ServerSwitch } from "@/features/publish/listing-switch";
-import { plans } from "@/lib/plans";
 import { PUBLISH_STEP } from "@/lib/sign-in";
 import { zaloLink } from "@/lib/site";
 import { changeCredit, type PlanState } from "./actions";
 
 /** Gói đang mở: bước nên làm tiếp và các lựa chọn chỉ gói này có. */
-export function ActivePlan({ plan: p, quiet, onHideCredit }: { /** Bên dưới đang có đơn chờ chuyển tiền, nút chính nằm ở đó */ quiet: boolean; plan: Extract<PlanState, { state: "ready" }>; onHideCredit: (hide: boolean) => void }) {
+export function ActivePlan({ name, plan: p, quiet, onHideCredit }: { name: string; /** Bên dưới đang có đơn chờ chuyển tiền, nút chính nằm ở đó */ quiet: boolean; plan: Extract<PlanState, { state: "ready" }>; onHideCredit: (hide: boolean) => void }) {
   const { weddingId } = p;
   // Chờ Wedora dựng thiệp: việc cần làm là gửi thông tin, không phải tự xuất bản.
   const waitsForUs = p.plan === "assisted" && !(p.order?.plan === "assisted" && p.order.handedOver);
@@ -19,7 +18,7 @@ export function ActivePlan({ plan: p, quiet, onHideCredit }: { /** Bên dưới 
       <div className="flex flex-col gap-4 rounded-4xl bg-background p-6">
         <div>
           <CircleCheck aria-hidden="true" className="mb-3 size-10 text-success" />
-          <h2 className="text-xl font-semibold wrap-anywhere">Gói {plans[p.plan].name} đang mở</h2>
+          <h2 className="text-xl font-semibold wrap-anywhere">Gói {name} đang mở</h2>
           <p className="mt-1 wrap-anywhere">{waitsForUs ? "Hãy gửi Wedora ảnh cưới, thông tin hai gia đình, ngày giờ các lễ và danh sách khách. Dựng xong, thiệp sẽ nằm trong tài khoản này." : p.couple ? `Áp dụng cho thiệp ${p.couple}.` : "Mọi mẫu thiệp đã mở cho bạn. Giờ bạn xuất bản được rồi."}</p>
         </div>
         {waitsForUs && zaloLink && <Button asChild size="lg" variant={quiet ? "outline" : "default"}><a href={zaloLink} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" className="size-5" />Gửi thông tin qua Zalo</a></Button>}

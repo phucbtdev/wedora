@@ -1,14 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import { banks } from "@/features/billing/banks";
-import { newOrderCode, orderStatuses, readPaymentAccount } from "@/features/billing/repository";
+import { newOrderCode, orderStatuses, readPaymentAccount, type PaymentAccount } from "@/features/billing/repository";
 import { vietQrImage } from "@/features/billing/vietqr";
 import { deletePhotos, listPhotoKeys } from "@/features/publish/repository";
-import { paidPlanIds } from "@/lib/plans";
+import { paidPlanIds, type Plan } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { readOffers } from "@/lib/supabase/plans";
+import { getPlans } from "@/lib/supabase/plans";
 import { scanUsers } from "./accounts-repository";
-import type { BillingSettings, OrderChange, OrderFilters, OrderView } from "./order-filters";
+import type { PaymentAccountInput, OrderChange, OrderFilters, OrderView } from "./order-filters";
 
 // Mọi hàm ở đây bỏ qua Row Level Security: chỉ gọi sau khi đã kiểm tra quyền quản trị.
 
@@ -29,7 +29,7 @@ async function toItem(row: unknown) {
   const owner = o.owner_id && (await createAdminClient().auth.admin.getUserById(o.owner_id));
   if (owner) fail("Đọc tài khoản", owner.error);
   return {
-    id: o.id, code: o.code, plan: o.plan, amount: o.amount, status: o.status,
+    id: o.id, code: o.code, plan: o.plan, planName: (await getPlans())[o.plan].name, amount: o.amount, status: o.status,
     email: (owner && owner.data.user?.email) || "",
     /** Trống khi chưa xuất bản hoặc thiệp đã bị xoá */
     couple: [o.weddings?.groom, o.weddings?.bride].filter(Boolean).join(" & "),
@@ -40,21 +40,11 @@ async function toItem(row: unknown) {
 }
 export type OrderItem = Awaited<ReturnType<typeof toItem>>;
 
-const statusesOf: Record<Exclude<OrderView, "tat-ca">, (typeof orderStatuses)[number][]> = { "cho-kiem-tra": ["reported"], "chua-chuyen": ["pending"], "da-mo": ["paid"], "da-huy": ["cancelled", "rejected"], "thu-hoi": ["refunded"] };
-const totalsSchema = z.array(z.object({ waiting: z.int(), month_amount: z.int(), month_orders: z.int(), total_amount: z.int() })).length(1);
-
-export async function readTotals() {
-  const { data, error } = await createAdminClient().rpc("billing_totals");
-  fail("Đọc số liệu đơn", error);
-  const t = totalsSchema.parse(data)[0]!;
-  return { waiting: t.waiting, monthAmount: t.month_amount, monthOrders: t.month_orders, totalAmount: t.total_amount };
-}
-
+const statusesOf: Record<Exclude<OrderView, "tat-ca">, (typeof orderStatuses)[number][]> = { "cho-kiem-tra": ["reported"], "chua-chuyen": ["pending"], "da-mo": ["paid"], "da-dong": ["cancelled", "rejected", "refunded"] };
 export async function findOrders({ q, view, page }: OrderFilters) {
   const owners = q.includes("@") ? (await scanUsers((u) => u.email?.toLowerCase().includes(q.toLowerCase()) ?? false)).slice(0, 100).map((u) => u.id) : null;
   const code = q.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const totals = await readTotals();
-  if (q && (owners ? owners.length === 0 : !code)) return { totals, items: [], total: 0, page: 1, pages: 1 };
+  if (q && (owners ? owners.length === 0 : !code)) return { items: [], total: 0, page: 1, pages: 1 };
   const query = (head: boolean) => {
     let filtered = createAdminClient().from("orders").select(head ? "id" : columns, { count: "exact", head });
     // Tìm mã hay email là tìm một đơn cụ thể, nên tìm ở mọi trạng thái, không cần đoán đơn đang ở mục nào.
@@ -71,7 +61,7 @@ export async function findOrders({ q, view, page }: OrderFilters) {
   // Đơn chờ lâu nhất đứng trước để không ai bị bỏ quên; các mục khác thì mới nhất trước.
   const { data, error } = await query(false).order("created_at", { ascending: view === "cho-kiem-tra" && !q }).order("id").range((current - 1) * PAGE_SIZE, current * PAGE_SIZE - 1);
   fail("Đọc danh sách đơn", error);
-  return { totals, items: await Promise.all((data ?? []).map(toItem)), total, page: current, pages };
+  return { items: await Promise.all((data ?? []).map(toItem)), total, page: current, pages };
 }
 
 async function readOrder(id: string) {
@@ -116,19 +106,22 @@ export async function grantFull(weddingId: string, adminId: string): Promise<str
   return data === "ok" ? "" : (problems[z.string().parse(data)] ?? problems.not_found!);
 }
 
-export async function readBillingSettings() {
-  const [offers, account] = await Promise.all([readOffers(), readPaymentAccount()]);
+export async function readAccountView() {
+  const account = await readPaymentAccount();
   // Mã thử để quản trị quét kiểm tra đúng tài khoản trước khi khách chuyển tiền thật.
-  return { offers, account, test: account && banks[account.bin] ? await vietQrImage({ bin: account.bin, account: account.account, amount: 1000, content: "WEDORA THU" }) : null };
+  return { account, test: account && banks[account.bin] ? await vietQrImage({ bin: account.bin, account: account.account, amount: 1000, content: "WEDORA THU" }) : null };
 }
-export type BillingSettingsView = Awaited<ReturnType<typeof readBillingSettings>>;
+export type PaymentAccountView = { account: PaymentAccount | null; test: string | null };
 
-export async function writeBillingSettings({ offers, account }: BillingSettings) {
-  const db = createAdminClient();
-  const now = new Date().toISOString();
-  fail("Lưu giá gói", (await db.from("plan_settings").upsert(offers.map((o) => ({ plan_id: o.id, price: o.price, is_open: o.open, updated_at: now })))).error);
-  const saved = account
-    ? await db.from("payment_account").upsert({ only_row: true, bank_bin: account.bin, account: account.account, holder: account.holder, updated_at: now })
-    : await db.from("payment_account").delete().eq("only_row", true);
-  fail("Lưu tài khoản nhận tiền", saved.error);
+export async function writePaymentAccount(account: PaymentAccountInput) {
+  const table = createAdminClient().from("payment_account");
+  const { error } = account
+    ? await table.upsert({ only_row: true, bank_bin: account.bin, account: account.account, holder: account.holder, updated_at: new Date().toISOString() })
+    : await table.delete().eq("only_row", true);
+  fail("Lưu tài khoản nhận tiền", error);
+}
+
+export async function writePlan({ id, name, note, price, open, photos, guests, months, perks }: Plan) {
+  const { error } = await createAdminClient().from("plan_settings").upsert({ plan_id: id, name, note, price, is_open: open, photos, guests, months, perks, updated_at: new Date().toISOString() });
+  fail("Lưu gói", error);
 }

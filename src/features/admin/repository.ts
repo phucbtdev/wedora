@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getPlans } from "@/lib/supabase/plans";
 import { planIds } from "@/lib/plans";
 import { publishedContentSchema } from "@/lib/wedding";
 import { templates } from "@/templates";
@@ -114,26 +115,37 @@ export async function findWeddings({ q, status, page }: Filters) {
   return { items: await Promise.all((data ?? []).map(toItem)), total, page: current, pages };
 }
 
+const totalsSchema = z.array(z.object({ waiting: z.int(), month_amount: z.int(), month_orders: z.int(), total_amount: z.int() })).length(1);
+
+export async function readTotals() {
+  const { data, error } = await createAdminClient().rpc("billing_totals");
+  fail("Đọc số liệu đơn", error);
+  const t = totalsSchema.parse(data)[0]!;
+  return { waiting: t.waiting, monthAmount: t.month_amount, monthOrders: t.month_orders, totalAmount: t.total_amount };
+}
+
 export async function readOverview() {
   const db = createAdminClient();
   const weddings = () => db.from("weddings").select("id", { count: "exact", head: true }).gt("revision", 0);
-  const [users, reported, visible, hidden, fresh, responses, recent, orders] = await Promise.all([
+  const [users, reported, visible, fresh, responses, recent, orders, account, totals] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: 1 }),
     db.from("weddings").select("id, reports!inner(id)", { count: "exact", head: true }).is("reports.resolved_at", null),
     weddings().eq("is_visible", true).is("locked_at", null),
-    weddings().or("is_visible.eq.false,locked_at.not.is.null"),
     weddings().gte("published_at", new Date(Date.now() - WEEK).toISOString()),
     db.from("rsvps").select("id", { count: "exact", head: true }).is("deleted_at", null),
     db.from("weddings").select(columns).gt("revision", 0).is("rsvps.deleted_at", null).is("reports.resolved_at", null).order("updated_at", { ascending: false }).limit(5),
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "reported"),
+    db.from("payment_account").select("only_row", { count: "exact", head: true }),
+    readTotals(),
   ]);
-  for (const result of [users, reported, visible, hidden, fresh, responses, recent, orders]) fail("Đọc số liệu", result.error);
+  for (const result of [users, reported, visible, fresh, responses, recent, orders, account]) fail("Đọc số liệu", result.error);
   return {
     users: "total" in users.data ? users.data.total : 0,
     reported: reported.count ?? 0,
     orders: orders.count ?? 0,
+    hasAccount: (account.count ?? 0) > 0,
+    totals,
     visible: visible.count ?? 0,
-    hidden: hidden.count ?? 0,
     fresh: fresh.count ?? 0,
     responses: responses.count ?? 0,
     recent: await Promise.all((recent.data ?? []).map(toItem)),
@@ -150,9 +162,14 @@ export async function readWedding(id: string) {
   const reports = await createAdminClient().from("reports").select("id, reason, note, created_at").eq("wedding_id", id).is("resolved_at", null).order("created_at", { ascending: false });
   fail("Đọc báo cáo", reports.error);
   const extra = z.object({ created_at: z.string(), published_at: z.string().nullable(), content: z.unknown(), wedding_slugs: z.array(z.object({ slug: z.string() })) }).parse(data);
+  const plans = await getPlans();
+  const wedding = await toItem(data);
   const content = extra.content ? publishedContentSchema.parse(extra.content) : null;
   return {
-    ...(await toItem(data)),
+    ...wedding,
+    planName: plans[wedding.plan].name,
+    /** Gói tặng được từ trang này */
+    giftName: plans.full.name,
     openReports: reportSchema.parse(reports.data).map((r) => ({ id: r.id, reason: r.reason, note: r.note, createdAt: r.created_at })),
     createdAt: extra.created_at,
     publishedAt: extra.published_at,

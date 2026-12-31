@@ -17,7 +17,7 @@ export function AccountsPanel({ filters }: { filters: AccountFilters }) {
   const { q, status } = filters;
   return (
     <>
-      <SearchFilters action="/quan-tri/tai-khoan" label="Tìm tài khoản" hint="Nhập tên hoặc email, không cần gõ dấu." placeholder="Ví dụ: ngoc tien" q={q} status={status} statuses={accountStatuses} hrefOf={(s) => accountsHref({ q, status: s, page: 1 })} />
+      <SearchFilters action="/quan-tri/tai-khoan" label="Tìm tài khoản theo tên hoặc email" placeholder="Ví dụ: ngoc tien" q={q} status={status} statuses={accountStatuses} hrefOf={(s) => accountsHref({ q, status: s, page: 1 })} />
       <AdminData key={accountsHref(filters)} load={listAccounts} input={filters} loading={<div className="flex flex-col gap-3"><LogoLoader />{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
         {({ items, total, page, pages }) =>
           total === 0 ? (

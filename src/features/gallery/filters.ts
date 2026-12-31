@@ -30,4 +30,4 @@ export function galleryHref(filter: Filter, page = 1) {
   return `/mau-thiep${query.size ? `?${query}` : ""}`;
 }
 
-export const planName = (t: Priced) => (t.free ? "Miễn phí" : "Gói Trọn vẹn");
+export const planName = (t: Priced) => (t.free ? "Miễn phí" : "Gói trả phí");

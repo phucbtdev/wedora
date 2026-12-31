@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCopy } from "@/features/publish/share-link";
-import { formatMoney, plans } from "@/lib/plans";
+import { formatMoney } from "@/lib/plans";
 import { site, zaloLink } from "@/lib/site";
 import type { Payment } from "./actions";
 import type { Order } from "./repository";
@@ -26,15 +26,15 @@ function CopyLine({ label, value, copied = value }: { label: string; value: stri
   );
 }
 
-type Props = { order: Order; payment: Payment | null; pending: boolean; onReported: () => void; onCancel: () => void };
+type Props = { /** Tên gói */ name: string; order: Order; payment: Payment | null; pending: boolean; onReported: () => void; onCancel: () => void };
 
 /** Đơn chờ chuyển tiền: mã QR đã điền sẵn số tiền và nội dung, kèm từng dòng để chép tay. */
-export function PaymentCard({ order, payment, pending, onReported, onCancel }: Props) {
+export function PaymentCard({ name, order, payment, pending, onReported, onCancel }: Props) {
   const [asking, setAsking] = useState(false);
   return (
     <section aria-label="Chuyển khoản" className="flex flex-col gap-4">
       <div className="rounded-4xl bg-background p-5">
-        <h2 className="text-xl font-semibold">Chuyển {formatMoney(order.amount)} cho gói {plans[order.plan].name}</h2>
+        <h2 className="text-xl font-semibold">Chuyển {formatMoney(order.amount)} cho gói {name}</h2>
         {payment ? (
           <>
             <p className="mt-1 text-muted-foreground">Mở ứng dụng ngân hàng và quét mã. Nếu đang xem trên điện thoại, hãy lưu ảnh rồi chọn quét từ thư viện ảnh.</p>
@@ -69,13 +69,13 @@ export function PaymentCard({ order, payment, pending, onReported, onCancel }: P
 }
 
 /** Khách đã báo chuyển tiền: chỉ còn chờ Wedora đối chiếu. */
-export function WaitingCard({ order, onReload }: { order: Order; onReload: () => void }) {
+export function WaitingCard({ name, order, onReload }: { name: string; order: Order; onReload: () => void }) {
   return (
     <section aria-label="Đang kiểm tra" className="flex flex-col gap-4">
       <div role="status" className="rounded-4xl bg-background p-6">
         <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-warning/10 text-warning"><Clock className="size-8" /></span>
         <h2 className="mt-4 text-xl font-semibold">Wedora đang kiểm tra khoản chuyển</h2>
-        <p className="mt-1">Gói {plans[order.plan].name} mở ngay khi Wedora thấy {formatMoney(order.amount)} với nội dung <strong className="font-semibold">{order.code}</strong>. Bạn cứ sửa thiệp trong lúc chờ.</p>
+        <p className="mt-1">Gói {name} mở ngay khi Wedora thấy {formatMoney(order.amount)} với nội dung <strong className="font-semibold">{order.code}</strong>. Bạn cứ sửa thiệp trong lúc chờ.</p>
       </div>
       <Button asChild size="lg"><Link href="/tao-thiep">Sửa thiệp tiếp</Link></Button>
       <Button variant="outline" size="lg" onClick={onReload}>Kiểm tra lại</Button>

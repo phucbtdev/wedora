@@ -1,23 +1,21 @@
 "use client";
 
-import { Banknote, CircleCheck, CircleDashed, CircleX, Clock, Gem, Settings, Undo2 } from "lucide-react";
+import { Banknote, CircleCheck, CircleDashed, CircleX, Clock, Gem, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type MouseEvent } from "react";
 import { LogoLoader } from "@/components/logo-loader";
 import { Pagination } from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { GroupedList, GroupedRow, IconTile, rowAction } from "@/components/ui/grouped-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/dates";
-import { formatMoney, plans } from "@/lib/plans";
+import { formatMoney } from "@/lib/plans";
 import { AdminData } from "./admin-data";
-import { BillingSettingsForm } from "./billing-settings-form";
 import { IdentityCell } from "./identity-cell";
-import { getBillingSettings, listOrders } from "./order-actions";
+import { listOrders } from "./order-actions";
 import { ordersHref, orderViews, type OrderFilters } from "./order-filters";
 import { OrderSheet } from "./order-sheet";
 import type { OrderItem } from "./orders-repository";
@@ -42,23 +40,12 @@ const customer = (o: OrderItem) => o.email || "Tài khoản đã xoá";
 
 export function OrdersPanel({ filters }: { filters: OrderFilters }) {
   const { q, view } = filters;
-  const [settings, setSettings] = useState(false);
-  const settingsButton = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <Button ref={settingsButton} variant="outline" className="mb-4" onClick={() => setSettings(true)}><Settings aria-hidden="true" className="size-5" />Giá gói và tài khoản nhận tiền</Button>
-      <BottomSheet open={settings} onClose={() => setSettings(false)} onClosed={() => settingsButton.current?.focus({ preventScroll: true })} title="Giá gói và tài khoản nhận tiền">
-        <AdminData load={getBillingSettings} input={undefined} loading={<Skeleton className="h-96 rounded-3xl" />}>{(s) => <BillingSettingsForm initial={s} />}</AdminData>
-      </BottomSheet>
-      <SearchFilters action="/quan-tri/goi" label="Tìm đơn" hint="Nhập mã trong nội dung chuyển khoản hoặc email. Tìm ở mọi trạng thái." placeholder="Ví dụ: WEDORA7K3M9Q" q={q} status={view} statuses={orderViews} hrefOf={(v) => ordersHref({ q: "", view: v, page: 1 })} />
+      <SearchFilters action="/quan-tri/goi" label="Tìm đơn theo mã chuyển khoản hoặc email" placeholder="Ví dụ: WEDORA7K3M9Q" q={q} status={view} statuses={orderViews} hrefOf={(v) => ordersHref({ q: "", view: v, page: 1 })} />
       <AdminData key={ordersHref(filters)} load={listOrders} input={filters} loading={<div className="flex flex-col gap-3"><LogoLoader />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-3xl" />)}</div>}>
-        {({ totals, items, total, page, pages }) => (
-          <>
-            <dl className="mb-4 grid grid-cols-2 gap-3 sm:max-w-xl">
-              <div className="rounded-3xl bg-background p-4"><dt className="text-sm text-muted-foreground">Thu tháng này</dt><dd className="text-xl font-semibold tabular-nums">{formatMoney(totals.monthAmount)}</dd><dd className="text-sm text-muted-foreground">{totals.monthOrders} đơn</dd></div>
-              <div className="rounded-3xl bg-background p-4"><dt className="text-sm text-muted-foreground">Thu từ đầu</dt><dd className="text-xl font-semibold tabular-nums">{formatMoney(totals.totalAmount)}</dd><dd className="text-sm text-muted-foreground">Đã trừ đơn thu hồi</dd></div>
-            </dl>
-            {total === 0 ? (
+        {({ items, total, page, pages }) => (
+          total === 0 ? (
               <Empty>
                 <EmptyMedia><Gem /></EmptyMedia>
                 <EmptyTitle>{q ? "Không tìm thấy đơn nào" : view === "cho-kiem-tra" ? "Không có đơn nào chờ kiểm tra" : "Chưa có đơn nào ở mục này"}</EmptyTitle>
@@ -71,8 +58,7 @@ export function OrdersPanel({ filters }: { filters: OrderFilters }) {
                 <OrderList items={items} />
                 <div className="mt-6"><Pagination page={page} pages={pages} label="Phân trang đơn" href={(n) => ordersHref({ q, view, page: n })} /></div>
               </>
-            )}
-          </>
+            )
         )}
       </AdminData>
     </>
@@ -103,7 +89,7 @@ function OrderList({ items }: { items: OrderItem[] }) {
             {orders.map((o) => (
               <TableRow key={o.id} className="hover:bg-muted/60">
                 <IdentityCell name={o.code} note={customer(o)} onOpen={open(o)} />
-                <TableCell className="whitespace-nowrap">{plans[o.plan].name}</TableCell>
+                <TableCell className="whitespace-nowrap">{o.planName}</TableCell>
                 <TableCell className="text-right whitespace-nowrap tabular-nums">{orderMoney(o)}</TableCell>
                 <TableCell><OrderBadge status={o.status} /></TableCell>
                 <TableCell className="whitespace-nowrap tabular-nums max-xl:hidden">{formatDateTime(o.createdAt)}</TableCell>
@@ -120,7 +106,7 @@ function OrderList({ items }: { items: OrderItem[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{o.code}</span>
                   <span className="block truncate text-sm font-normal text-muted-foreground">{customer(o)}</span>
-                  <span className="block text-sm font-normal text-muted-foreground">{plans[o.plan].name}, {orderMoney(o)}</span>
+                  <span className="block text-sm font-normal text-muted-foreground">{o.planName}, {orderMoney(o)}</span>
                   <span className="mt-1.5 flex"><OrderBadge status={o.status} /></span>
                 </span>
               </GroupedRow>

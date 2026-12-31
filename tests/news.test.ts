@@ -1,9 +1,10 @@
 import { expect, it } from "vitest";
 import { guestsHref, totalNews, type PublishedWedding } from "@/features/publish/weddings";
+import { defaultPlans } from "@/lib/plans";
 import { isNew } from "@/features/rsvp/is-new";
 
 const wedding = (weddingId: string, answers: number, wishes: number) => ({ weddingId, news: { answers, wishes } }) as PublishedWedding;
-const account = (...weddings: PublishedWedding[]) => ({ state: "signed-in" as const, email: "", name: "", photo: null, admin: false, weddings, billing: { draftPlan: "free" as const, waiting: false, fullPrice: null } });
+const account = (...weddings: PublishedWedding[]) => ({ state: "signed-in" as const, email: "", name: "", photo: null, admin: false, weddings, billing: { draftPlan: "free" as const, waiting: false, plans: defaultPlans } });
 
 it("cộng tin mới của mọi thiệp, và dẫn tới thiệp có tin", () => {
   expect(totalNews(account(wedding("a", 0, 0), wedding("b", 2, 1)))).toBe(3);

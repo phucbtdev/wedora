@@ -38,7 +38,7 @@ export function TemplateSheet({ open, choices, current, content, onChoose, onClo
                 <span aria-hidden="true" className="block overflow-hidden rounded-2xl ring-offset-2 ring-offset-background transition-transform group-hover:-translate-y-1 group-aria-pressed:ring-3 group-aria-pressed:ring-primary motion-reduce:transition-none"><CoverScale><Cover content={content} /></CoverScale></span>
                 {selected && <span aria-hidden="true" className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"><Check className="size-4" /></span>}
                 <span className="mt-2 block leading-tight font-medium group-aria-pressed:font-semibold group-aria-pressed:text-primary">{t.name}</span>
-                <span className="block text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Trọn vẹn"}</span>
+                <span className="block text-sm text-muted-foreground">{t.free ? "Miễn phí" : "Trả phí"}</span>
               </button>
             </li>
           );
