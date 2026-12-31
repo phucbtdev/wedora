@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -125,6 +125,58 @@ function NumberedList({ items, theme, onAlt, edit }: StoryProps) {
         <li key={s.id} className={`grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 border-t py-6 ${theme.timeline.line}`}>
           <span aria-hidden="true" className={`text-[64px] leading-[0.85] ${theme.heading} ${onAlt ? theme.altAccent : theme.accent}`}>{i + 1}</span>
           <div className="reveal"><Milestone item={s} theme={theme} accent="" edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Khung bầu dục nối nhau bằng hai sợi ruy băng, hình đánh dấu nằm trên đỉnh khung. */
+function Medallions({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group">
+          <span aria-hidden="true" className={`mx-auto block h-9 w-3 border-x-2 group-first:hidden ${theme.timeline.line}`} />
+          <div className={`reveal relative mt-5 [border-radius:50%/70px] border-4 px-9 pt-10 pb-10 group-not-first:mt-4 ${theme.timeline.line} ${onAlt ? theme.page : theme.alt}`}>
+            <Mark Marker={Marker} className="absolute -top-5 left-1/2 -translate-x-1/2" />
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Ô cửa vòm nhọn: đỉnh vòm mang hình đánh dấu, thân cửa là chữ. */
+function LancetWindows({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-8 text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className={`reveal relative bg-current [clip-path:polygon(50%_0,68%_22px,84%_52px,95%_88px,100%_124px,100%_100%,0_100%,0_124px,5%_88px,16%_52px,32%_22px)] ${onAlt ? theme.altAccent : theme.accent}`}>
+          <div className={`px-7 pt-[72px] pb-8 [clip-path:polygon(50%_5px,67.5%_27px,83%_56px,93.8%_91px,calc(100%-4px)_126px,calc(100%-4px)_calc(100%-4px),4px_calc(100%-4px),4px_126px,6.2%_91px,17%_56px,32.5%_27px)] ${onAlt ? theme.page : theme.alt}`}>
+            <Mark Marker={Marker} className="mx-auto mb-3" />
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const steps = ["pr-10", "px-5", "pl-10"];
+
+/** Bậc thang: mỗi mốc lùi vào thêm một bậc, ba nét kẻ chạy dọc cạnh trái. */
+function Staircase({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-3 wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className={`reveal ${steps[i % 3]}`}>
+          <div className={`relative border-y-2 border-r-2 border-l-[10px] border-l-current px-5 py-5 ${theme.timeline.line} ${onAlt ? theme.page : theme.alt}`}>
+            <span aria-hidden="true" className={`absolute inset-y-0 left-1.5 border-l-2 ${theme.timeline.line}`} />
+            <Mark Marker={Marker} className="float-right -mt-1 ml-3" />
+            <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+          </div>
         </li>
       ))}
     </ol>

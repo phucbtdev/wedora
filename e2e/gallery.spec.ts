@@ -24,9 +24,8 @@ test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được
   const items = page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem");
   await expect(items).toHaveCount(templateIds.length);
   const filter = page.getByRole("navigation", { name: "Lọc theo gói" });
-  // Chưa đủ bảy mẫu nên chưa cần bộ lọc; vào bằng link đã lọc thì có để quay lại.
-  await expect(filter).toHaveCount(0);
-  await page.goto("/mau-thiep?goi=mien-phi");
+  await filter.getByRole("link", { name: /Miễn phí/ }).click();
+  await expect(page).toHaveURL(/goi=mien-phi/);
   await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
   await expect(items).toHaveCount(1);
   await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");

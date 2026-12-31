@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves" | "feathers" | "glass" | "fireworks"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
 const petal = "M20 20C6 14 9 2 20 1C31 2 34 14 20 20Z";
+const shards = ["M20 2L33 18L22 38L7 20Z", "M8 6L34 12L18 37Z", "M12 4H30L36 22L20 37L5 24Z"];
 const star = "M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z";
 
 const Svg = ({ size, className = "", children }: { size: number; className?: string; children: ReactNode }) => <svg width={size} height={size} viewBox="0 0 40 40" className={`block ${className}`}>{children}</svg>;
@@ -18,9 +19,12 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   flowers: (i) => <Svg size={20 + (i % 3) * 5} className={spin}>{[0, 120, 240].map((t) => <path key={t} d={petal} fill="currentColor" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3" fill="#FFF6E0" /></Svg>,
   bubbles: (i) => <Svg size={12 + (i % 4) * 7}><circle cx="20" cy="20" r="17.5" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.5" /><path d="M10 17A11 11 0 0 1 17 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" fill="none" /></Svg>,
   leaves: (i) => <Svg size={22 + (i % 3) * 6} className={spin}><path d="M20 38C6 28 6 12 20 2C34 12 34 28 20 38ZM20 38V10M20 20L13 14M20 20L27 14M20 29L12 22M20 29L28 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></Svg>,
+  feathers: (i) => <Svg size={30 + (i % 3) * 8} className={spin}><path d="M35 3C20 3 8 12 7 29C20 30 32 21 35 3Z" fill="currentColor" /><path d="M31 8C22 16 12 24 3 38M24 14L15 13M19 19L9 20M27 11L27 20M20 18L20 26" stroke="#94702B" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" fill="none" /></Svg>,
+  glass: (i) => <Svg size={20 + (i % 3) * 6} className={spin}><path d={shards[i % 3]} fill="currentColor" stroke="#0B0B20" strokeWidth="2.4" strokeLinejoin="round" /><path d="M16 12L13 20" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="2.4" strokeLinecap="round" /></Svg>,
+  fireworks: (i) => <Svg size={58 + (i % 3) * 28}>{Array.from({ length: 12 }, (_, k) => <path key={k} d={k % 2 ? "M20 13V7" : "M20 12V2"} stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" transform={`rotate(${k * 30} 20 20)`} />)}</Svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", glass: "animate-effect-fall", fireworks: "animate-effect-burst" };
 
 const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
 const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";
@@ -39,16 +43,19 @@ export function CoverEffect({ kind, colors }: CoverEffectStyle) {
             // Vị trí tính theo số thứ tự, không ngẫu nhiên, để máy chủ và trình duyệt vẽ giống nhau.
             const duration = 10 + ((i * 5) % 7);
             const flying = kind === "butterflies";
-            const style = { [flying ? "top" : "left"]: flying ? `${(i * 31 + 6) % 78}%` : `${(i * 37 + 3) % 96}%`, color: colors[i % colors.length], animationDuration: `${duration}s`, animationDelay: `${((i * 13) % 18) * 0.6}s`, "--sway": `${((i * 29) % 110) - 55}px` } as CSSProperties;
-            return <span key={i} className={`absolute opacity-0 ${flying ? "inset-x-0" : "inset-y-0"} ${paths[kind]}`} style={style}>{shapes[kind](i)}</span>;
+            // Pháo hoa nở tại chỗ, nên cần cả vị trí dọc.
+            const still = kind === "fireworks";
+            const style = { [flying ? "top" : "left"]: flying ? `${(i * 31 + 6) % 78}%` : `${(i * 37 + 3) % 96}%`, ...(still && { top: `${(i * 23 + 4) % 84}%` }), color: colors[i % colors.length], animationDuration: `${duration}s`, animationDelay: `${((i * 13) % 18) * 0.6}s`, "--sway": `${((i * 29) % 110) - 55}px` } as CSSProperties;
+            return <span key={i} className={`absolute opacity-0 ${flying ? "inset-x-0" : still ? "-ml-8" : "inset-y-0"} ${paths[kind]}`} style={style}>{shapes[kind](i)}</span>;
           })}
         </div>
       </div>
       <div aria-hidden="true" className={`${layer} z-[3]`}>
         <div data-edge-effect="" className={screen}>
           {Array.from({ length: 8 }, (_, i) => {
-            const style = { [i % 2 ? "right" : "left"]: `${((i * 3) % 5) - 3}%`, color: colors[i % colors.length], animationDuration: `${12 + ((i * 5) % 7)}s`, animationDelay: `${i * 1.7}s`, "--sway": `${(i % 2 ? -1 : 1) * 10}px` } as CSSProperties;
-            return <span key={i} className={`absolute inset-y-0 opacity-0 ${kind === "butterflies" ? "animate-effect-rise" : paths[kind]}`} style={style}>{shapes[kind](0)}</span>;
+            const still = kind === "fireworks";
+            const style = { [i % 2 ? "right" : "left"]: still ? "-22px" : `${((i * 3) % 5) - 3}%`, ...(still && { top: `${(i * 37 + 8) % 88}%` }), color: colors[i % colors.length], animationDuration: `${12 + ((i * 5) % 7)}s`, animationDelay: `${i * 1.7}s`, "--sway": `${(i % 2 ? -1 : 1) * 10}px` } as CSSProperties;
+            return <span key={i} className={`absolute opacity-0 ${still ? "" : "inset-y-0"} ${kind === "butterflies" ? "animate-effect-rise" : paths[kind]}`} style={style}>{shapes[kind](0)}</span>;
           })}
         </div>
       </div>

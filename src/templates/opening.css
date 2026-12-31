@@ -36,6 +36,9 @@
     .opening-tile { animation: opening-tile 0.55s ease-in calc(var(--wait) + 0.1s) both; }
     .opening-rise { animation: opening-rise 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-sink { animation: opening-sink 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-drape-left { animation: opening-drape-left 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-drape-right { animation: opening-drape-right 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-through { animation: opening-through 1.4s cubic-bezier(0.7, 0, 0.6, 1) 0.1s both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
@@ -51,5 +54,8 @@
 @keyframes opening-tile { to { transform: rotateY(90deg) scale(0.6); } }
 @keyframes opening-rise { to { transform: translateY(-115%); } }
 @keyframes opening-sink { to { transform: translateY(115%); } }
+@keyframes opening-drape-left { to { transform: translateX(-12%) scaleX(0.08); } }
+@keyframes opening-drape-right { to { transform: translateX(12%) scaleX(0.08); } }
+@keyframes opening-through { 55% { opacity: 1; } to { opacity: 0; transform: scale(9) rotate(35deg); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
 @keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

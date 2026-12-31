@@ -24,7 +24,7 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 
 | Có | Chưa có |
 |---|---|
-| 6 mẫu thiệp, đổi mẫu giữ nguyên nội dung | Kéo thả tự do |
+| 9 mẫu thiệp, đổi mẫu giữ nguyên nội dung | Kéo thả tự do |
 | Trình sửa có xem trước, tự lưu | Ứng dụng điện thoại |
 | Nhiều lễ trong một đám cưới, có âm lịch | Bản tiếng Anh |
 | Một thiệp ghi đủ thông tin nhà trai và nhà gái | Thiệp khác nhau theo từng bên |
@@ -85,7 +85,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Hỗ trợ qua Zalo:** trang chủ, kho mẫu, Các cặp đôi, trình sửa, Khách mời, Tài khoản và Quản lý thiệp có nút mở khung chat Zalo của Wedora ở tab mới. Trang thiệp của khách không có, vì khách cần hỏi cô dâu, chú rể. Số Zalo đặt ở `src/lib/site.ts`; để trống thì nút tự ẩn.
 - Mỗi mẫu có trang xem thử đầy đủ, ghi rõ miễn phí hay trả phí.
 - Có bảng giá và câu hỏi thường gặp.
-- **Đã làm:** sáu mẫu: Song Hỷ (truyền thống, miễn phí), Rượu Vang (tiệc tối), Vườn Sớm (ngoài trời), Gạch Bông (Đông Dương), Sóng Biển (bên biển), Giấy Trắng (tối giản). Kho mẫu `/mau-thiep` lọc theo gói (bộ lọc tự hiện khi có từ 7 mẫu), 12 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 13 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.
+- **Đã làm:** chín mẫu: Song Hỷ (truyền thống, miễn phí), Rượu Vang (tiệc tối), Vườn Sớm (ngoài trời), Gạch Bông (Đông Dương), Sóng Biển (bên biển), Giấy Trắng (tối giản), và ba mẫu châu Âu: Cung Điện (hoàng gia Pháp), Kính Màu (nhà thờ cổ), Đêm Paris (art deco). Kho mẫu `/mau-thiep` lọc theo gói (bộ lọc tự hiện khi có từ 7 mẫu), 12 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 13 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.
 - **Đã làm (Các cặp đôi):** trang công khai `/cap-doi` trưng bìa thiệp, tên, ngày cưới và số ngày còn lại của những cặp đôi **tự bật** mục **Hiện trên trang Các cặp đôi** (mặc định tắt, ở hộp xuất bản và trang Tài khoản). Bấm vào là mở cả thiệp, nên chỗ bật nói rõ người lạ sẽ thấy địa chỉ, tên cha mẹ, số tài khoản và mã QR. Cặp mới bật đứng đầu, 12 cặp mỗi trang. Thiệp tạm ẩn thì tự rời trang. Trang đặt `noindex`.
 
 ### 6.2 Trình sửa thiệp
@@ -109,9 +109,9 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, lịch trình, chuyện tình yêu, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link qua Zalo, Messenger có ảnh bìa bên trái, tên và ngày bên phải; không có ảnh bìa thì chỉ có tên và ngày.
 - **Đã làm (ảnh QR mừng cưới):** tối đa 4 tài khoản, mỗi tài khoản một ảnh mã QR do cặp đôi lưu từ ứng dụng ngân hàng. Có ảnh QR thì tên, ngân hàng và số tài khoản không bắt buộc. Khách bấm **Xem mã QR mừng cưới** mới thấy, kèm cách lưu ảnh để quét; Wedora không đọc hay kiểm tra mã trong ảnh.
-- **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa, Gạch Bông là bàn cờ gạch, Sóng Biển là bưu thiếp đặt nghiêng, Giấy Trắng là mục lục đánh số. Bản nháp mới có sẵn lịch trình, câu chuyện và ba ảnh mẫu trong album giống trang xem thử, để bấm **Dùng mẫu này** là thấy thiệp đủ các phần; ảnh mẫu là tranh vẽ theo phong cách từng mẫu, đổi mẫu thì đổi theo và tự nhường chỗ khi có ảnh thật; mỗi phần có nút xoá nhanh nội dung mẫu, và hộp xuất bản nhắc khi còn sót. Đã điền nội dung của mình rồi thì chọn mẫu khác chỉ đổi mẫu, không chèn thêm nội dung mẫu. Tài khoản quản trị bấm **Dùng mẫu này** là bắt đầu một thiệp mới, bản đang sửa dở được cất lại.
-- **Đã làm (diện mạo từng mẫu):** mỗi mẫu bày một kiểu ở mọi phần: gia đình, lễ và tiệc, album, chuyện tình yêu, tiêu đề, họa tiết nền và mép nối giữa các phần (mây, đường cong, thảm cỏ, bậc gạch, sóng trôi, giấy xé).
-- **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng (giấy vàng và đồng tiền, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực), chạy suốt chiều dài thiệp, phía sau chữ; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Mở thiệp** hoặc **Bật nhạc** mới phát. Cặp đôi chọn trong kho nhạc do quản trị quản lý (mục 6.8), chưa tự tải nhạc riêng lên được vì vướng bản quyền.
+- **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa, Gạch Bông là bàn cờ gạch, Sóng Biển là bưu thiếp đặt nghiêng, Giấy Trắng là mục lục đánh số, Cung Điện là khung bầu dục nối bằng ruy băng, Kính Màu là ô cửa vòm nhọn, Đêm Paris là bậc thang. Bản nháp mới có sẵn lịch trình, câu chuyện và ba ảnh mẫu trong album giống trang xem thử, để bấm **Dùng mẫu này** là thấy thiệp đủ các phần; ảnh mẫu là tranh vẽ theo phong cách từng mẫu, đổi mẫu thì đổi theo và tự nhường chỗ khi có ảnh thật; mỗi phần có nút xoá nhanh nội dung mẫu, và hộp xuất bản nhắc khi còn sót. Đã điền nội dung của mình rồi thì chọn mẫu khác chỉ đổi mẫu, không chèn thêm nội dung mẫu. Tài khoản quản trị bấm **Dùng mẫu này** là bắt đầu một thiệp mới, bản đang sửa dở được cất lại.
+- **Đã làm (diện mạo từng mẫu):** mỗi mẫu bày một kiểu ở mọi phần: gia đình, lễ và tiệc, album, chuyện tình yêu, tiêu đề, họa tiết nền và mép nối giữa các phần (mây, đường cong, thảm cỏ, bậc gạch, sóng trôi, giấy xé, rèm rủ, vòm nhọn, răng cưa vàng).
+- **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng (giấy vàng và đồng tiền, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa), chạy suốt chiều dài thiệp, phía sau chữ; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Mở thiệp** hoặc **Bật nhạc** mới phát. Cặp đôi chọn trong kho nhạc do quản trị quản lý (mục 6.8), chưa tự tải nhạc riêng lên được vì vướng bản quyền.
 - **Đã làm (màn mở thiệp):** khách bấm link thì thấy thiệp đang đóng, có tên hai bạn và nút **Mở thiệp**. Song Hỷ mở hai cánh cửa, Rượu Vang mở phong bì, Vườn Sớm rẽ cành lá, Gạch Bông lật từng viên gạch, Sóng Biển rút mặt nước, Giấy Trắng kéo tờ giấy lên. Lần nào vào link cũng có màn này, và nhạc phát từ cú bấm đó. Cặp đôi tắt được ở mục **Nhạc và hiệu ứng**.
 - **Đã làm (quay lại sau khi đăng nhập):** đăng nhập từ hộp xuất bản thì về đúng bước xuất bản đang dở; từ trang Khách mời, Quản lý thiệp hoặc quản trị thì về trang đó; còn lại về trang Tài khoản, không mở hộp nào. Nơi về chỉ nhận các trang có trong `lib/sign-in.ts`.
 - **Đã làm (tài khoản):** Google luôn hỏi chọn tài khoản khi đăng nhập; đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
@@ -232,7 +232,7 @@ Thống kê không chứa tên, số điện thoại hay mã link của khách.
 | Wedora dễ dùng và đẹp hơn hẳn | Cho cùng người thử Wedora và ChungDoi, CineLove, Trao Thiệp | Tìm thêm điểm khác biệt trước khi mở bán |
 | Cặp đôi chịu nhập danh sách khách | Cho dùng thử với 10 khách thật | Lấy link chung làm trọng tâm |
 | 199.000đ là mức hợp lý | Hỏi số tiền họ đã trả, không hỏi "bạn có sẵn sàng trả" | Đổi giá hoặc quyền lợi |
-| Sáu mẫu là đủ để bắt đầu | Xem người dùng thử có bỏ đi vì thiếu mẫu | Thêm mẫu trước khi mở bán |
+| Chín mẫu là đủ để bắt đầu | Xem người dùng thử có bỏ đi vì thiếu mẫu | Thêm mẫu trước khi mở bán |
 
 Ngoài ra cần luật sư xác nhận về dữ liệu cá nhân và nơi đặt máy chủ trước khi mở rộng rãi.
 
@@ -241,4 +241,4 @@ Ngoài ra cần luật sư xác nhận về dữ liệu cá nhân và nơi đặ
 1. **Bản dùng thử:** kho mẫu, trình sửa, đổi mẫu; dữ liệu lưu trên máy người dùng.
 2. **Gửi được thật:** đăng nhập, xuất bản, link chung.
 3. **Đủ cho một đám cưới:** khách mời, link riêng, xác nhận tham dự, lời chúc, tổng quan.
-4. **Mở bán:** sáu mẫu hoàn chỉnh, thanh toán, quản trị, điều khoản và chính sách bảo mật.
+4. **Mở bán:** chín mẫu hoàn chỉnh, thanh toán, quản trị, điều khoản và chính sách bảo mật.

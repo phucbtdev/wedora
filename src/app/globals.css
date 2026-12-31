@@ -43,6 +43,9 @@
   --font-philosopher: var(--font-philosopher-sans), system-ui, sans-serif;
   --font-dancing: var(--font-dancing-script), cursive;
   --font-playfair: var(--font-playfair-display), Georgia, serif;
+  --font-great-vibes: var(--font-great-vibes-script), cursive;
+  --font-grenze: var(--font-grenze-gotisch), Georgia, serif;
+  --font-josefin: var(--font-josefin-sans), system-ui, sans-serif;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;
   --text-display: 2.5rem;

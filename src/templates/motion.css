@@ -6,6 +6,7 @@
   --animate-effect-fall: effect-fall 12s linear 20 both;
   --animate-effect-rise: effect-rise 12s ease-in-out 20 both;
   --animate-effect-flutter: effect-flutter 14s linear 18 both;
+  --animate-effect-burst: effect-burst 12s ease-out 20 both;
   --animate-effect-spin: effect-spin 4s ease-in-out 60 alternate both;
   --animate-effect-twinkle: effect-twinkle 1.6s ease-in-out 150 alternate both;
   --animate-effect-flap: effect-flap 0.45s ease-in-out 530 alternate both;
@@ -31,6 +32,12 @@
   75% { transform: translate(74%, -40px) rotate(38deg); }
   100% { opacity: 0; transform: translate(102%, 20px) rotate(14deg); }
 }
+@keyframes effect-burst {
+  0% { opacity: 0; transform: scale(0.1); }
+  6% { opacity: 0.9; }
+  16% { opacity: 0.75; transform: scale(1); }
+  30%, 100% { opacity: 0; transform: scale(1.15) translateY(8px); }
+}
 @keyframes effect-spin {
   from { transform: rotate(-60deg) rotateY(0deg); }
   to { transform: rotate(150deg) rotateY(150deg); }
@@ -50,6 +57,9 @@
 @keyframes reveal-zoom { from { transform: scale(0.86); } }
 @keyframes reveal-tilt { from { transform: translateY(46px) rotate(5deg); } }
 @keyframes reveal-slide { from { transform: translateX(30px); } }
+@keyframes reveal-bow { from { transform: perspective(900px) translateY(30px) rotateX(-28deg); } }
+@keyframes reveal-lift { from { transform: translateY(60px) scaleY(0.88); } }
+@keyframes reveal-drop { from { transform: translateY(-34px); } }
 
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
@@ -58,6 +68,9 @@
 [data-reveal="zoom"] .reveal { --reveal: reveal-zoom; }
 [data-reveal="tilt"] .reveal { --reveal: reveal-tilt; }
 [data-reveal="slide"] .reveal { --reveal: reveal-slide; }
+[data-reveal="bow"] .reveal { --reveal: reveal-bow; }
+[data-reveal="lift"] .reveal { --reveal: reveal-lift; }
+[data-reveal="drop"] .reveal { --reveal: reveal-drop; }
 
 /* Trình duyệt chưa hỗ trợ thì nội dung hiện sẵn, không mất gì. */
 @supports (animation-timeline: view()) {

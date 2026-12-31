@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Cormorant_Garamond, Dancing_Script, Lora, Philosopher, Playfair_Display, Yeseva_One } from "next/font/google";
+import { Be_Vietnam_Pro, Cormorant_Garamond, Dancing_Script, Great_Vibes, Grenze_Gotisch, Josefin_Sans, Lora, Philosopher, Playfair_Display, Yeseva_One } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -10,6 +10,9 @@ const lora = Lora({ subsets: ["latin", "vietnamese"], weight: ["400", "500"], st
 const philosopher = Philosopher({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-philosopher-sans", preload: false });
 const dancing = Dancing_Script({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-dancing-script", preload: false });
 const playfair = Playfair_Display({ subsets: ["latin", "vietnamese"], weight: "400", style: ["normal", "italic"], variable: "--font-playfair-display", preload: false });
+const greatVibes = Great_Vibes({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-great-vibes-script", preload: false });
+const grenze = Grenze_Gotisch({ subsets: ["latin", "vietnamese"], weight: "500", variable: "--font-grenze-gotisch", preload: false });
+const josefin = Josefin_Sans({ subsets: ["latin", "vietnamese"], weight: "600", variable: "--font-josefin-sans", preload: false });
 
 export const metadata: Metadata = {
   // Zalo và Messenger cần địa chỉ ảnh đầy đủ. Không đặt SITE_URL thì Next.js tự lấy theo Vercel.
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${philosopher.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${grenze.variable} ${josefin.variable}`}>
       <body>{children}</body>
     </html>
   );

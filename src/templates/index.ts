@@ -1,4 +1,19 @@
 import type { ComponentType } from "react";
+import { CungDienCover } from "./cung-dien/cover";
+import { CungDienMarker } from "./cung-dien/marker";
+import { CungDienOrnament } from "./cung-dien/ornament";
+import { CungDienOpening } from "./cung-dien/opening";
+import { cungDienTheme } from "./cung-dien/theme";
+import { KinhMauCover } from "./kinh-mau/cover";
+import { KinhMauMarker } from "./kinh-mau/marker";
+import { KinhMauOrnament } from "./kinh-mau/ornament";
+import { KinhMauOpening } from "./kinh-mau/opening";
+import { kinhMauTheme } from "./kinh-mau/theme";
+import { DemParisCover } from "./dem-paris/cover";
+import { DemParisMarker } from "./dem-paris/marker";
+import { DemParisOrnament } from "./dem-paris/ornament";
+import { DemParisOpening } from "./dem-paris/opening";
+import { demParisTheme } from "./dem-paris/theme";
 import { RuouVangCover } from "./ruou-vang/cover";
 import { RuouVangMarker } from "./ruou-vang/marker";
 import { RuouVangOrnament } from "./ruou-vang/ornament";
@@ -144,7 +159,52 @@ export const giayTrang: InvitationTemplate = {
   share: { background: "#FAF7F2", names: "#A84E2C", text: "#2B2826" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang];
+export const cungDien: InvitationTemplate = {
+  id: "cung-dien",
+  name: "Cung Điện",
+  description: "Gương mạ vàng, đèn chùm pha lê và rèm nhung xanh hoàng gia. Hợp với tiệc ở sảnh lớn, khách sạn.",
+  free: false,
+  Cover: CungDienCover,
+  Marker: CungDienMarker,
+  Ornament: CungDienOrnament,
+  OpeningArt: CungDienOpening,
+  theme: cungDienTheme,
+  music: "nang-som",
+  effect: { kind: "feathers", colors: ["#FFFFFF", "#F6E6B4", "#F3CDC8"] },
+  share: { background: "#233F6B", names: "#F0D998", text: "#FBF6EA" },
+};
+
+export const kinhMau: InvitationTemplate = {
+  id: "kinh-mau",
+  name: "Kính Màu",
+  description: "Cửa sổ hoa hồng ghép từ hàng trăm ô kính, như nhà thờ cổ châu Âu. Hợp với lễ cưới trang trọng.",
+  free: false,
+  Cover: KinhMauCover,
+  Marker: KinhMauMarker,
+  Ornament: KinhMauOrnament,
+  OpeningArt: KinhMauOpening,
+  theme: kinhMauTheme,
+  music: "dem-tiec",
+  effect: { kind: "glass", colors: ["#D9365B", "#F2B441", "#3B78CF", "#2FAE88", "#A866CC"] },
+  share: { background: "#14143A", names: "#F7C767", text: "#F8EFD8" },
+};
+
+export const demParis: InvitationTemplate = {
+  id: "dem-paris",
+  name: "Đêm Paris",
+  description: "Tháp Eiffel mạ vàng và pháo hoa, theo phong cách art deco thập niên 1920. Hợp với tiệc tối sang trọng.",
+  free: false,
+  Cover: DemParisCover,
+  Marker: DemParisMarker,
+  Ornament: DemParisOrnament,
+  OpeningArt: DemParisOpening,
+  theme: demParisTheme,
+  music: "dem-tiec",
+  effect: { kind: "fireworks", colors: ["#E6C67F", "#F3E7CC", "#C99A45"] },
+  share: { background: "#14130F", names: "#E6C67F", text: "#F3E7CC" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
