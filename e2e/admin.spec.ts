@@ -119,7 +119,7 @@ test("tìm theo tên, email, link cũ; lọc trạng thái; xem chi tiết", asy
   await page.goto("/quan-tri/dam-cuoi?q=%25%22)(&trang=99&trang-thai=la");
   await expect(page.getByText("Không có đám cưới nào")).toBeVisible();
   await page.goto("/quan-tri/dam-cuoi?trang=9999");
-  await expect(page.getByText(/^\d+ đám cưới$/)).toBeVisible();
+  await expect(page.getByText(/^[\d.]+ đám cưới$/)).toBeVisible();
 });
 
 test("mất mạng thì báo lỗi và cho thử lại", async ({ page, context }) => {
@@ -132,5 +132,22 @@ test("mất mạng thì báo lỗi và cho thử lại", async ({ page, context 
   await expect(page.getByRole("alert").filter({ hasText: "Không tải được dữ liệu" })).toBeVisible();
   block = false;
   await page.getByRole("button", { name: "Thử lại" }).click();
-  await expect(page.getByText(/^\d+ đám cưới$/)).toBeVisible();
+  await expect(page.getByText(/^[\d.]+ đám cưới$/)).toBeVisible();
+});
+
+test("tên và email dài không làm bảng xuống dòng hay tràn ngang", async ({ page, context }) => {
+  const groom = `Nguyễn Hoàng Phước Khương ${randomUUID().slice(0, 8)}`;
+  const { owner } = await publishedWedding(groom);
+  await signIn(context, await createUser({}, true));
+  for (const width of [1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["dam-cuoi", "tai-khoan"]) {
+      await page.goto(`/quan-tri/${path}?q=${encodeURIComponent(owner.email)}`);
+      const row = page.getByRole("row").filter({ hasText: owner.email });
+      await expect(row).toBeVisible();
+      expect((await row.boundingBox())!.height, `${path} ở ${width}px`).toBeLessThanOrEqual(68);
+      expect(await page.locator("[data-slot=table-container]").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      await noSideScroll(page);
+    }
+  }
 });

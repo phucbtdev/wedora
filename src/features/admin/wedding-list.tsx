@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatDateTime, shortDate } from "@/lib/dates";
 import { statuses } from "./filters";
 import type { WeddingItem } from "./repository";
+import { IdentityCell } from "./identity-cell";
 import { WeddingSheet } from "./wedding-sheet";
 
 const badges = {
@@ -22,14 +23,12 @@ export function StatusBadge({ status }: { status: WeddingItem["status"] }) {
   return <Badge variant={variant}><Icon aria-hidden="true" />{statuses[status]}</Badge>;
 }
 
-const Badges = ({ wedding: w }: { wedding: WeddingItem }) => (
-  <span className="flex flex-wrap gap-1.5"><StatusBadge status={w.status} />{w.reports > 0 && <Badge variant="destructive"><Flag aria-hidden="true" />{w.reports} báo cáo</Badge>}</span>
+const Badges = ({ wedding: w, className }: { wedding: WeddingItem; className: string }) => (
+  <span className={`flex gap-1.5 ${className}`}><StatusBadge status={w.status} />{w.reports > 0 && <Badge variant="destructive"><Flag aria-hidden="true" />{w.reports} báo cáo</Badge>}</span>
 );
 
 export const adminDate = (iso: string) => shortDate(iso).replaceAll(".", "/") || "Chưa có";
 export const coupleName = (w: { couple: string }) => w.couple || "Chưa có tên";
-
-const nameButton = "min-h-11 text-left font-medium text-primary underline underline-offset-4 wrap-anywhere";
 
 /** Bảng trên máy tính, danh sách trên điện thoại. Bấm vào tên cặp đôi để xem chi tiết. */
 export function WeddingList({ items }: { items: WeddingItem[] }) {
@@ -50,17 +49,16 @@ export function WeddingList({ items }: { items: WeddingItem[] }) {
       <div className="overflow-hidden rounded-3xl bg-background max-lg:hidden">
         <Table>
           <TableHeader>
-            <TableRow><TableHead>Cặp đôi</TableHead><TableHead>Tài khoản</TableHead><TableHead>Trạng thái</TableHead><TableHead>Ngày cưới</TableHead><TableHead className="text-right">Trả lời</TableHead><TableHead>Cập nhật</TableHead></TableRow>
+            <TableRow><TableHead>Cặp đôi</TableHead><TableHead>Trạng thái</TableHead><TableHead>Ngày cưới</TableHead><TableHead className="text-right">Trả lời</TableHead><TableHead className="max-xl:hidden">Cập nhật</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             {weddings.map((w) => (
-              <TableRow key={w.id}>
-                <TableCell><button type="button" className={nameButton} onClick={open(w)}>{coupleName(w)}</button></TableCell>
-                <TableCell className="wrap-anywhere">{w.email}</TableCell>
-                <TableCell><Badges wedding={w} /></TableCell>
-                <TableCell className="tabular-nums">{adminDate(w.date)}</TableCell>
+              <TableRow key={w.id} className="hover:bg-muted/60">
+                <IdentityCell name={coupleName(w)} note={w.email} onOpen={open(w)} />
+                <TableCell><Badges wedding={w} className="flex-nowrap" /></TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">{adminDate(w.date)}</TableCell>
                 <TableCell className="text-right tabular-nums">{w.responses}</TableCell>
-                <TableCell className="whitespace-nowrap tabular-nums">{w.updatedAt ? formatDateTime(w.updatedAt) : "Chưa có"}</TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums max-xl:hidden">{w.updatedAt ? formatDateTime(w.updatedAt) : "Chưa có"}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -70,13 +68,13 @@ export function WeddingList({ items }: { items: WeddingItem[] }) {
         {weddings.map((w) => (
           <li key={w.id}>
             <button type="button" aria-haspopup="dialog" className={rowAction} onClick={open(w)}>
-              <GroupedRow icon={<IconTile color="rose"><Heart /></IconTile>} className="flex-wrap gap-y-1 py-3">
-                <span className="min-w-0 flex-1 basis-40">
-                  <span className="block wrap-anywhere">{coupleName(w)}</span>
-                  <span className="block text-sm font-normal wrap-anywhere text-muted-foreground">{w.email}</span>
+              <GroupedRow icon={<IconTile color="rose"><Heart /></IconTile>} className="py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{coupleName(w)}</span>
+                  <span className="block truncate text-sm font-normal text-muted-foreground">{w.email}</span>
                   <span className="block text-sm font-normal text-muted-foreground">Cưới {adminDate(w.date)}, {w.responses} câu trả lời</span>
+                  <Badges wedding={w} className="mt-1.5 flex-wrap" />
                 </span>
-                <Badges wedding={w} />
               </GroupedRow>
             </button>
           </li>

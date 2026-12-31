@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label";
 
 type Props<S extends string> = { action: string; label: string; hint: string; placeholder: string; q: string; status: S; statuses: Record<S, string>; hrefOf: (status: S) => string };
 
+// Trên điện thoại hàng lọc cuộn ngang, nên đưa mục đang chọn vào tầm nhìn.
+const showSelected = (el: HTMLLIElement | null) => el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+
 /** Ô tìm và hàng lọc trạng thái. Trạng thái đầu tiên là "tất cả" và không ghi lên URL. */
 export function SearchFilters<S extends string>({ action, label, hint, placeholder, q, status, statuses, hrefOf }: Props<S>) {
   const id = useId();
@@ -24,10 +27,10 @@ export function SearchFilters<S extends string>({ action, label, hint, placehold
         <Button type="submit" size="lg">Tìm</Button>
       </Form>
       <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted-foreground">{hint}</p>
-      <nav aria-label="Lọc theo trạng thái" className="my-5">
-        <ul className="flex flex-wrap gap-2">
+      <nav aria-label="Lọc theo trạng thái" className="my-4 max-md:-mx-4">
+        <ul className="flex gap-2 py-1 max-md:overflow-x-auto max-md:px-4 md:flex-wrap">
           {keys.map((s) => (
-            <li key={s}><Link href={hrefOf(s)} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-full glass-control px-4 font-medium hover:brightness-95 aria-[current]:bg-none aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">{statuses[s]}</Link></li>
+            <li key={s} ref={s === status ? showSelected : undefined} className="shrink-0"><Link href={hrefOf(s)} aria-current={s === status ? "true" : undefined} className="flex min-h-11 items-center rounded-full glass-control px-4 font-medium hover:brightness-95 aria-[current]:bg-none aria-[current]:bg-primary aria-[current]:font-semibold aria-[current]:text-primary-foreground">{statuses[s]}</Link></li>
           ))}
         </ul>
       </nav>

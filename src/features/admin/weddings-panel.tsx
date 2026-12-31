@@ -29,7 +29,7 @@ export function WeddingsPanel({ filters }: { filters: Filters }) {
             </Empty>
           ) : (
             <>
-              <p className="mb-3 text-muted-foreground">{total} đám cưới</p>
+              <p className="mb-3 text-muted-foreground">{total.toLocaleString("vi-VN")} đám cưới</p>
               <WeddingList items={items} />
               <div className="mt-6"><Pagination page={page} pages={pages} label="Phân trang đám cưới" href={(n) => weddingsHref({ q, status, page: n })} /></div>
             </>

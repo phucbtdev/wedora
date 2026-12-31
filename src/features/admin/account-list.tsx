@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Avatar } from "@/features/publish/avatar";
 import { formatDateTime } from "@/lib/dates";
 import { AccountSheet } from "./account-sheet";
+import { IdentityCell } from "./identity-cell";
 import type { AccountItem } from "./accounts-repository";
 
 export function AccountBadge({ account }: { account: AccountItem }) {
@@ -40,13 +41,12 @@ export function AccountList({ items }: { items: AccountItem[] }) {
       <div className="overflow-hidden rounded-3xl bg-background max-lg:hidden">
         <Table>
           <TableHeader>
-            <TableRow><TableHead>Tên</TableHead><TableHead>Email</TableHead><TableHead>Trạng thái</TableHead><TableHead className="text-right">Đám cưới</TableHead><TableHead>Đăng nhập gần nhất</TableHead></TableRow>
+            <TableRow><TableHead>Tài khoản</TableHead><TableHead>Trạng thái</TableHead><TableHead className="text-right">Đám cưới</TableHead><TableHead>Đăng nhập gần nhất</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             {shown.map((a) => (
-              <TableRow key={a.id}>
-                <TableCell><span className="flex items-center gap-3"><Avatar account={a} /><button type="button" className="min-h-11 text-left font-medium text-primary underline underline-offset-4 wrap-anywhere" onClick={open(a)}>{accountName(a)}</button></span></TableCell>
-                <TableCell className="wrap-anywhere">{a.email}</TableCell>
+              <TableRow key={a.id} className="hover:bg-muted/60">
+                <IdentityCell icon={<Avatar account={a} />} name={accountName(a)} note={a.name && a.email} onOpen={open(a)} />
                 <TableCell><AccountBadge account={a} /></TableCell>
                 <TableCell className="text-right tabular-nums">{a.weddings}</TableCell>
                 <TableCell className="whitespace-nowrap tabular-nums">{lastSeen(a)}</TableCell>
@@ -59,13 +59,13 @@ export function AccountList({ items }: { items: AccountItem[] }) {
         {shown.map((a) => (
           <li key={a.id}>
             <button type="button" aria-haspopup="dialog" className={rowAction} onClick={open(a)}>
-              <GroupedRow icon={<Avatar account={a} />} className="flex-wrap gap-y-1 py-3">
-                <span className="min-w-0 flex-1 basis-40">
-                  <span className="block wrap-anywhere">{accountName(a)}</span>
-                  {a.name && <span className="block text-sm font-normal wrap-anywhere text-muted-foreground">{a.email}</span>}
+              <GroupedRow icon={<Avatar account={a} />} className="py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{accountName(a)}</span>
+                  {a.name && <span className="block truncate text-sm font-normal text-muted-foreground">{a.email}</span>}
                   <span className="block text-sm font-normal text-muted-foreground">{a.weddings} đám cưới</span>
+                  <span className="mt-1.5 flex"><AccountBadge account={a} /></span>
                 </span>
-                <AccountBadge account={a} />
               </GroupedRow>
             </button>
           </li>

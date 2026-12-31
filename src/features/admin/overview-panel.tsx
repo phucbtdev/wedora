@@ -17,13 +17,13 @@ const number = new Intl.NumberFormat("vi-VN");
 
 export function OverviewPanel() {
   return (
-    <AdminData load={getOverview} input={undefined} loading={<div className={grid}><LogoLoader />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44 rounded-3xl" />)}</div>}>
+    <AdminData load={getOverview} input={undefined} loading={<div className={grid}><LogoLoader />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-36 rounded-3xl" />)}</div>}>
       {(o) => {
         const cards = [
-          ["Tài khoản", <Users key="i" />, "blue", o.users, "Đã đăng nhập ít nhất một lần"],
-          ["Thiệp đang mở", <MailOpen key="i" />, "green", o.visible, `${number.format(o.fresh)} thiệp mới trong 7 ngày qua`],
-          ["Thiệp không mở", <EyeOff key="i" />, "gold", o.hidden, "Cặp đôi tự ẩn hoặc bị khoá"],
-          ["Khách trả lời", <UserCheck key="i" />, "rose", o.responses, "Tổng câu trả lời trên mọi thiệp"],
+          ["Tài khoản", <Users key="i" />, "blue", o.users, "Đã từng đăng nhập"],
+          ["Thiệp đang mở", <MailOpen key="i" />, "green", o.visible, `${number.format(o.fresh)} mới trong 7 ngày`],
+          ["Thiệp không mở", <EyeOff key="i" />, "gold", o.hidden, "Tự ẩn hoặc bị khoá"],
+          ["Khách trả lời", <UserCheck key="i" />, "rose", o.responses, "Trên mọi thiệp"],
         ] as const;
         return (
           <>
@@ -34,10 +34,10 @@ export function OverviewPanel() {
             )}
             <ul className={grid}>
               {cards.map(([label, icon, color, value, note]) => (
-                <li key={label}><Card className="h-full"><CardHeader><IconTile color={color}>{icon}</IconTile><CardDescription className="mt-2">{label}</CardDescription><CardTitle>{number.format(value)}</CardTitle></CardHeader><CardFooter>{note}</CardFooter></Card></li>
+                <li key={label}><Card className="h-full gap-1"><CardHeader className="gap-2"><span className="flex items-center gap-3 max-sm:flex-col max-sm:items-start"><IconTile color={color}>{icon}</IconTile><CardDescription>{label}</CardDescription></span><CardTitle>{number.format(value)}</CardTitle></CardHeader><CardFooter>{note}</CardFooter></Card></li>
               ))}
             </ul>
-            <div className="mt-10 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-semibold">Thiệp cập nhật gần đây</h2>
               <Button asChild variant="outline"><Link href="/quan-tri/dam-cuoi">Xem tất cả đám cưới</Link></Button>
             </div>

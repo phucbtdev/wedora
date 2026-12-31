@@ -178,6 +178,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Trong khối danh sách, mỗi dòng có một ô biểu tượng màu (`IconTile`) kèm chữ. Màu chỉ để trang trí, không mang nghĩa riêng. Màn hình có nhiều dòng như trình sửa thì dùng một màu nhạt (`soft`) cho mọi ô.
 - Trên điện thoại, khu quản lý dùng thanh tab cạnh dưới (`TabBar`): Thiệp, Khách mời, Tài khoản. Quản trị có thanh tab riêng. Chi tiết và việc phụ mở trong tấm trượt từ dưới lên (`BottomSheet`); trên máy tính là hộp thoại.
 - Ô nhập luôn có nhãn phía trên. Placeholder chỉ là ví dụ, không thay nhãn. Lỗi hiện ngay dưới ô.
+- Bảng quản trị không để chữ xuống dòng: tên và email nằm chung ô đầu (`IdentityCell`), mỗi thứ một dòng, dài quá thì cắt bằng dấu ba chấm; bản đầy đủ có trong tấm chi tiết.
 - Trên điện thoại, bảng nhiều cột chuyển thành danh sách; trình sửa thiệp dùng hai tab **Sửa** và **Xem**.
 - Chữ trên thiệp sửa được ngay ở bản xem trước, form là cách thứ hai; cả hai ghi vào cùng một nội dung. Chỗ sửa trên thiệp cao theo dòng chữ nên được miễn mức 44px, vì form luôn có ô đủ lớn.
 - Ô sửa trên thiệp không được ghi đè chữ khi con trỏ đang ở trong ô, để bộ gõ tiếng Việt không mất dấu.
