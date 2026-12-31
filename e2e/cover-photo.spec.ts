@@ -36,6 +36,11 @@ test("chọn ảnh trong form, chỉnh vị trí, đổi mẫu và tải lại v
   for (const name of templateNames) {
     await pickTemplate(page, name);
     await expect(onInvitation(page), name).toHaveCSS("object-position", "0% 0%");
+    // Ảnh cưới phải to ở mọi mẫu: tràn hết bề ngang và cao từ 60% bìa. Trên điện thoại bản xem trước nằm ở tab khác nên không có kích thước để đo.
+    if (!(await onInvitation(page).isVisible())) continue;
+    const [width, height] = await onInvitation(page).evaluate((img: HTMLElement) => [img.offsetWidth / img.parentElement!.offsetWidth, img.offsetHeight / img.parentElement!.offsetHeight]);
+    expect(width, name).toBeGreaterThan(0.99);
+    expect(height, name).toBeGreaterThan(0.6);
   }
   await saved(page);
   await page.reload();
