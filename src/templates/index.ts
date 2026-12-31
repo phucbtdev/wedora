@@ -24,6 +24,11 @@ import { TuDangMarker } from "./tu-dang/marker";
 import { TuDangOrnament } from "./tu-dang/ornament";
 import { TuDangOpening } from "./tu-dang/opening";
 import { tuDangTheme } from "./tu-dang/theme";
+import { HoDiepCover } from "./ho-diep/cover";
+import { HoDiepMarker } from "./ho-diep/marker";
+import { HoDiepOrnament } from "./ho-diep/ornament";
+import { HoDiepOpening } from "./ho-diep/opening";
+import { hoDiepTheme } from "./ho-diep/theme";
 import { AnhDaoCover } from "./anh-dao/cover";
 import { AnhDaoMarker } from "./anh-dao/marker";
 import { AnhDaoOrnament } from "./anh-dao/ornament";
@@ -299,7 +304,23 @@ const tuDang: InvitationTemplate = {
   share: { background: "#EDE3FA", names: "#5B3790", text: "#43296E" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang];
+const hoDiep: InvitationTemplate = {
+  id: "ho-diep",
+  name: "Hồ Điệp",
+  description: "Cẩm thạch trắng gắn vàng và cành lan hồ điệp, chữ thanh đậm như bìa tạp chí. Hợp với tiệc khách sạn.",
+  style: "elegant",
+  free: false,
+  Cover: HoDiepCover,
+  Marker: HoDiepMarker,
+  Ornament: HoDiepOrnament,
+  OpeningArt: HoDiepOpening,
+  theme: hoDiepTheme,
+  music: "dem-tiec",
+  effect: { kind: "crystals", colors: ["#C9A24E", "#BFC7CF", "#D9C08A"] },
+  share: { background: "#F7F6F4", names: "#2A2723", text: "#6E5119" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

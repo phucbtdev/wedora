@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -263,6 +263,23 @@ function FoldedPaper({ items, theme, Marker, onAlt, edit }: StoryProps) {
         <li key={s.id} className={`px-9 py-7 ${i % 2 ? "bg-linear-to-b from-current/12 to-transparent [clip-path:polygon(5%_0,95%_0,100%_100%,0_100%)]" : "[clip-path:polygon(0_0,100%_0,95%_100%,5%_100%)]"} ${onAlt ? theme.page : theme.alt}`}>
           <Mark Marker={Marker} className="mx-auto mb-2" />
           <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Cành hoa uốn dọc bên phải, mỗi mốc là một bông. */
+function FlowerStem({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className="group relative pr-[104px] pb-9 last:pb-0">
+          <svg aria-hidden="true" viewBox="0 0 88 100" preserveAspectRatio="none" fill="none" className={`absolute inset-y-0 right-0 h-full w-[88px] ${onAlt ? theme.altAccent : theme.accent}`}>
+            <path d={i % 2 ? "M44 0C88 30 88 70 44 100" : "M44 0C0 30 0 70 44 100"} stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span aria-hidden="true" className={`absolute top-1/2 -translate-y-1/2 [&_svg]:size-14 ${i % 2 ? "right-0" : "right-[34px]"}`}><Marker /></span>
+          <Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} />
         </li>
       ))}
     </ol>

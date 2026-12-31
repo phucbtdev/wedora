@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau và Tử Đằng vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng và Hồ Điệp vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới.
@@ -9,6 +9,7 @@ import betel_scenes as be
 import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
+import orchid_scenes as orc
 import swan_scenes as sw
 import wisteria_scenes as wi
 from drawing import circle, ellipse, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
@@ -115,3 +116,15 @@ hole = "M40 96H350V436H40Z"
 save("tu-dang/frame", 390, 700, [light, f'<clipPath id="out"><path d="M0 0H390V700H0Z{hole}" clip-rule="evenodd"/></clipPath><g clip-path="url(#out)">', *garden[:3], "</g>", wi.rope(64, -10, 92), wi.rope(326, -10, 92), path(hole, stroke="#FFFFFF", width=16), path("M31 87H359V445H31Z", stroke="url(#gilt)", width=2.4), path(hole, stroke="url(#gilt)", width=1.2),
      wi.canopy(390, [(8, "long", .82), (44, "mid", .72), (84, "short", .72), (130, "short", .55), (195, "short", .42), (262, "short", .52), (306, "short", .72), (346, "mid", .74), (384, "long", .88)], .9), group([wi.bouquet(0, 0, .64)], 318, 428)])
 save("tu-dang/raceme", 100, 260, [f"<defs>{wi.DEFS}</defs>", wi.use("frond", 40, 0, .8, 30), wi.use("frond", 60, 0, .8, -30), wi.use("long", 50, 10, 1.05)])
+
+# Hồ Điệp: phiến cẩm thạch vỡ chéo, đường vỡ gắn vàng, cành lan rủ từ góc phải. `frame` để trống chỗ phiến đá cho ảnh cưới.
+crack = "0 436L46 418L84 430L138 392L176 402L232 362L262 374L322 330L390 306"
+stone = f'<defs>{orc.DEFS}{orc.stone_defs()}</defs>'
+shard = f'<clipPath id="slab"><path d="M0 0V{crack}V0Z"/></clipPath>'
+gilded = path(f"M{crack}", stroke="url(#gilt)", width=5) + path("M138 392L150 424L142 446M262 374L280 402L276 420M46 418L40 446", stroke="url(#gilt)", width=1.4)
+bough = orc.spray((400, 20), (300, -20), (120, 40), (66, 330), [(.1, 0, 34, .92, 12), (.3, 20, 34, .98, -10), (.42, -34, 6, .88, 10), (.55, 28, 26, .92, 14), (.66, -26, 10, .8, -12), (.78, 20, 12, .7, 8)], orc.BUDS, .92)
+low = orc.spray((410, 210), (380, 190), (330, 250), (300, 330), [(.1, -16, 20, .8, -8), (.5, 22, 18, .72, 12)], orc.BUDS, .8)
+save("ho-diep/art", 390, 700, [stone, shard, rect(0, 0, 390, 700, "#FFFFFF"), path(f"M{crack}V326L322 350L262 394L232 382L176 422L138 412L84 450L46 438L0 456Z", "#6E675C", extra='opacity=".28" filter="url(#mist)"'), f'<g clip-path="url(#slab)">{orc.marble(390, 440, 4, 3, 9, .8)}</g>', gilded, bough, low])
+save("ho-diep/frame", 390, 700, [stone, path(f"M{crack}V700H0Z", "#FFFFFF"), gilded, orc.spray((412, 420), (384, 340), (300, 286), (200, 352), [(.12, -6, 4, .74, 12), (.36, 12, 10, .8, -10), (.58, -10, 14, .7, 8)], orc.BUDS, .8)])
+save("ho-diep/slab", 390, 844, [stone, orc.marble(390, 844, 9, 3, 11, 1)])
+save("ho-diep/bough", 320, 260, [f"<defs>{orc.DEFS}</defs>", orc.spray((330, 30), (250, -10), (110, 30), (44, 226), [(.08, 0, 40, .9, 10), (.3, 6, 30, .96, -10), (.5, -20, 26, .86, 10), (.68, 14, 22, .74, -8)], orc.BUDS, .9)])
