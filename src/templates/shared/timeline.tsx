@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings, pearls: PearlStrands, ribbon: SatinRibbon };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -265,6 +265,31 @@ function SatinRibbon({ items, theme, Marker, onAlt, edit }: StoryProps) {
         <li key={s.id} className="group relative pb-9 pl-16 last:pb-8">
           <span aria-hidden="true" className={`absolute inset-y-0 left-1 w-7 group-last:[clip-path:polygon(0_0,100%_0,100%_100%,50%_calc(100%-14px),0_100%)] ${satin}`} />
           <Mark Marker={Marker} className="absolute top-1 left-0" />
+          <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Phần trăng sáng khi trăng đầy `full` phần (0 đến 1), trong khung bán kính 30. */
+function moonlight(full: number) {
+  const bulge = Math.round(Math.abs(2 * full - 1) * 300) / 10;
+  return `M0 -30A30 30 0 0 1 0 30A${bulge} 30 0 0 ${full > 0.5 ? 1 : 0} 0 -30Z`;
+}
+
+/** Trăng đầy dần theo từng mốc, mốc cuối là trăng tròn. */
+function MoonPhases({ items, theme, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className="group relative min-h-24 pb-9 pl-[92px] last:pb-0">
+          <span aria-hidden="true" className={`absolute top-[84px] bottom-1 left-[35px] border-l-4 border-dotted group-last:hidden ${theme.timeline.line}`} />
+          <svg aria-hidden="true" viewBox="-36 -36 72 72" className="absolute top-0 left-0 size-[72px]">
+            <circle r="35" fill="#FFFFFF" fillOpacity="0.7" /><circle r="30" fill="#EBA9BA" />
+            <path d={moonlight(items.length === 1 ? 1 : 0.22 + (0.78 * i) / (items.length - 1))} fill="#FFF8F3" />
+            <circle r="30" fill="none" stroke="#D9A08F" strokeWidth="1.500" />
+          </svg>
           <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}

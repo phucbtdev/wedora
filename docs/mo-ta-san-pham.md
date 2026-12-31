@@ -24,7 +24,7 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 
 | Có | Chưa có |
 |---|---|
-| 14 mẫu thiệp, đổi mẫu giữ nguyên nội dung | Kéo thả tự do |
+| 15 mẫu thiệp, đổi mẫu giữ nguyên nội dung | Kéo thả tự do |
 | Trình sửa có xem trước, tự lưu | Ứng dụng điện thoại |
 | Nhiều lễ trong một đám cưới, có âm lịch | Bản tiếng Anh |
 | Một thiệp ghi đủ thông tin nhà trai và nhà gái | Thiệp khác nhau theo từng bên |
@@ -85,7 +85,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Hỗ trợ qua Zalo:** trang chủ, kho mẫu, Các cặp đôi, trình sửa, Khách mời, Tài khoản và Quản lý thiệp có nút mở khung chat Zalo của Wedora ở tab mới. Trang thiệp của khách không có, vì khách cần hỏi cô dâu, chú rể. Số Zalo đặt ở `src/lib/site.ts`; để trống thì nút tự ẩn.
 - Mỗi mẫu có trang xem thử đầy đủ, ghi rõ miễn phí hay trả phí.
 - Có bảng giá và câu hỏi thường gặp.
-- **Đã làm:** mười bốn mẫu: Song Hỷ (truyền thống, miễn phí), Rượu Vang (tiệc tối), Vườn Sớm (ngoài trời), Gạch Bông (Đông Dương), Sóng Biển (bên biển), Giấy Trắng (tối giản); ba mẫu châu Âu: Cung Điện (hoàng gia Pháp), Kính Màu (nhà thờ cổ), Đêm Paris (art deco); ba mẫu châu Mỹ: Hollywood (rạp phim), Las Vegas (đèn neon), Miami (hồng hạc, mái hiên sọc); Ngọc Trai (hoa giấy trắng, ngọc trai) và Cẩm Tú Cầu (xanh phấn, nơ lụa, viền ren). Kho mẫu `/mau-thiep` lọc theo phong cách hoặc mẫu miễn phí, mỗi ô lọc có xấp thiệp nhỏ mang màu của nhóm (bộ lọc tự hiện khi có từ 7 mẫu), 24 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 25 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.
+- **Đã làm:** mười lăm mẫu: Song Hỷ (truyền thống, miễn phí), Rượu Vang (tiệc tối), Vườn Sớm (ngoài trời), Gạch Bông (Đông Dương), Sóng Biển (bên biển), Giấy Trắng (tối giản); ba mẫu châu Âu: Cung Điện (hoàng gia Pháp), Kính Màu (nhà thờ cổ), Đêm Paris (art deco); ba mẫu châu Mỹ: Hollywood (rạp phim), Las Vegas (đèn neon), Miami (hồng hạc, mái hiên sọc); Ngọc Trai (hoa giấy trắng, ngọc trai), Cẩm Tú Cầu (xanh phấn, nơ lụa, viền ren) và Anh Đào (hồng phấn, trăng tròn trên hồ). Kho mẫu `/mau-thiep` lọc theo phong cách hoặc mẫu miễn phí, mỗi ô lọc có xấp thiệp nhỏ mang màu của nhóm (bộ lọc tự hiện khi có từ 7 mẫu), 24 mẫu mỗi trang (thanh phân trang tự hiện khi có từ 25 mẫu), và trang xem thử `/mau-thiep/<mã mẫu>`. Tên nhập ở một trang được giữ khi sang trang kia.
 - **Đã làm (Các cặp đôi):** trang công khai `/cap-doi` trưng bìa thiệp, tên, ngày cưới và số ngày còn lại của những cặp đôi **tự bật** mục **Hiện trên trang Các cặp đôi** (mặc định tắt, ở hộp xuất bản và trang Tài khoản). Bấm vào là mở cả thiệp, nên chỗ bật nói rõ người lạ sẽ thấy địa chỉ, tên cha mẹ, số tài khoản và mã QR. Cặp mới bật đứng đầu, 12 cặp mỗi trang. Thiệp tạm ẩn thì tự rời trang. Trang đặt `noindex`.
 
 ### 6.2 Trình sửa thiệp
@@ -244,4 +244,4 @@ Ngoài ra cần luật sư xác nhận về dữ liệu cá nhân và nơi đặ
 1. **Bản dùng thử:** kho mẫu, trình sửa, đổi mẫu; dữ liệu lưu trên máy người dùng.
 2. **Gửi được thật:** đăng nhập, xuất bản, link chung.
 3. **Đủ cho một đám cưới:** khách mời, link riêng, xác nhận tham dự, lời chúc, tổng quan.
-4. **Mở bán:** mười bốn mẫu hoàn chỉnh, thanh toán, quản trị, điều khoản và chính sách bảo mật.
+4. **Mở bán:** mười lăm mẫu hoàn chỉnh, thanh toán, quản trị, điều khoản và chính sách bảo mật.

@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu, ba mẫu châu Mỹ Ngọc Trai và Cẩm Tú Cầu vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu, ba mẫu châu Mỹ Ngọc Trai, Cẩm Tú Cầu và Anh Đào vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới, `wall.svg` là viên gạch lặp lại.
@@ -9,6 +9,7 @@ from pathlib import Path
 import america_scenes as us
 import hydrangea_scenes as hy
 import pearl_scenes as pe
+import sakura_scenes as sa
 from drawing import bougainvillea, circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, tile, wave
 from europe_scenes import BLUES, CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, LEAD, PALE, burst, chandelier, eiffel, gilt_oval, glass_border, glass_window, lancet, rays, rose_swag, rose_window
 from sample_scenes import BRICK, FUCHSIA, GREENS, INK, OCHRE, PAPER, PINK, SEA, SEA_LIGHT, SEA_MID, SHELL, TEAL, TEAL_DEEP, cluster, lotus
@@ -139,3 +140,10 @@ hang = [hy.sprig(-8, 40, 150, 122), hy.sprig(30, -14, 130, 158), hy.sprig(398, 4
 ground = [f'<defs>{hy.DEFS}{shade("air", "#D3E5F7", "#F6FAFE")}</defs>', rect(0, 0, 390, 700, "url(#air)")]
 save("cam-tu-cau/art", 390, 700, [*ground, circle(195, 214, 210, "url(#shine)"), *hang, hy.garden(424), hy.use("bow", 195, 456, 1.06)])
 save("cam-tu-cau/frame", 390, 700, [f"<defs>{hy.DEFS}</defs>", *hang, hy.lace(48, 294, 294, 368, 34), hy.leaves(40, 640, 84, (-40, 10, 60)), hy.leaves(350, 640, 84, (40, -10, -60), "mint"), hy.bloom("lilac", 20, 594, 44, 20), hy.bloom("blue", 48, 658, 58), hy.bloom("pale", 126, 684, 36, 40), hy.bloom("pale", 372, 590, 42, 10), hy.bloom("blue", 344, 656, 58, 50), hy.bloom("lilac", 268, 686, 34), hy.use("bow", 195, 292, .72)])
+
+# Anh Đào: tên nằm trong vầng trăng trên mặt hồ. `sky` là cảnh nền, `frame` là cành hoa phủ trước ảnh cưới (ảnh thế chỗ vầng trăng).
+boughs = [sa.bough([(-14, 250), (24, 170), (22, 96), (70, 52), (140, 34), (206, 44)], 24, 3, .86, 1, 1.3), sa.bough([(24, 130), (60, 116), (92, 124)], 8, 8, .74, 1, 1.2), sa.bough([(404, 6), (344, 34), (296, 28), (262, 12)], 13, 14, .8, 1.1, 1.2), sa.bough([(404, 70), (372, 92), (356, 128)], 8, 19, .74, 1, 1.2)]
+low = [sa.bough([(404, 700), (366, 640), (318, 616), (262, 624)], 15, 23, .84, 1.1, 1.3), sa.petals(20, (10, 420, 380, 690), 6, .9)]
+save("anh-dao/art", 390, 700, [f'<defs>{sa.DEFS}{shade("sky", "#F7C6D1", "#FFF1F0")}</defs>', rect(0, 0, 390, 700, "url(#sky)"), sa.moon(195, 250, 158), sa.scenery(520), sa.bridge(196, 536, .82), sa.ripples(566, 690, 4), sa.crane(330, 420, .42, -6, -1), sa.crane(284, 452, .3, -2, -1), *boughs, *low])
+save("anh-dao/frame", 390, 700, [f"<defs>{sa.DEFS}</defs>", circle(195, 236, 163, "none", f'stroke="{sa.WHITE}" stroke-width="12"'), circle(195, 236, 170, "none", f'stroke="{sa.COPPER}" stroke-width="2"'), *boughs, sa.bough([(404, 470), (366, 420), (330, 396), (286, 392)], 14, 23, .82, 1.1, 1.3), sa.petals(12, (10, 420, 380, 690), 6, .9)])
+save("anh-dao/lake", 390, 700, [f'<defs>{shade("sky", "#F7C6D1", "#FFF1F0")}<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sa.MIST}" stop-opacity="0"/><stop offset=".25" stop-color="{sa.MIST}" stop-opacity=".7"/></linearGradient></defs>', rect(0, 0, 390, 700, "url(#sky)"), sa.scenery(470), rect(0, 390, 390, 310, "url(#mist)")])

@@ -26,13 +26,13 @@ export type TemplateTheme = {
   /** Họa tiết chìm sau mỗi dải */
   pattern: Motif & { page: string; alt: string };
   /** Cách phần nội dung trượt vào khi cuộn tới, định nghĩa trong `motion.css` */
-  reveal: "rise" | "sides" | "sway" | "zoom" | "tilt" | "slide" | "bow" | "lift" | "drop" | "flip" | "skew" | "swing" | "bloom" | "unroll";
+  reveal: "rise" | "sides" | "sway" | "zoom" | "tilt" | "slide" | "bow" | "lift" | "drop" | "flip" | "skew" | "swing" | "bloom" | "unroll" | "drift";
   families: { grid: string; card: string; side: string; name: string };
   events: { list: string; card: string; head: string; name: string; when: string; time: string; place: string };
   album: { grid: string; item: string; wide: string; image: string; wideImage: string };
   schedule: string;
   /** Dòng thời gian: cách bày chuyện tình yêu, và màu, kiểu của đường nối */
-  timeline: { layout: "line" | "center" | "path" | "board" | "cards" | "index" | "medallions" | "windows" | "stairs" | "film" | "signs" | "awnings" | "pearls" | "ribbon"; line: string };
+  timeline: { layout: "line" | "center" | "path" | "board" | "cards" | "index" | "medallions" | "windows" | "stairs" | "film" | "signs" | "awnings" | "pearls" | "ribbon" | "moons"; line: string };
   /** Chữ và nút ở màn mở thiệp */
   opening: { text: string; button: string };
   badge: Record<WeddingEvent["host"], string>;

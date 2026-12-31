@@ -1,0 +1,5 @@
+/* Ô cửa sổ hình hoa năm cánh của mẫu Anh Đào, dùng cho ảnh nhỏ và viền quanh ảnh. */
+.blossom-window {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50.0' cy='25.5' r='25'/%3E%3Ccircle cx='73.3' cy='42.4' r='25'/%3E%3Ccircle cx='64.4' cy='69.8' r='25'/%3E%3Ccircle cx='35.6' cy='69.8' r='25'/%3E%3Ccircle cx='26.7' cy='42.4' r='25'/%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50.0' cy='25.5' r='25'/%3E%3Ccircle cx='73.3' cy='42.4' r='25'/%3E%3Ccircle cx='64.4' cy='69.8' r='25'/%3E%3Ccircle cx='35.6' cy='69.8' r='25'/%3E%3Ccircle cx='26.7' cy='42.4' r='25'/%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}

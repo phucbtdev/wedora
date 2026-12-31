@@ -24,6 +24,11 @@ import { CamTuCauMarker } from "./cam-tu-cau/marker";
 import { CamTuCauOrnament } from "./cam-tu-cau/ornament";
 import { CamTuCauOpening } from "./cam-tu-cau/opening";
 import { camTuCauTheme } from "./cam-tu-cau/theme";
+import { AnhDaoCover } from "./anh-dao/cover";
+import { AnhDaoMarker } from "./anh-dao/marker";
+import { AnhDaoOrnament } from "./anh-dao/ornament";
+import { AnhDaoOpening } from "./anh-dao/opening";
+import { anhDaoTheme } from "./anh-dao/theme";
 import { CungDienCover } from "./cung-dien/cover";
 import { CungDienMarker } from "./cung-dien/marker";
 import { CungDienOrnament } from "./cung-dien/ornament";
@@ -320,7 +325,23 @@ const camTuCau: InvitationTemplate = {
   share: { background: "#D3E5F7", names: "#2F5687", text: "#24385C" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami, ngocTrai, camTuCau];
+const anhDao: InvitationTemplate = {
+  id: "anh-dao",
+  name: "Anh Đào",
+  description: "Vầng trăng tròn trên hồ, núi sương, cầu cong và cành anh đào hồng phấn. Hợp với tiệc mùa xuân lãng mạn.",
+  style: "elegant",
+  free: false,
+  Cover: AnhDaoCover,
+  Marker: AnhDaoMarker,
+  Ornament: AnhDaoOrnament,
+  OpeningArt: AnhDaoOpening,
+  theme: anhDaoTheme,
+  music: "tram-nam",
+  effect: { kind: "sakura", colors: ["#F9B9C8", "#FFFFFF", "#F09FB5"] },
+  share: { background: "#FBDDE3", names: "#8E3152", text: "#4A2733" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami, ngocTrai, camTuCau, anhDao];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

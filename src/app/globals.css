@@ -2,6 +2,7 @@
 @import "../templates/opening.css";
 @import "../templates/motion.css";
 @import "../templates/cam-tu-cau/lace.css";
+@import "../templates/anh-dao/window.css";
 
 :root {
   --background: #ffffff;
@@ -51,6 +52,7 @@
   --font-pacifico: var(--font-pacifico-script), cursive;
   --font-prata: var(--font-prata-serif), Georgia, serif;
   --font-style-script: var(--font-style-script-face), cursive;
+  --font-charm: var(--font-charm-brush), cursive;
   --font-sansita: var(--font-sansita-swashed), system-ui, sans-serif;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;
