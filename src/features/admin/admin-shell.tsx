@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, LayoutDashboard, LayoutTemplate, Music, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, Gem, Heart, LayoutDashboard, LayoutTemplate, Music, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -16,13 +16,15 @@ import { useAccount } from "@/features/publish/account-store";
 
 const nav = [
   { href: "/quan-tri", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/quan-tri/goi", label: "Gói và đơn", icon: Gem },
   { href: "/quan-tri/dam-cuoi", label: "Đám cưới", icon: Heart },
   { href: "/quan-tri/tai-khoan", label: "Tài khoản", icon: Users },
   { href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: LayoutTemplate },
   { href: "/quan-tri/nhac", label: "Nhạc", icon: Music },
 ];
-// Thanh tab ở màn hình 360px chỉ đủ bốn mục; trang Nhạc vào từ thanh chọn trong mục Mẫu thiệp.
-const tabs = nav.filter((t) => t.href !== "/quan-tri/nhac").map((t) => (t.href === "/quan-tri/mau-thiep" ? { ...t, also: "/quan-tri/nhac" } : t));
+// Thanh tab ở màn hình 360px chỉ đủ bốn mục; hai trang này vào từ thanh chọn ở đầu mục chứa nó.
+const inside: Record<string, string> = { "/quan-tri": "/quan-tri/goi", "/quan-tri/mau-thiep": "/quan-tri/nhac" };
+const tabs = nav.filter((t) => !Object.values(inside).includes(t.href)).map((t) => ({ ...t, also: inside[t.href] }));
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const account = useAccount();

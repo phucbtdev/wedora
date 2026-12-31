@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { planHref, plans } from "@/lib/plans";
 import { ClipboardPaste, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { UndoToast } from "@/components/undo-toast";
@@ -55,7 +57,7 @@ export function GuestPanel({ weddingId, guests, limit, responses, events, invite
             <Button ref={addButton} size="lg" onClick={(e) => start("one", e.currentTarget)}><UserPlus aria-hidden="true" className="size-5" />Thêm khách</Button>
             <Button size="lg" variant="outline" onClick={(e) => start("paste", e.currentTarget)}><ClipboardPaste aria-hidden="true" className="size-5" />Dán danh sách</Button>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">{guests.length < limit ? `Còn thêm được ${limit - guests.length} khách.` : `Đã đủ ${limit} khách. Người khác vẫn mời được bằng link chung.`}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{guests.length < limit ? `Còn thêm được ${limit - guests.length} khách.` : `Đã đủ ${limit} khách. Người khác vẫn mời được bằng link chung.`}{guests.length >= limit && limit < plans.full.guests && <> <Link href={planHref("full", weddingId)} className="font-medium text-primary underline underline-offset-4">Nâng gói để thêm khách</Link></>}</p>
           {error && <p role="alert" className="mt-3 font-medium text-destructive">{error}</p>}
         </div>
         {guests.length > 0 && <GuestList guests={guests} responses={byGuest} onOpen={(g, from) => { opener.current = from; setSelected((s) => ({ guest: g, visit: (s?.visit ?? 0) + 1 })); setOpen(true); }} />}

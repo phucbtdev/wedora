@@ -25,7 +25,7 @@ function Family({ side, person, theme, edit }: { side: "groom" | "bride"; person
  * Phần dưới bìa, dùng chung bố cục cho các mẫu. Phần nào không có nội dung thì tự ẩn.
  * Khi đang sửa (`edit`), chỗ còn trống vẫn hiện để bấm vào điền.
  */
-export function InvitationBody({ content, theme, Marker, Ornament, guest, nameScope, rsvp, wishes, edit, eventOrder, album, report }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; /** Hình nhỏ trên mỗi tiêu đề */ Ornament: ComponentType; guest?: string; nameScope?: string; rsvp?: ReactNode; wishes?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode }) {
+export function InvitationBody({ content, theme, Marker, Ornament, guest, nameScope, rsvp, wishes, edit, eventOrder, album, report, credit = true }: { content: WeddingContent; theme: TemplateTheme; Marker: ComponentType; /** Hình nhỏ trên mỗi tiêu đề */ Ornament: ComponentType; guest?: string; nameScope?: string; rsvp?: ReactNode; wishes?: ReactNode; edit?: EditText; eventOrder?: string[]; album?: AlbumEdit; report?: ReactNode; credit?: boolean }) {
   const text = edit ?? plainText;
   const shown = (key: SectionKey) => !content.hidden.includes(key);
   const couple = coverNames(content).join(" & ");
@@ -111,7 +111,7 @@ export function InvitationBody({ content, theme, Marker, Ornament, guest, nameSc
         <Band theme={theme} tone="page" joined={bands.at(-1)?.tone !== "alt"} className="px-6 pt-9 pb-12 text-center text-base">
           <span aria-hidden="true" className={`mb-3 inline-block ${theme.accent}`}><Ornament /></span>
           <p className={`text-[32px] leading-tight text-balance wrap-break-word ${theme.heading} ${theme.accent}`}>{couple}</p>
-          <p className="mt-5">Tạo bằng Wedora</p>
+          {credit && <p className="mt-5">Tạo bằng Wedora</p>}
           {report && <div className="mt-2">{report}</div>}
         </Band>
       </footer>

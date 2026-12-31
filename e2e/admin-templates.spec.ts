@@ -87,7 +87,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await signIn(other, await createUser());
     const body = published.postData()!.replaceAll(slug, newSlug());
     const answer = await other.request.post("/tao-thiep", { data: body, headers: { ...headers, "next-action": published.headers()["next-action"]!, "content-type": published.headers()["content-type"]! } });
-    expect(await answer.text()).toContain("thuộc gói trả phí");
+    expect(await answer.text()).toContain("thuộc gói Trọn vẹn");
 
     // Người thường không lưu được danh mục; danh mục thiếu mẫu cũng bị từ chối.
     const rows = async () => (await createClient(url, secret).from("template_settings").select("template_id, is_visible, is_free, position").order("position")).data;

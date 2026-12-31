@@ -15,7 +15,7 @@ import type { InvitationTemplate } from ".";
  * `guest` là tên khách của link riêng. `nameScope` là mã đám cưới, có ở link chung để khách tự ghi tên; chỉ dùng khi cặp đôi bật `askName`.
  * `rsvp`, `wishes` và `report` (nút báo cáo, chỉ có ở trang của khách) do nơi dùng đưa vào, vì mẫu chỉ hiển thị chứ không gửi dữ liệu.
  */
-export function Invitation({ template, content, music, guest, nameScope, rsvp, wishes, edit, eventOrder, album, coverAction, opening, report }: { template: InvitationTemplate; content: WeddingContent; /** Địa chỉ bản nhạc, null khi không có nhạc */ music: string | null; guest?: string; nameScope?: string; rsvp?: ReactNode; wishes?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode }) {
+export function Invitation({ template, content, music, guest, nameScope, rsvp, wishes, edit, eventOrder, album, coverAction, opening, report, credit }: { template: InvitationTemplate; content: WeddingContent; /** Địa chỉ bản nhạc, null khi không có nhạc */ music: string | null; guest?: string; nameScope?: string; rsvp?: ReactNode; wishes?: ReactNode; edit?: EditText; /** Thứ tự lễ tạm giữ trong lúc trình sửa đang mở bộ chọn ngày. */ eventOrder?: string[]; album?: AlbumEdit; coverAction?: ReactNode; opening?: boolean; report?: ReactNode; /** Hiện dòng "Tạo bằng Wedora"; gói trả phí tắt được */ credit?: boolean }) {
   const askScope = content.askName ? nameScope : undefined;
   const { Cover, Marker, Ornament, OpeningArt, theme, effect } = template;
   return (
@@ -30,7 +30,7 @@ export function Invitation({ template, content, music, guest, nameScope, rsvp, w
         <Cover content={content} eager edit={edit} />
         {coverAction}
       </div>
-      <InvitationBody content={content} theme={theme} Marker={Marker} Ornament={Ornament} guest={guest} nameScope={askScope} rsvp={rsvp} wishes={wishes} edit={edit} eventOrder={eventOrder} album={album} report={report} />
+      <InvitationBody content={content} theme={theme} Marker={Marker} Ornament={Ornament} guest={guest} nameScope={askScope} rsvp={rsvp} wishes={wishes} edit={edit} eventOrder={eventOrder} album={album} report={report} credit={credit} />
       {music && (
         // Trình sửa đặt `--bottom-bar` để nút nhạc không nằm sau thanh tab.
         <div className="sticky bottom-[var(--bottom-bar,0px)] z-10 flex h-0 items-end justify-end pr-4">

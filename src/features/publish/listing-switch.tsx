@@ -9,7 +9,7 @@ import type { PublishedWedding } from "./weddings";
 type Props = { published: PublishedWedding; onChange: (p: PublishedWedding) => void };
 
 /** Công tắc ghi thẳng lên máy chủ: đổi ngay khi bấm, và trở lại như cũ kèm lời báo nếu chưa ghi được. */
-function ServerSwitch({ label, checked, change, onChanged, children }: { label: string; checked: boolean; change: (next: boolean) => ReturnType<typeof changeListing>; onChanged: (next: boolean) => void; children: ReactNode }) {
+export function ServerSwitch({ label, checked, change, onChanged, children }: { label: string; checked: boolean; change: (next: boolean) => ReturnType<typeof changeListing>; onChanged: (next: boolean) => void; children: ReactNode }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const toggle = () =>

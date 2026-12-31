@@ -3,9 +3,6 @@ import { fullDate } from "@/lib/dates";
 import { fold } from "@/lib/fold";
 import type { Guest, GuestInput } from "./schema";
 
-/** Số khách có link riêng của một thiệp, theo mục 7 của mô tả sản phẩm. Mức của quản trị cũng là mức dự kiến cho gói Trọn vẹn. */
-export const GUEST_LIMIT = { free: 50, unlimited: 1000 };
-
 /** Tên hiện trên thiệp và trong lời mời. */
 export const addressOf = (g: Pick<GuestInput, "name" | "salutation">) => g.salutation || g.name;
 

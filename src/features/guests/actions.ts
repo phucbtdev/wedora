@@ -4,9 +4,9 @@ import { z } from "zod";
 import { findOwnedWedding } from "@/features/publish/repository";
 import { matchRsvp, saveGuestRsvp } from "@/features/rsvp/repository";
 import { replySchema } from "@/features/rsvp/schema";
+import { plans } from "@/lib/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { publishedContentSchema } from "@/lib/wedding";
-import { GUEST_LIMIT } from "./guests";
 import { insertGuests, renewCode, setDeleted, setSent, updateGuest } from "./repository";
 import { guestSchema } from "./schema";
 
@@ -20,11 +20,11 @@ async function owned(weddingId: unknown) {
   const id = z.uuid().safeParse(weddingId);
   const user = await currentUser();
   const wedding = user && id.success ? await findOwnedWedding(user.id, id.data) : null;
-  return wedding && user ? { wedding, limit: isAdmin(user) ? GUEST_LIMIT.unlimited : GUEST_LIMIT.free } : null;
+  return wedding && user ? { wedding, limit: plans[isAdmin(user) ? "assisted" : wedding.plan].guests } : null;
 }
 
 export async function addGuests(weddingId: unknown, input: unknown): Promise<string> {
-  const guests = z.array(guestSchema).min(1).max(GUEST_LIMIT.unlimited).safeParse(input);
+  const guests = z.array(guestSchema).min(1).max(plans.assisted.guests).safeParse(input);
   if (!guests.success) return INVALID;
   const mine = await owned(weddingId);
   if (!mine) return SIGNED_OUT;

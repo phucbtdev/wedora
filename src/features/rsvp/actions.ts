@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { GUEST_LIMIT, type InviteInfo } from "@/features/guests/guests";
+import { type InviteInfo } from "@/features/guests/guests";
 import { findGuest, listGuests } from "@/features/guests/repository";
 import type { Guest } from "@/features/guests/schema";
 import { findInvitation, findOwnedWedding } from "@/features/publish/repository";
@@ -11,6 +11,7 @@ import { clientHash } from "@/lib/client-hash";
 import { todayInVietnam } from "@/lib/dates";
 import { rsvpStatus } from "@/lib/rsvp-status";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { plans } from "@/lib/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, publishedContentSchema, sortedEvents } from "@/lib/wedding";
 import { listRsvps, readSeenAt, saveGuestRsvp, saveRsvp, setRsvpDeleted, setSeenAt } from "./repository";
@@ -81,7 +82,7 @@ export async function getResponses(weddingId?: unknown): Promise<ResponsesResult
     seenAt,
     guests,
     wishes: { ...wishes, open: !content.hidden.includes("wishes") },
-    guestLimit: isAdmin(user) ? GUEST_LIMIT.unlimited : GUEST_LIMIT.free,
+    guestLimit: plans[isAdmin(user) ? "assisted" : wedding.plan].guests,
     invite: { slug: wedding.slug, visible: wedding.is_visible && !wedding.locked_reason, couple: coverNames(content).join(" và "), date: content.date, deadline: rsvpStatus(content, todayInVietnam()) === "open" ? content.rsvp.deadline : "" },
   };
 }

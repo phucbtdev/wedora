@@ -139,7 +139,7 @@ test("mẫu trả phí và thiệp thiếu tên chưa xuất bản được", as
   await openEditor(page);
   await pickTemplate(page, "Rượu Vang");
   await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
-  await expect(dialog(page)).toContainText("thuộc gói trả phí");
+  await expect(dialog(page)).toContainText("cần gói Trọn vẹn");
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
   await pickTemplate(page, "Song Hỷ");
   await page.getByLabel("Tên chú rể trên bìa").fill(" ");

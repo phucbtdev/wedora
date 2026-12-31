@@ -1,6 +1,6 @@
 "use client";
 
-import { EyeOff, Flag, MailOpen, UserCheck, Users } from "lucide-react";
+import { EyeOff, Flag, Gem, MailOpen, UserCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,11 @@ export function OverviewPanel() {
         ] as const;
         return (
           <>
+            {o.orders > 0 && (
+              <Link href="/quan-tri/goi" className="mb-4 flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5 font-medium text-warning hover:underline">
+                <Gem aria-hidden="true" className="size-5 shrink-0" />{number.format(o.orders)} đơn chờ kiểm tra tiền
+              </Link>
+            )}
             {o.reported > 0 && (
               <Link href="/quan-tri/dam-cuoi?trang-thai=bi-bao-cao" className="mb-4 flex min-h-14 items-center gap-3 rounded-3xl bg-background px-5 font-medium text-destructive hover:underline">
                 <Flag aria-hidden="true" className="size-5 shrink-0" />{number.format(o.reported)} thiệp bị báo cáo, cần bạn xem

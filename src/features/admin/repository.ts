@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { planIds } from "@/lib/plans";
 import { publishedContentSchema } from "@/lib/wedding";
 import { templates } from "@/templates";
 import { scanUsers } from "./accounts-repository";
@@ -22,6 +23,7 @@ const rowSchema = z.object({
   listed_at: z.string().nullable(),
   locked_reason: z.string().nullable(),
   updated_at: z.string().nullable(),
+  plan: z.enum(planIds),
   groom: z.string().nullable(),
   bride: z.string().nullable(),
   date: z.string().nullable(),
@@ -29,7 +31,7 @@ const rowSchema = z.object({
   reports: z.array(z.object({ count: z.int() })),
 });
 const columns =
-  "id, owner_id, revision, slug, template_id, is_visible, listed_at, locked_reason, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count), reports(count)";
+  "id, owner_id, revision, slug, template_id, is_visible, listed_at, locked_reason, updated_at, plan, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count), reports(count)";
 
 const fail = (what: string, error: { message: string } | null) => {
   if (error) throw new Error(`${what}: ${error.message}`);
@@ -53,6 +55,7 @@ async function toItem(row: unknown) {
     template: templateName(w.template_id),
     status: statusOf(w),
     reports: w.reports[0]?.count ?? 0,
+    plan: w.plan,
     listed: w.listed_at !== null,
     lockedReason: w.locked_reason ?? "",
     date: w.date ?? "",
@@ -114,7 +117,7 @@ export async function findWeddings({ q, status, page }: Filters) {
 export async function readOverview() {
   const db = createAdminClient();
   const weddings = () => db.from("weddings").select("id", { count: "exact", head: true }).gt("revision", 0);
-  const [users, reported, visible, hidden, fresh, responses, recent] = await Promise.all([
+  const [users, reported, visible, hidden, fresh, responses, recent, orders] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: 1 }),
     db.from("weddings").select("id, reports!inner(id)", { count: "exact", head: true }).is("reports.resolved_at", null),
     weddings().eq("is_visible", true).is("locked_at", null),
@@ -122,11 +125,13 @@ export async function readOverview() {
     weddings().gte("published_at", new Date(Date.now() - WEEK).toISOString()),
     db.from("rsvps").select("id", { count: "exact", head: true }).is("deleted_at", null),
     db.from("weddings").select(columns).gt("revision", 0).is("rsvps.deleted_at", null).is("reports.resolved_at", null).order("updated_at", { ascending: false }).limit(5),
+    db.from("orders").select("id", { count: "exact", head: true }).eq("status", "reported"),
   ]);
-  for (const result of [users, reported, visible, hidden, fresh, responses, recent]) fail("Đọc số liệu", result.error);
+  for (const result of [users, reported, visible, hidden, fresh, responses, recent, orders]) fail("Đọc số liệu", result.error);
   return {
     users: "total" in users.data ? users.data.total : 0,
     reported: reported.count ?? 0,
+    orders: orders.count ?? 0,
     visible: visible.count ?? 0,
     hidden: hidden.count ?? 0,
     fresh: fresh.count ?? 0,

@@ -98,6 +98,7 @@ Từ dùng thống nhất:
 - Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
 - Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi. Lời chúc chưa được cặp đôi cho hiện thì không được gửi về máy của khách khác.
 - Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
+- Tiền mua gói chuyển thẳng vào tài khoản của Wedora, quản trị đối chiếu rồi mới mở gói. Đổi gói chỉ qua các hàm trong cơ sở dữ liệu có khoá dòng (`create_order`, `settle_order`, `refund_order`, `grant_plan`, `hand_over`), không ghi thẳng `weddings.plan`. Số tiền luôn tính ở máy chủ.
 - Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả.
 - Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.
 
@@ -209,7 +210,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 12. Dữ liệu mẫu phải là giả rõ ràng. Bản nháp mới có đủ nội dung mẫu như trang xem thử, gồm ba ảnh album cho mỗi mẫu; ảnh mẫu là tranh vẽ (`scripts/draw-sample-photos.py`, tranh bìa ở `scripts/draw-covers.py`), không dùng ảnh người trông như thật; trình sửa phải nhắc ở mọi phần còn nội dung mẫu, và không bao giờ chèn nội dung mẫu vào thiệp đã có nội dung của người dùng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 13. Mỗi mẫu thuộc một nhóm phong cách (`templates/styles.ts`), để lọc khi chọn mẫu. Danh sách nhiều mẫu luôn nằm trong tấm trượt, không trải ra giữa form.
-14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
+14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Gói của một đám cưới nằm ở `weddings.plan`; giới hạn theo gói lấy từ `lib/plans.ts`. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 

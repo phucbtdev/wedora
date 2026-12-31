@@ -5,7 +5,8 @@ export type { CoverPhoto, Gift, Person, Photo, ScheduleItem, SectionKey, StoryIt
 
 export const eventHosts = { groom: "Nhà trai", bride: "Nhà gái", both: "Chung" } as const;
 export const sectionNames = { families: "Gia đình hai bên", schedule: "Lịch trình", rsvp: "Xác nhận tham dự", story: "Chuyện tình yêu", photos: "Album", wishes: "Lời chúc", gifts: "Mừng cưới" } as const;
-export const MAX_PHOTOS = 10;
+/** Mức cao nhất của mọi gói. Bản nháp ghi cả ảnh mỗi lần lưu, nên nhiều hơn nữa thì máy yếu bị khựng khi gõ. */
+export const MAX_PHOTOS = 50;
 export const MAX_EVENTS = 6;
 export const MAX_SCHEDULE = 10;
 export const MAX_STORY = 20;

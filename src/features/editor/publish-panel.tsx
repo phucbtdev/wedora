@@ -1,15 +1,17 @@
 "use client";
 
-import { Check, Eye, EyeOff, Gem, LogOut, Send } from "lucide-react";
+import { Check, Eye, EyeOff, LogOut, Send } from "lucide-react";
 import Link from "next/link";
 import { useContext, useEffect, useId, useState, useTransition } from "react";
 import { PUBLISH_STEP } from "@/lib/sign-in";
 import { GoogleSignIn } from "@/features/publish/google-sign-in";
 import { Button } from "@/components/ui/button";
-import { ActionRow, GroupedList, IconTile, rowAction } from "@/components/ui/grouped-list";
+import { ActionRow, GroupedList, rowAction } from "@/components/ui/grouped-list";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PlanNotice } from "@/features/billing/plan-notice";
+import { overFree } from "@/lib/plans";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
@@ -93,6 +95,7 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
       email={account.email}
       published={weddingOfDraft(account, draft.published?.weddingId)}
       admin={account.admin}
+      billing={account.billing}
       another={managesMany(account) && account.weddings.length > 0}
       draft={draft}
       templateFree={templateFree}
@@ -106,9 +109,9 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
   );
 }
 
-type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
+type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; billing: Extract<Account, { state: "signed-in" }>["billing"]; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, another, admin, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, another, admin, billing, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
   const offerUndo = useContext(UndoContext);
   const { content } = draft;
@@ -126,6 +129,9 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
   const template = findTemplate(draft.templateId);
   // Khách đang thấy đúng nội dung này: việc nên làm là gửi link, không phải cập nhật lần nữa.
   const synced = Boolean(published?.visible) && !conflict && !draft.changed && slug === published?.slug;
+  const plan = published?.plan ?? billing.draftPlan;
+  // Thiệp đã xuất bản bằng mẫu này thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí.
+  const missing = admin || plan !== "free" ? [] : overFree({ templateFree: templateFree || published?.templateId === template.id, templateName: template.name, photos: content.photos.length });
   const required = issues.filter((i) => i.required);
 
   const run = (task: () => Promise<void>) =>
@@ -150,7 +156,7 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 } });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 }, plan });
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -198,11 +204,8 @@ function SignedIn({ email, published, another, admin, draft, templateFree, issue
           <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
         </div>
-      ) : !templateFree && !admin && published?.templateId !== template.id ? (
-        <div className="flex gap-3 rounded-3xl bg-background p-4">
-          <IconTile color="gold"><Gem /></IconTile>
-          <p className="min-w-0 flex-1">Mẫu {template.name} thuộc gói trả phí và Wedora chưa mở thanh toán. Hãy đổi sang mẫu Song Hỷ để xuất bản; nội dung vẫn giữ nguyên.</p>
-        </div>
+      ) : missing.length > 0 ? (
+        <PlanNotice reasons={missing} billing={billing} weddingId={published?.weddingId} />
       ) : (
         <>
           <IssuesCard issues={issues} onGoTo={onGoTo} />

@@ -32,7 +32,7 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 | Danh sách khách, nhập Excel, link riêng | Ngân sách, việc cần làm |
 | Xác nhận tham dự, lời chúc | Gửi tin nhắn tự động qua Zalo hoặc SMS |
 | Thông tin và QR mừng cưới | Xuất file in, livestream |
-| Một gói trả phí, thanh toán VietQR | Tên miền riêng, sàn dịch vụ cưới |
+| Hai gói trả phí (Trọn vẹn, Làm hộ), chuyển khoản bằng VietQR | Tên miền riêng, sàn dịch vụ cưới |
 
 ## 4. Luồng chính
 
@@ -119,7 +119,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (quay lại sau khi đăng nhập):** đăng nhập từ hộp xuất bản thì về đúng bước xuất bản đang dở; từ trang Khách mời, Quản lý thiệp hoặc quản trị thì về trang đó; còn lại về trang Tài khoản, không mở hộp nào. Nơi về chỉ nhận các trang có trong `lib/sign-in.ts`.
 - **Đã làm (tài khoản):** Google luôn hỏi chọn tài khoản khi đăng nhập; đăng nhập xong, header thay nút Đăng nhập bằng ảnh đại diện Google (không có ảnh thì hiện chữ cái đầu) và menu: sửa thiệp, xem thiệp, khách mời, đăng xuất.
 - **Đã làm (hộp xuất bản):** đầu hộp là thiệp của hai bạn trong phong bì kèm trạng thái; xuất bản xong thì thiệp trượt ra và nút chính chuyển sang gửi link. Chỗ nên xem lại gập gọn, chỗ bắt buộc sửa thì mở sẵn.
-- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link; tài khoản quản trị không giới hạn số đám cưới (mục 7). Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí chưa xuất bản được cho đến khi có thanh toán.
+- **Đã làm (xuất bản):** đăng nhập Google, chọn và đổi đường link, cập nhật, tạm ẩn, mở lại thiệp đã xuất bản trên máy khác. Mỗi tài khoản một đám cưới, tối đa 10 đường link; tài khoản quản trị không giới hạn số đám cưới (mục 7). Sửa từ hai máy thì hỏi giữ bản nào, nói rõ ảnh nào sẽ mất, và hoàn tác được; không tự ghi đè. Mẫu trả phí và album quá 10 ảnh cần gói Trọn vẹn khi xuất bản (mục 7).
 - **Đã làm (link thiệp):** nút **Sao chép link** ở đầu trang sửa thiệp, trang khách mời, menu tài khoản và hộp xuất bản. Máy có bảng chia sẻ thì có thêm nút **Gửi link** để chọn thẳng Zalo, Messenger. Thiệp chưa xuất bản hoặc đang tạm ẩn thì không hiện.
 - **Chưa làm:** tự lưu bản nháp vào tài khoản, dòng "Đã cập nhật" trên thiệp, lời cảm ơn sau ngày cưới, đặt mật khẩu, dừng thiệp khi hết hạn lưu.
 - Trước khi xuất bản, Wedora cảnh báo nội dung mẫu còn sót, lễ thiếu địa chỉ và ngày đã qua.
@@ -181,27 +181,37 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (báo cáo và khoá thiệp):** cuối mỗi thiệp có nút **Báo cáo thiệp này**, khách không cần tài khoản; tối đa 10 báo cáo mỗi ngày từ một địa chỉ mạng, chỉ lưu mã băm. Tổng quan báo số thiệp cần xem, trang Đám cưới lọc được **Bị báo cáo** và **Đang khoá**. Quản trị bỏ qua báo cáo, gỡ thiệp khỏi trang Các cặp đôi, hoặc khoá thiệp kèm lý do. Khoá thì khách không xem và không trả lời được; cặp đôi thấy lý do, vẫn sửa được nội dung nhưng không tự mở khoá được. Quản trị vẫn xem được thiệp đang khoá để duyệt lại. Cặp đôi không được biết ai báo cáo. Khoá thiệp không khoá tài khoản: muốn chặn người đó tạo thiệp mới thì khoá cả tài khoản.
 - **Đã làm (xoá tài khoản):** người dùng tự xoá ở trang Tài khoản, quản trị xoá giúp ở trang quản trị. Xoá hết thiệp, ảnh, đường link, câu trả lời của khách rồi mới xoá tài khoản; không hoàn tác được. Tài khoản quản trị phải được bỏ quyền trước.
 - **Đã làm (nhạc):** trang Nhạc nghe thử, tải thêm bản MP3 (tối đa 5 MB, bắt buộc ghi nguồn và quyền sử dụng), sửa tên, ẩn hiện, và chọn bản nhạc cho từng mẫu. Ẩn bản nhạc thì thiệp đang dùng vẫn phát. Bản đang có thiệp chọn hoặc đang là nhạc của mẫu thì không xoá được; ba bản có sẵn trong code chỉ ẩn được. Đổi nhạc của mẫu thì mọi thiệp để "Theo mẫu thiệp" đổi theo.
-- **Chưa làm:** gói và đơn hàng.
+- **Đã làm (gói và đơn):** trang Gói và đơn liệt kê đơn theo trạng thái, tìm theo mã chuyển khoản hoặc email, cộng tiền thu trong tháng và từ đầu. Quản trị so sao kê rồi mở gói, huỷ đơn không thấy tiền, hoặc thu hồi gói sau khi tự chuyển trả tiền; mỗi việc đều hỏi lại trước. Bàn giao thiệp Làm hộ từ tài khoản quản trị sang tài khoản khách. Đặt giá, bật tắt nhận đăng ký, nhập tài khoản nhận tiền và quét thử mã QR. Tặng gói Trọn vẹn ở trang Đám cưới (ghi thành đơn 0đ). Tổng quan báo số đơn chờ kiểm tra tiền.
+- **Chưa làm:** tự xác nhận tiền vào tài khoản (cần dịch vụ báo biến động số dư, webhook phải xác minh chữ ký và số tiền).
 
 ## 7. Gói sử dụng
 
 Tất cả con số là **[Giả định]**.
 
-| | Miễn phí | Trọn vẹn |
-|---|---|---|
-| Giá | 0đ | 199.000đ, trả một lần cho một đám cưới |
-| Mẫu | 1 mẫu | Tất cả |
-| Ảnh | 10 | 100 |
-| Khách có link riêng | 50 | Không giới hạn trong mức sử dụng hợp lý |
-| Dòng "Tạo bằng Wedora" | Có | Tắt được |
-| Thời hạn sau ngày cưới cuối | 3 tháng | 24 tháng |
+| | Miễn phí | Trọn vẹn | Làm hộ |
+|---|---|---|---|
+| Giá, trả một lần cho một đám cưới | 0đ | 179.000đ | 379.000đ |
+| Mẫu | Song Hỷ | Tất cả | Tất cả |
+| Ảnh album | 10 | 50 | 50 |
+| Khách có link riêng | 50 | 1.000 | 1.000, Wedora nhập hộ |
+| Dòng "Tạo bằng Wedora" | Có | Tắt được | Tắt được |
+| Thời hạn sau ngày cưới cuối | 6 tháng | 24 tháng | 24 tháng |
+| Hỗ trợ | Hướng dẫn sẵn | Zalo | Wedora dựng thiệp, sửa 2 lần |
+
+Quyền lợi và giá mặc định đặt ở `lib/plans.ts`; giá đang bán do quản trị đặt (`plan_settings`).
+
+- **Đã làm (đăng ký gói):** trang **Gói của bạn** (`/nang-cap`): chọn gói, đăng nhập, nhận mã QR có sẵn số tiền và nội dung chuyển khoản, bấm **Tôi đã chuyển khoản**, chờ quản trị kiểm tra rồi gói mở. Wedora chưa nhập tài khoản nhận tiền thì khách được mời nhắn Zalo kèm mã đơn. Mã QR vẽ ở máy chủ Wedora, không qua dịch vụ ngoài. Mỗi thiệp chỉ có một đơn đang mở; giá của đơn giữ nguyên từ lúc đăng ký. Đã mua Trọn vẹn thì lên Làm hộ chỉ trả phần chênh lệch.
+- **Gói thuộc về đám cưới**, không thuộc tài khoản: xoá thiệp là mất gói, và hộp xoá nói rõ điều này. Chưa xuất bản vẫn mua được.
+- **Làm hộ:** khách gửi thông tin qua Zalo; quản trị dựng thiệp trong tài khoản của mình rồi bàn giao. Thiệp, ảnh, link và danh sách khách chuyển hẳn sang tài khoản khách.
+- **Thu hồi gói** đưa thiệp về gói trước đó và hiện lại dòng "Tạo bằng Wedora". Thiệp đã xuất bản vẫn mở, nhưng lần cập nhật sau phải theo gói mới; mẫu đang dùng thì vẫn giữ được.
+- Album tối đa 50 ảnh vì bản nháp ghi cả ảnh mỗi lần lưu: đo trên máy giả lập yếu, 100 ảnh làm khựng khoảng 0,3 giây khi gõ.
 
 - **Số thiệp:** tài khoản thường có một đám cưới. Tài khoản quản trị Wedora tạo **không giới hạn**, để làm thiệp mẫu và làm hộ cặp đôi, và xuất bản được **mọi mẫu** mà không cần thanh toán; mọi quy định khác vẫn như tài khoản thường. Máy chủ quyết định theo `app_metadata`, và `open_wedding` trong cơ sở dữ liệu chặn việc tạo trùng. Mất quyền quản trị thì vẫn sửa được các thiệp đã có, chỉ không tạo thêm được.
 - **Đã làm (nhiều thiệp):** trang **Quản lý thiệp** (`/quan-ly-thiep`) là bảng trên máy tính và danh sách trên điện thoại: tìm theo tên không cần dấu hoặc theo link, lọc theo trạng thái, sắp xếp, 20 thiệp mỗi trang, tạm ẩn và hiện lại ngay tại chỗ. Bản nháp trên máy là một nhóm riêng. Từ khoá tìm không đưa lên URL vì là tên người thật. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.
 - **Đã làm (xoá thiệp):** ở trang Tài khoản, mọi chủ thiệp xoá hẳn được thiệp của mình sau một bước hỏi lại nói rõ mất gì. Xoá cả nội dung, ảnh, đường link, câu trả lời của khách và phần sửa dở trên máy. Không hoàn tác được; đường link cũ trở lại thành link chưa ai dùng.
-- **Đã làm (giới hạn khách có link riêng):** tài khoản thường 50 khách mỗi thiệp, tài khoản quản trị 1.000. Khi có gói Trọn vẹn thì dùng cùng mức 1.000. Mức đặt ở `GUEST_LIMIT` (`features/guests/guests.ts`).
+- **Đã làm (giới hạn khách có link riêng):** tài khoản thường 50 khách mỗi thiệp, gói trả phí và tài khoản quản trị 1.000.
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
-- Báo trước 30 ngày và 7 ngày khi sắp hết hạn, cho tải dữ liệu về.
+- **Chưa làm (hết thời hạn lưu):** hiện chưa thiệp nào bị tắt theo thời hạn. Khi làm phải báo trước 30 ngày và 7 ngày, cho tải dữ liệu về.
 - Mẫu trả phí được dùng thử trong trình sửa; chỉ cần trả tiền khi xuất bản.
 
 ## 8. Tình huống cần xử lý
@@ -234,7 +244,7 @@ Thống kê không chứa tên, số điện thoại hay mã link của khách.
 | Một thiệp chung cho hai bên là đủ | Hỏi 5–10 cặp đôi: có lễ nào không muốn một số khách nhìn thấy không | Thêm tuỳ chọn ẩn lễ theo khách |
 | Wedora dễ dùng và đẹp hơn hẳn | Cho cùng người thử Wedora và ChungDoi, CineLove, Trao Thiệp | Tìm thêm điểm khác biệt trước khi mở bán |
 | Cặp đôi chịu nhập danh sách khách | Cho dùng thử với 10 khách thật | Lấy link chung làm trọng tâm |
-| 199.000đ là mức hợp lý | Hỏi số tiền họ đã trả, không hỏi "bạn có sẵn sàng trả" | Đổi giá hoặc quyền lợi |
+| 179.000đ và 379.000đ là mức hợp lý | Hỏi số tiền họ đã trả, không hỏi "bạn có sẵn sàng trả" | Đổi giá hoặc quyền lợi |
 | Mười hai mẫu là đủ để bắt đầu | Xem người dùng thử có bỏ đi vì thiếu mẫu | Thêm mẫu trước khi mở bán |
 
 Ngoài ra cần luật sư xác nhận về dữ liệu cá nhân và nơi đặt máy chủ trước khi mở rộng rãi.

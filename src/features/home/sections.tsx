@@ -1,5 +1,9 @@
 import { Check, ChevronDown, LayoutTemplate, Pencil, Send } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { StartButton } from "@/components/couple-names";
+import { Button } from "@/components/ui/button";
+import { formatMoney, paidFeatures, planHref, plans, type PaidPlanId, type PlanOffer } from "@/lib/plans";
 import { shortDate } from "@/lib/dates";
 import { sampleWedding } from "@/lib/sample-wedding";
 
@@ -68,18 +72,27 @@ export function Highlights() {
   );
 }
 
-const plansWith = (freeTemplates: string[]) => [
-  { name: "Miễn phí", price: "0đ", features: [`Mẫu ${freeTemplates.join(", ")}`, "10 ảnh cưới", "Lưu thiệp 3 tháng sau ngày cưới"], cta: "Bắt đầu miễn phí", featured: false },
-  { name: "Trọn vẹn", price: "199.000đ", features: ["Tất cả các mẫu", "100 ảnh cưới", "Lưu thiệp 24 tháng sau ngày cưới"], cta: "Thử trước, trả sau", featured: true },
-];
+type PlanCard = { name: string; price: string; features: string[]; featured?: boolean; action: ReactNode };
 
-export function Pricing({ freeTemplates }: { freeTemplates: string[] }) {
+function plansWith(freeTemplates: string[], offers: PlanOffer[]): PlanCard[] {
+  const { free } = plans;
+  const card = (id: PaidPlanId, action: ReactNode, featured = false) =>
+    offers.filter((o) => o.id === id && o.open).map((o) => ({ name: plans[id].name, price: formatMoney(o.price), features: paidFeatures[id], action, featured }));
+  return [
+    { name: free.name, price: "0đ", features: [`Mẫu ${freeTemplates.join(", ")}`, `${free.photos} ảnh cưới`, `${free.guests} khách có link riêng`, `Lưu thiệp ${free.months} tháng sau ngày cưới`], action: <StartButton variant="outline" size="lg" className="mt-auto">Bắt đầu miễn phí</StartButton> },
+    ...card("full", <StartButton variant="inverse" size="lg" className="mt-auto">Thử trước, trả sau</StartButton>, true),
+    ...card("assisted", <Button asChild variant="outline" size="lg" className="mt-auto"><Link href={planHref("assisted")}>Đăng ký làm hộ</Link></Button>),
+  ];
+}
+
+export function Pricing({ freeTemplates, offers }: { freeTemplates: string[]; offers: PlanOffer[] }) {
+  const cards = plansWith(freeTemplates, offers);
   return (
     <section id="bang-gia" className={`${container} scroll-mt-4`}>
       <h2 className={heading}>Trả một lần, không phí hằng tháng</h2>
-      <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2">
-        {plansWith(freeTemplates).map((p) => (
-          <div key={p.name} className={`flex flex-col gap-5 rounded-3xl p-6 md:p-8 ${p.featured ? "bg-primary text-primary-foreground" : "bg-background"}`}>
+      <div className={`mt-8 grid gap-4 md:mt-10 ${cards.length > 2 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+        {cards.map((p) => (
+          <div key={p.name} className={`flex flex-col gap-5 rounded-3xl p-6 ${p.featured ? "bg-primary text-primary-foreground" : "bg-background"}`}>
             <div>
               <h3 className="font-semibold">{p.name}</h3>
               <p className="text-display font-semibold">{p.price}</p>
@@ -87,7 +100,7 @@ export function Pricing({ freeTemplates }: { freeTemplates: string[] }) {
             <ul className="flex flex-col gap-3">
               {p.features.map((f) => <li key={f} className="flex gap-2.5"><Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />{f}</li>)}
             </ul>
-            <StartButton variant={p.featured ? "inverse" : "outline"} size="lg" className="mt-auto">{p.cta}</StartButton>
+            {p.action}
           </div>
         ))}
       </div>

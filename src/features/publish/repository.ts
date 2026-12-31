@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { slugSchema } from "@/lib/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { planIds, type PlanId } from "@/lib/plans";
 import { reasonLabel } from "@/lib/report-reasons";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { publishedContentSchema, type PublishedContent, type WeddingContent } from "@/lib/wedding";
@@ -20,8 +21,10 @@ const rowSchema = z.object({
   is_visible: z.boolean(),
   listed_at: z.string().nullable(),
   locked_reason: z.string().nullable(),
+  plan: z.enum(planIds),
+  hide_credit: z.boolean(),
 });
-const columns = "id, revision, slug, template_id, content, is_visible, listed_at, locked_reason";
+const columns = "id, revision, slug, template_id, content, is_visible, listed_at, locked_reason, plan, hide_credit";
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
@@ -35,7 +38,7 @@ export async function findOwnedWedding(ownerId: string, weddingId?: string | nul
 }
 
 /** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
-export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number; /** Câu trả lời và lời chúc chưa xem */ news: News };
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number; /** Câu trả lời và lời chúc chưa xem */ news: News; plan: PlanId };
 export type News = { answers: number; wishes: number };
 
 const summarySchema = rowSchema.omit({ content: true }).extend({
@@ -52,7 +55,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   for (let from = 0; ; from += LIST_PAGE) {
     const { data, error } = await createAdminClient()
       .from("weddings")
-      .select("id, revision, slug, template_id, is_visible, listed_at, locked_reason, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)")
+      .select("id, revision, slug, template_id, is_visible, listed_at, locked_reason, plan, hide_credit, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, rsvps(count)")
       .is("rsvps.deleted_at", null)
       .eq("owner_id", ownerId)
       .gt("revision", 0)
@@ -66,7 +69,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   const fresh = await news;
   return z.array(summarySchema).parse(rows).map((w) => ({
     weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible && !w.locked_reason, locked: w.locked_reason ? reasonLabel(w.locked_reason) : "", listed: w.listed_at !== null,
-    couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0,
+    couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0, plan: w.plan,
     news: fresh.get(w.id) ?? { answers: 0, wishes: 0 },
   }));
 }
@@ -116,7 +119,7 @@ export function withPhotoUrls(weddingId: string, content: PublishedContent): Wed
   };
 }
 
-export type PublicInvitation = { weddingId: string; slug: string; revision: number; templateId: string; content: WeddingContent } | "hidden" | "locked" | null;
+export type PublicInvitation = { weddingId: string; slug: string; revision: number; templateId: string; content: WeddingContent; /** Hiện dòng "Tạo bằng Wedora" */ credit: boolean } | "hidden" | "locked" | null;
 
 /** `review`: quản trị xem lại thiệp đang bị khoá. Nơi gọi phải kiểm tra quyền trước. */
 export async function findInvitation(rawSlug: string, review = false): Promise<PublicInvitation> {
@@ -129,7 +132,7 @@ export async function findInvitation(rawSlug: string, review = false): Promise<P
   if (wedding.revision === 0 || !wedding.slug || !wedding.template_id) return null;
   if (wedding.locked_reason && !review) return "locked";
   if (!wedding.is_visible && !review) return "hidden";
-  return { weddingId: wedding.id, slug: wedding.slug, revision: wedding.revision, templateId: wedding.template_id, content: withPhotoUrls(wedding.id, publishedContentSchema.parse(wedding.content)) };
+  return { weddingId: wedding.id, slug: wedding.slug, revision: wedding.revision, templateId: wedding.template_id, credit: !wedding.hide_credit, content: withPhotoUrls(wedding.id, publishedContentSchema.parse(wedding.content)) };
 }
 
 export async function listPhotoKeys(weddingId: string): Promise<Set<string>> {

@@ -65,13 +65,13 @@ test("thêm, đổi chỗ, xoá và hoàn tác ảnh ngay trên thiệp; tải l
   await expect(album(page).getByRole("button")).toHaveCount(0);
 });
 
-test("ảnh hỏng thì báo ngay tại album; đủ 10 ảnh thì không thêm được nữa", async ({ page }) => {
+test("ảnh hỏng thì báo ngay tại album; đủ 50 ảnh thì không thêm được nữa", async ({ page }) => {
   await page.getByLabel("Chọn ảnh cho album trên thiệp").setInputFiles({ name: "hong.png", mimeType: "image/png", buffer: Buffer.from("không phải ảnh") });
   await expect(album(page).getByRole("alert")).toContainText("Không đọc được hong.png");
-  await addPhotos(page, Array.from({ length: 11 }, (_, i) => 100 + i));
-  await expect(album(page).locator("img")).toHaveCount(10);
-  await expect(album(page).getByRole("alert")).toContainText("tối đa 10 ảnh");
-  await expect(album(page)).toContainText("Album đã đủ 10 ảnh");
+  await addPhotos(page, Array.from({ length: 51 }, (_, i) => 100 + i));
+  await expect(album(page).locator("img")).toHaveCount(50, { timeout: 20_000 });
+  await expect(album(page).getByRole("alert")).toContainText("tối đa 50 ảnh");
+  await expect(album(page)).toContainText("Album đã đủ 50 ảnh");
   await expect(album(page).getByRole("button", { name: "Thêm ảnh vào album" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
