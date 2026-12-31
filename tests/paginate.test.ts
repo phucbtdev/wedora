@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { pageNumbers, paginate } from "@/lib/paginate";
-import { galleryHref, readPlan } from "@/features/gallery/filters";
+import { galleryHref, readFilter } from "@/features/gallery/filters";
 
 const items = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -24,6 +24,6 @@ it("rút gọn dãy số bằng dấu ba chấm", () => {
 });
 
 it("link giữ bộ lọc, bộ lọc lạ thì hiện tất cả", () => {
-  expect([galleryHref("tat-ca"), galleryHref("tat-ca", 2), galleryHref("mien-phi", 3)]).toEqual(["/mau-thiep", "/mau-thiep?trang=2", "/mau-thiep?goi=mien-phi&trang=3"]);
-  expect([readPlan("tron-ven"), readPlan("toString"), readPlan(["mien-phi"])]).toEqual(["tron-ven", "tat-ca", "tat-ca"]);
+  expect([galleryHref("tat-ca"), galleryHref("tat-ca", 2), galleryHref("ruc-ro", 3)]).toEqual(["/mau-thiep", "/mau-thiep?trang=2", "/mau-thiep?loc=ruc-ro&trang=3"]);
+  expect([readFilter("mien-phi"), readFilter("tron-ven"), readFilter("toString"), readFilter(["mien-phi"])]).toEqual(["mien-phi", "tat-ca", "tat-ca", "tat-ca"]);
 });

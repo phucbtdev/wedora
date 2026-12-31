@@ -19,24 +19,35 @@ test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem th�
   await expect(currentTemplate(page)).toHaveText("Vườn Sớm");
 });
 
-test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được", async ({ page }) => {
+test("lọc theo phong cách giữ tên đã nhập, số trang sai và link lọc cũ vẫn mở được", async ({ page }) => {
   await page.goto("/mau-thiep?trang=99");
   const items = page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem");
   await expect(items).toHaveCount(templateIds.length);
-  const filter = page.getByRole("navigation", { name: "Lọc theo gói" });
-  await filter.getByRole("link", { name: /Miễn phí/ }).click();
-  await expect(page).toHaveURL(/goi=mien-phi/);
+  const filter = page.getByRole("navigation", { name: "Lọc theo phong cách" });
+  await filter.getByRole("link", { name: /Truyền thống/ }).click();
+  await expect(page).toHaveURL(/loc=truyen-thong/);
   await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
-  await expect(items).toHaveCount(1);
-  await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("img", { name: /Phước Khương/ })).toBeVisible();
-  await filter.getByRole("link", { name: /Trọn vẹn/ }).click();
-  await expect(items).toHaveCount(templateIds.length - 1);
+  await expect(items.getByRole("heading")).toHaveText(["Song Hỷ", "Gạch Bông"]);
+  await expect(filter.getByRole("link", { name: /Truyền thống/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(2);
+  // Mỗi mẫu thuộc đúng một nhóm, nên các nhóm cộng lại đủ cả kho.
+  let sum = 0;
+  for (const name of ["Truyền thống", "Nhẹ nhàng", "Sang trọng", "Rực rỡ"]) {
+    const link = filter.getByRole("link", { name });
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    const count = Number((await link.textContent())!.match(/(\d+) mẫu/)![1]);
+    await expect(items).toHaveCount(count);
+    sum += count;
+  }
+  expect(sum).toBe(templateIds.length);
   await filter.getByRole("link", { name: /Tất cả/ }).click();
-  await expect(items).toHaveCount(templateIds.length);
   await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(templateIds.length);
   // Chưa quá mười hai mẫu nên chưa cần thanh phân trang.
   await expect(page.getByRole("navigation", { name: "Các trang mẫu thiệp" })).toHaveCount(0);
+  await page.goto("/mau-thiep?goi=mien-phi");
+  await expect(items).toHaveCount(1);
+  await expect(filter.getByRole("link", { name: /Miễn phí/ })).toHaveAttribute("aria-current", "page");
 });
 
 test("không cuộn ngang, mẫu lạ trả về 404", async ({ page, request }) => {
@@ -44,5 +55,14 @@ test("không cuộn ngang, mẫu lạ trả về 404", async ({ page, request })
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
+  // Tên mẫu dài không chạm vào nút bên cạnh, tên nhóm không tràn khỏi ô lọc.
+  await page.goto("/mau-thiep");
+  const gaps = await page.getByRole("region", { name: "Danh sách mẫu" }).getByRole("listitem").evaluateAll((items) => items.map((li) => {
+    const name = document.createRange();
+    name.selectNodeContents(li.querySelector("h2")!);
+    return li.querySelector("a[href='/tao-thiep']")!.getBoundingClientRect().left - name.getBoundingClientRect().right;
+  }));
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+  expect(await page.getByRole("navigation", { name: "Lọc theo phong cách" }).getByRole("link").evaluateAll((all) => all.filter((a) => a.scrollWidth > a.clientWidth).length)).toBe(0);
   expect((await request.get("/mau-thiep/khong-co")).status()).toBe(404);
 });

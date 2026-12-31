@@ -1,23 +1,31 @@
-type Priced = { free: boolean };
+import { templateStyles, type TemplateStyle } from "@/templates/styles";
 
-/** Chia hết cho cả hai và ba cột, để hàng cuối không bị lẻ. */
+type Priced = { free: boolean };
+type Styled = Priced & { style: TemplateStyle };
+
+/** Chia hết cho hai, ba và bốn cột, để hàng cuối không bị lẻ. */
 export const PAGE_SIZE = 12;
 
-/** Từ số mẫu này trở lên mới cần bộ lọc theo gói. */
+/** Từ số mẫu này trở lên mới cần bộ lọc. */
 export const FILTER_FROM = 7;
 
-export const plans = {
+const byStyle = (style: TemplateStyle) => ({ label: templateStyles[style], test: (t: Styled) => t.style === style });
+
+export const filters = {
   "tat-ca": { label: "Tất cả", test: () => true },
-  "mien-phi": { label: "Miễn phí", test: (t: Priced) => t.free },
-  "tron-ven": { label: "Trọn vẹn", test: (t: Priced) => !t.free },
+  "truyen-thong": byStyle("traditional"),
+  "nhe-nhang": byStyle("gentle"),
+  "sang-trong": byStyle("elegant"),
+  "ruc-ro": byStyle("vibrant"),
+  "mien-phi": { label: "Miễn phí", test: (t: Styled) => t.free },
 };
-export type Plan = keyof typeof plans;
+export type Filter = keyof typeof filters;
 
-export const readPlan = (value: unknown): Plan => (typeof value === "string" && Object.hasOwn(plans, value) ? (value as Plan) : "tat-ca");
+export const readFilter = (value: unknown): Filter => (typeof value === "string" && Object.hasOwn(filters, value) ? (value as Filter) : "tat-ca");
 
-export function galleryHref(plan: Plan, page = 1) {
+export function galleryHref(filter: Filter, page = 1) {
   const query = new URLSearchParams();
-  if (plan !== "tat-ca") query.set("goi", plan);
+  if (filter !== "tat-ca") query.set("loc", filter);
   if (page > 1) query.set("trang", String(page));
   return `/mau-thiep${query.size ? `?${query}` : ""}`;
 }
