@@ -12,7 +12,7 @@ export function ProgressCard({ issues, onGoTo }: { issues: Issue[]; onGoTo: (id:
   const left = new Set(issues.map((i) => i.section)).size;
   const next = issues[0]?.section;
   return (
-    <section aria-label="Tiến độ" className="mt-4 rounded-3xl bg-background p-4">
+    <section aria-label="Tiến độ" className="p-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <p className="font-medium">{left ? `Cần xem ${left} phần` : "Đã xem lại đủ các phần"}</p>
         {next && <Button variant="outline" className="shrink-0" onClick={() => onGoTo(next)}>Sửa {next === "couple" ? "tên và ngày" : sectionTitles[next].toLowerCase()}</Button>}

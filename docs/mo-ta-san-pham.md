@@ -90,7 +90,10 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 ### 6.2 Trình sửa thiệp
 
-Đầu form có thẻ tiến độ: còn mấy phần cần xem lại và nút tới phần kế tiếp. Các phần chia ba nhóm: Thông tin chính, Ảnh và câu chuyện, Tuỳ chọn.
+Đầu form là thẻ **Mẫu đang dùng**, tô bằng màu của mẫu, có nút **Đổi mẫu**; ngay dưới là tiến độ: còn mấy phần cần xem lại và nút tới phần kế tiếp. Các phần chia ba nhóm: Thông tin chính, Ảnh và câu chuyện, Tuỳ chọn.
+
+- **Chọn mẫu:** mở trong tấm trượt, mọi bìa hiện tên và ngày của hai bạn, lọc theo phong cách (Truyền thống, Nhẹ nhàng, Sang trọng, Rực rỡ). Bấm một mẫu là đổi ngay và hoàn tác được. Trên bản xem trước có nút lật sang mẫu trước, mẫu sau.
+- **Xem trước đi cùng phần đang sửa:** trên máy tính, mở phần nào thì thiệp cuộn tới phần đó; trên điện thoại, bấm **Xem** thì tới phần vừa mở, bấm **Sửa** thì về chỗ đang làm dở.
 
 | Phần | Nội dung | Bắt buộc |
 |---|---|---|

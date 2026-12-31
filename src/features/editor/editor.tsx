@@ -2,7 +2,7 @@
 
 import { BookHeart, CalendarHeart, Clock, Eye, Gift, Heart, HouseHeart, Image as ImageIcon, Images, MessageCircleHeart, MailOpen, Music, Pencil, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo, LogoMark } from "@/components/logo";
 import { LogoLoader } from "@/components/logo-loader";
 import { HelpButton } from "@/components/help-button";
@@ -24,7 +24,7 @@ import { GiftsForm } from "./gifts-form";
 import { WishSettings } from "./wish-settings";
 import { CoupleForm, EventsForm, FamiliesForm, InvitationForm, RsvpSettingsForm } from "./content-forms";
 import { CoverPhotoButton, CoverPhotoForm } from "./cover-photo-form";
-import { newDraft } from "./draft";
+import { newDraft, withTemplate } from "./draft";
 import { flush, updateDraft, useDraft, type SaveStatus } from "./draft-store";
 import { useAlbumEdit } from "./album-on-invitation";
 import { createEdit } from "./editable-text";
@@ -37,8 +37,11 @@ import { PublishDialog } from "./publish-dialog";
 import { Section, SectionGroup } from "./section";
 import { ScheduleForm } from "./schedule-form";
 import { StoryForm } from "./story-form";
-import { TemplatePicker } from "./template-picker";
+import { TemplateCard } from "./template-card";
+import { TemplateFlip } from "./template-flip";
+import { TemplateSheet } from "./template-sheet";
 import { UndoContext, type Undo } from "./use-content";
+import { usePreviewSync } from "./use-preview-sync";
 
 const statusText: Record<SaveStatus, string> = {
   loading: "Đang mở bản nháp…",
@@ -53,7 +56,10 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
   const template = findTemplate(draft.templateId);
   const [tab, setTab] = useState<"edit" | "view">("edit");
   const [undo, setUndo] = useState<Undo | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const form = useRef<HTMLDivElement>(null);
+  const chooser = useRef<HTMLElement | null>(null);
+  const { preview, follow, switching } = usePreviewSync();
   const { content } = draft;
   const track = trackOf(library, template, content.music);
   const eventOrder = useEventOrder(content.events);
@@ -61,7 +67,40 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
   const loading = status === "loading";
   const issues = findIssues(content, todayInVietnam());
   const steps = content.events.reduce((sum, e) => sum + e.schedule.length, 0);
-  const section = { issues, hidden: content.hidden };
+  const section = { issues, hidden: content.hidden, onOpen: follow };
+  // Mẫu vừa bị ẩn mà bản nháp đang dùng thì vẫn hiện, để không có lựa chọn nào biến mất dưới tay người dùng.
+  const choices = catalog.filter((t) => t.visible || t.id === template.id);
+  const free = catalog.some((t) => t.id === template.id && t.free);
+
+  function choose(id: string) {
+    setChoosing(false);
+    if (id === draft.templateId) return;
+    const before = draft.templateId;
+    updateDraft((d) => withTemplate(d, id));
+    setUndo({ label: `Đã đổi sang mẫu ${findTemplate(id).name}.`, restore: () => updateDraft((d) => withTemplate(d, before)), template: true });
+  }
+
+  function flip(id: string) {
+    updateDraft((d) => withTemplate(d, id));
+    setUndo((u) => (u?.template ? null : u));
+  }
+
+  useEffect(() => {
+    if (!undo?.template) return;
+    const timer = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(timer);
+  }, [undo]);
+
+  const openChooser = () => {
+    chooser.current = document.activeElement as HTMLElement | null;
+    setChoosing(true);
+  };
+
+  function switchTab(next: "edit" | "view") {
+    if (next === tab) return;
+    switching(next);
+    setTab(next);
+  }
 
   function goTo(id: EditorSection) {
     setTab("edit");
@@ -87,7 +126,7 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
           <Button asChild variant="outline" className="ml-auto max-lg:hidden"><Link href="/tao-thiep/xem">Xem toàn màn hình</Link></Button>
           <div className="flex items-center gap-2 max-lg:ml-auto lg:gap-3">
             <HelpButton kind="inline" />
-            <PublishDialog draft={draft} templateFree={catalog.some((t) => t.id === template.id && t.free)} issues={issues} onGoTo={goTo} />
+            <PublishDialog draft={draft} templateFree={free} issues={issues} onGoTo={goTo} />
             <AccountMenu>{draft.published && <Link href="/khach-moi" className="flex min-h-11 items-center font-medium underline underline-offset-4 max-md:hidden">Khách mời</Link>}</AccountMenu>
           </div>
         </div>
@@ -100,7 +139,7 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
         {status === "unreadable" && <p role="alert" className="border-t border-border bg-background px-4 py-2 text-destructive lg:px-6">Không mở được bản nháp cũ nên trang đang hiện nội dung mẫu. Tải lại trang để thử lần nữa.</p>}
         <div role="group" aria-label="Chế độ" className={`mx-4 lg:hidden ${segmentedTrack}`}>
           {(["edit", "view"] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo({ top: 0, behavior: "instant" }); }} className={segment}>
+            <button key={t} type="button" aria-pressed={tab === t} onClick={() => switchTab(t)} className={segment}>
               {t === "edit" ? <Pencil aria-hidden="true" className="size-4.5" /> : <Eye aria-hidden="true" className="size-4.5" />}
               {t === "edit" ? "Sửa" : "Xem"}
             </button>
@@ -119,8 +158,10 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
         <div ref={form} className={`px-4 pb-28 lg:col-start-1 lg:px-6 ${tab === "view" ? "max-lg:hidden" : ""}`}>
           <fieldset disabled={loading} aria-busy={loading} className={`mx-auto max-w-[620px] min-w-0 ${loading ? "opacity-50" : ""}`}>
             <MyShareLink weddingId={draft.published?.weddingId} />
-            {!loading && <ProgressCard issues={issues} onGoTo={goTo} />}
-            <TemplatePicker catalog={catalog} templateId={draft.templateId} content={content} />
+            <div className="mt-4 overflow-clip rounded-3xl bg-background">
+              <TemplateCard template={template} free={free} content={content} onChange={openChooser} />
+              {!loading && <ProgressCard issues={issues} onGoTo={goTo} />}
+            </div>
             <SectionGroup title="Thông tin chính">
               <Section icon={<Heart />} id="couple" summary="Đã đủ" open {...section}><CoupleForm content={content} /></Section>
               <Section icon={<CalendarHeart />} id="events" summary={`${content.events.length} lễ`} {...section}><EventsForm content={content} /></Section>
@@ -152,14 +193,16 @@ export function Editor({ catalog, library }: { catalog: CatalogItem[]; library: 
             </Button>
           </fieldset>
         </div>
-        <section aria-label="Xem trước" className={`max-lg:pb-28 max-md:[--bottom-bar:88px] lg:sticky lg:top-[61px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-61px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
-          <p className="mx-auto max-w-[480px] px-5 pt-1 pb-3 text-sm text-muted-foreground lg:w-[390px] lg:px-0 lg:pt-0 lg:text-center">Bấm vào chữ hoặc ảnh để sửa ngay trên thiệp.</p>
+        <section ref={preview} aria-label="Xem trước" className={`max-lg:pb-28 lg:scroll-smooth motion-reduce:scroll-auto max-lg:[&_[data-part]]:scroll-mt-32 max-md:[--bottom-bar:88px] lg:sticky lg:top-[61px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-61px)] lg:overflow-y-auto lg:py-8 ${tab === "edit" ? "max-lg:hidden" : ""}`}>
+          <TemplateFlip choices={choices} current={template.id} disabled={loading} onFlip={flip} onChoose={openChooser} />
+          <p className="mx-auto max-w-[480px] px-5 pt-2 pb-3 text-center text-sm text-muted-foreground lg:w-[390px] lg:px-0">Bấm vào chữ hoặc ảnh để sửa ngay trên thiệp.</p>
           <div className={`mx-auto w-full max-w-[480px] lg:w-[390px] lg:overflow-clip lg:rounded-3xl ${loading ? "opacity-50" : ""}`}>
             <Invitation music={track?.src ?? null} template={template} content={content} wishes={WishSection({ content, theme: template.theme })} rsvp={RsvpSection({ content: content, theme: template.theme })} edit={loading ? undefined : createEdit(content, eventOrder.onActive)} eventOrder={eventOrder.order} album={loading ? undefined : album} coverAction={loading ? undefined : <CoverPhotoButton />} />
           </div>
         </section>
       </main>
 
+      <TemplateSheet open={choosing} choices={choices} current={template.id} content={content} onChoose={choose} onClose={() => setChoosing(false)} onClosed={() => chooser.current?.focus({ preventScroll: true })} />
       <UndoToast label={undo?.label} onUndo={() => { undo?.restore(); setUndo(null); }} onClose={() => setUndo(null)} />
       <CoupleTabBar />
     </UndoContext>

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { templateList } from "./templates";
+import { pickTemplate, templateList } from "./templates";
 
 const invitation = (page: Page) => page.getByRole("article", { name: /^Thiệp cưới/ });
 const sounding = (page: Page) => page.evaluate(() => [...document.querySelectorAll("audio")].filter((a) => !a.paused && a.currentTime > 0).map((a) => new URL(a.src).pathname));
@@ -42,7 +42,7 @@ test("đổi nhạc, tắt nhạc và tắt hiệu ứng trong trình sửa", as
   await saved();
   const form = page.locator("#phan-mood");
   await form.locator("summary").click();
-  await page.locator("label", { hasText: "Vườn Sớm" }).click();
+  await pickTemplate(page, "Vườn Sớm");
   await expect(form.locator("audio")).toHaveAttribute("src", "/nhac/nang-som.mp3");
   await form.getByRole("radio", { name: /Đêm tiệc/ }).check();
   await form.getByRole("button", { name: "Bật nhạc" }).click();

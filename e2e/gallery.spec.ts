@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { templateIds } from "./templates";
+import { currentTemplate, templateIds } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -16,7 +16,7 @@ test("kho mẫu: tên theo người dùng từ trang chủ đến trang xem th�
   await expect(page.getByRole("article", { name: "Thiệp cưới Hữu Phước và Thuỷ Nghiêng" })).toBeVisible();
   await page.getByRole("link", { name: "Dùng mẫu" }).click();
   await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Hữu Phước");
-  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+  await expect(currentTemplate(page)).toHaveText("Vườn Sớm");
 });
 
 test("lọc theo gói giữ tên đã nhập, số trang sai vẫn mở được", async ({ page }) => {

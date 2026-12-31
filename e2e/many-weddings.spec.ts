@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { currentTemplate, pickTemplate } from "./templates";
 import { sampleWedding } from "../src/lib/sample-wedding";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
@@ -119,7 +120,7 @@ test("quản trị xuất bản được mẫu trả phí", async ({ page, conte
   await signIn(context, await createUser({}, true));
   await page.goto("/tao-thiep");
   await saved(page);
-  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  await pickTemplate(page, "Rượu Vang");
   const slug = newSlug();
   await publish(page, slug);
   expect((await page.goto(`/${slug}`))?.status()).toBe(200);
@@ -241,7 +242,7 @@ test("quản trị bấm Dùng mẫu là bắt đầu thiệp mới đủ nội 
   await page.goto("/mau-thiep/vuon-som");
   await (await account).finished();
   await page.getByRole("link", { name: "Dùng mẫu" }).click();
-  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+  await expect(currentTemplate(page)).toHaveText("Vườn Sớm");
   await expect(groom(page)).toHaveValue("Trọng Phúc");
   await saved(page);
   await openManage(page);

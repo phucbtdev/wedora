@@ -1,3 +1,5 @@
+import { expect, type Page } from "@playwright/test";
+
 /** Mọi mẫu thiệp. Test quan trọng chạy qua đủ các mẫu; thêm mẫu mới thì thêm vào đây. */
 export const templateList = [
   { id: "song-hy", name: "Song Hỷ", effect: "confetti" },
@@ -15,3 +17,17 @@ export const templateList = [
 ];
 export const templateIds = templateList.map((t) => t.id);
 export const templateNames = templateList.map((t) => t.name);
+
+/** Thẻ "Mẫu đang dùng" ở đầu trình sửa. */
+export const currentTemplate = (page: Page) => page.getByRole("region", { name: "Mẫu đang dùng" }).getByRole("heading");
+
+/** Mở tấm chọn mẫu từ form, hoặc từ tên mẫu trên bản xem trước khi điện thoại đang ở tab Xem; bấm một mẫu thì tấm tự đóng. */
+export async function pickTemplate(page: Page, name: string) {
+  const inForm = page.getByRole("button", { name: "Đổi mẫu", exact: true });
+  const fromForm = await inForm.isVisible();
+  const onPreview = page.getByRole("group", { name: "Lật mẫu" }).getByRole("button", { name: /xem tất cả mẫu/ });
+  await (fromForm ? inForm : onPreview).click();
+  await page.getByRole("dialog", { name: "Chọn mẫu thiệp" }).getByRole("button", { name: new RegExp(`^${name},`) }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(fromForm ? currentTemplate(page) : onPreview).toContainText(name);
+}

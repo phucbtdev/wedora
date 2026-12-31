@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, signIn } from "./supabase";
-import { templateIds, templateNames } from "./templates";
+import { currentTemplate, pickTemplate, templateIds, templateNames } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -62,7 +62,7 @@ test("lịch trình và chuyện tình yêu: thêm, xếp thứ tự, sửa trê
 
   for (const name of templateNames) {
     await switchTab(page, "Sửa");
-    await page.locator("label", { hasText: name }).click();
+    await pickTemplate(page, name);
     await switchTab(page, "Xem");
     await expect(invitation(page).getByText("Khai tiệc")).toBeVisible();
     await expect(invitation(page).getByText("Tháng 9, 2021")).toBeVisible();
@@ -138,7 +138,7 @@ test("trang xem thử của mỗi mẫu có lịch trình và chuyện tình yê
   // Đã có nội dung của mình thì chọn mẫu khác không chèn lại chuyện mẫu.
   await page.goto("/mau-thiep/ruou-vang");
   await page.getByRole("link", { name: "Dùng mẫu" }).click();
-  await expect(page.getByRole("radio", { name: /Rượu Vang/ })).toBeChecked();
+  await expect(currentTemplate(page)).toHaveText("Rượu Vang");
   await switchTab(page, "Xem");
   await expect(invitation(page).locator("h3", { hasText: "Chuyện Thật Của Mình" })).toBeVisible();
   await expect(invitation(page).locator("h3", { hasText: "Lời cầu hôn" })).toHaveCount(0);

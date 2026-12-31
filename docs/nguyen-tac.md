@@ -207,7 +207,8 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 11. Không mẫu nào được trùng kiểu với mẫu khác, kể cả khi bỏ màu đi. Mỗi mẫu có riêng: bố cục bìa, cách bày gia đình, lễ tiệc, album (`theme.families`, `events`, `album`), dòng thời gian (`theme.timeline`, `marker.tsx`), mép nối và họa tiết nền (`theme.edge`, `pattern`), hình trên tiêu đề (`ornament.tsx`), loại hiệu ứng và cách mở thiệp. Test `tests/templates.test.ts` kiểm tra việc này.
 12. Dữ liệu mẫu phải là giả rõ ràng. Bản nháp mới có đủ nội dung mẫu như trang xem thử, gồm ba ảnh album cho mỗi mẫu; ảnh mẫu là tranh vẽ (`scripts/draw-sample-photos.py`, tranh bìa ở `scripts/draw-covers.py`), không dùng ảnh người trông như thật; trình sửa phải nhắc ở mọi phần còn nội dung mẫu, và không bao giờ chèn nội dung mẫu vào thiệp đã có nội dung của người dùng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
-13. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
+13. Mỗi mẫu thuộc một nhóm phong cách (`templates/styles.ts`), để lọc khi chọn mẫu. Danh sách nhiều mẫu luôn nằm trong tấm trượt, không trải ra giữa form.
+14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 

@@ -46,6 +46,7 @@ import { GiayTrangOpening } from "./giay-trang/opening";
 import { giayTrangTheme } from "./giay-trang/theme";
 import type { CoverProps } from "./shared/cover";
 import type { CoverEffectStyle } from "./shared/cover-effect";
+import type { TemplateStyle } from "./styles";
 import type { TemplateTheme } from "./shared/theme";
 import { SongBienCover } from "./song-bien/cover";
 import { SongBienMarker } from "./song-bien/marker";
@@ -67,6 +68,7 @@ export type InvitationTemplate = {
   id: string;
   name: string;
   description: string;
+  style: TemplateStyle;
   /** Gói lúc phát hành. Quản trị đổi được, nên nơi cần biết gói phải hỏi danh mục (`catalog.ts`). */
   free: boolean;
   Cover: ComponentType<CoverProps>;
@@ -88,6 +90,7 @@ export const songHy: InvitationTemplate = {
   id: "song-hy",
   name: "Song Hỷ",
   description: "Đỏ và vàng, áo dài khăn đóng. Hợp với lễ cưới truyền thống.",
+  style: "traditional",
   free: true,
   Cover: SongHyCover,
   Marker: SongHyMarker,
@@ -103,6 +106,7 @@ export const ruouVang: InvitationTemplate = {
   id: "ruou-vang",
   name: "Rượu Vang",
   description: "Hai chiếc nhẫn trên nền đỏ rượu. Hợp với tiệc tối.",
+  style: "elegant",
   free: false,
   Cover: RuouVangCover,
   Marker: RuouVangMarker,
@@ -118,6 +122,7 @@ export const vuonSom: InvitationTemplate = {
   id: "vuon-som",
   name: "Vườn Sớm",
   description: "Vòm hoa lá trong nắng sớm. Hợp với tiệc ngoài trời.",
+  style: "gentle",
   free: false,
   Cover: VuonSomCover,
   Marker: VuonSomMarker,
@@ -133,6 +138,7 @@ export const gachBong: InvitationTemplate = {
   id: "gach-bong",
   name: "Gạch Bông",
   description: "Tường gạch bông rực rỡ và giàn hoa giấy kiểu Đông Dương. Hợp với tiệc ở nhà cổ, nhà vườn.",
+  style: "traditional",
   free: false,
   Cover: GachBongCover,
   Marker: GachBongMarker,
@@ -148,6 +154,7 @@ export const songBien: InvitationTemplate = {
   id: "song-bien",
   name: "Sóng Biển",
   description: "Thuyền buồm trong nắng chiều và những lớp sóng cắt giấy. Hợp với cưới bên biển.",
+  style: "gentle",
   free: false,
   Cover: SongBienCover,
   Marker: SongBienMarker,
@@ -163,6 +170,7 @@ export const giayTrang: InvitationTemplate = {
   id: "giay-trang",
   name: "Giấy Trắng",
   description: "Ngày cưới thật lớn và bó hoa nét mực, bày như bìa tạp chí. Hợp với tiệc nhỏ, hiện đại.",
+  style: "gentle",
   free: false,
   Cover: GiayTrangCover,
   Marker: GiayTrangMarker,
@@ -178,6 +186,7 @@ export const cungDien: InvitationTemplate = {
   id: "cung-dien",
   name: "Cung Điện",
   description: "Gương mạ vàng, đèn chùm pha lê và rèm nhung xanh hoàng gia. Hợp với tiệc ở sảnh lớn, khách sạn.",
+  style: "elegant",
   free: false,
   Cover: CungDienCover,
   Marker: CungDienMarker,
@@ -193,6 +202,7 @@ export const kinhMau: InvitationTemplate = {
   id: "kinh-mau",
   name: "Kính Màu",
   description: "Cửa sổ hoa hồng ghép từ hàng trăm ô kính, như nhà thờ cổ châu Âu. Hợp với lễ cưới trang trọng.",
+  style: "elegant",
   free: false,
   Cover: KinhMauCover,
   Marker: KinhMauMarker,
@@ -208,6 +218,7 @@ export const demParis: InvitationTemplate = {
   id: "dem-paris",
   name: "Đêm Paris",
   description: "Tháp Eiffel mạ vàng và pháo hoa, theo phong cách art deco thập niên 1920. Hợp với tiệc tối sang trọng.",
+  style: "elegant",
   free: false,
   Cover: DemParisCover,
   Marker: DemParisMarker,
@@ -223,6 +234,7 @@ export const hollywood: InvitationTemplate = {
   id: "hollywood",
   name: "Hollywood",
   description: "Màn nhung, bảng đèn rạp hát và thảm đỏ như đêm công chiếu phim. Hợp với tiệc lớn, có sân khấu.",
+  style: "vibrant",
   free: false,
   Cover: HollywoodCover,
   Marker: HollywoodMarker,
@@ -238,6 +250,7 @@ export const lasVegas: InvitationTemplate = {
   id: "las-vegas",
   name: "Las Vegas",
   description: "Trái tim neon rực sáng trên đại lộ về đêm. Hợp với tiệc tối sôi động.",
+  style: "vibrant",
   free: false,
   Cover: LasVegasCover,
   Marker: LasVegasMarker,
@@ -253,6 +266,7 @@ export const miami: InvitationTemplate = {
   id: "miami",
   name: "Miami",
   description: "Đôi hồng hạc, mái hiên sọc và lá cọ trong tông hồng phấn, bạc hà. Hợp với tiệc hồ bơi, khu nghỉ dưỡng.",
+  style: "vibrant",
   free: false,
   Cover: MiamiCover,
   Marker: MiamiMarker,

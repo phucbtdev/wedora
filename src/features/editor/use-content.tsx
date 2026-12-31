@@ -37,7 +37,7 @@ export const moveItem = (key: ListKey, id: string, step: -1 | 1) =>
     return next;
   });
 
-export type Undo = { label: string; restore: () => void };
+export type Undo = { label: string; restore: () => void; /** Lời báo đổi mẫu tự ẩn, vì đổi lại mẫu cũ lúc nào cũng được */ template?: boolean };
 export const UndoContext = createContext<(undo: Undo) => void>(() => {});
 
 /** Xoá hết lịch trình, câu chuyện và ảnh mẫu còn y nguyên; phần đã sửa thì giữ. */

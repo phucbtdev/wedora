@@ -106,7 +106,7 @@ export function InvitationBody({ content, theme, Marker, Ornament, guest, nameSc
 
   return (
     <div className="text-[17px] leading-normal">
-      {bands.map(({ key, body, ...band }, i) => <Band key={key} {...band} theme={theme} joined={i === 0 || bands[i - 1]!.tone === band.tone}>{body}</Band>)}
+      {bands.map(({ key, body, ...band }, i) => <Band key={key} part={key} {...band} theme={theme} joined={i === 0 || bands[i - 1]!.tone === band.tone}>{body}</Band>)}
       <footer>
         <Band theme={theme} tone="page" joined={bands.at(-1)?.tone !== "alt"} className="px-6 pt-9 pb-12 text-center text-base">
           <span aria-hidden="true" className={`mb-3 inline-block ${theme.accent}`}><Ornament /></span>

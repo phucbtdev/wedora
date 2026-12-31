@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickTemplate } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -54,7 +55,7 @@ test("đổi ngày cưới trên bìa: âm lịch và form đổi theo, cả ba 
   await expect(page.locator("#phan-couple input[type=date]")).toHaveValue("2028-02-05");
   for (const [name, date, shown] of [["Rượu Vang", "2028-03-01", "01.03.2028"], ["Vườn Sớm", "2028-04-02", "Chủ nhật, 02.04.2028"]] as const) {
     await switchTab(page, "Sửa");
-    await page.locator("label", { hasText: name }).click();
+    await pickTemplate(page, name);
     await switchTab(page, "Xem");
     await page.getByLabel("Đổi ngày cưới trên bìa").fill(date);
     await expect(invitation(page)).toContainText(shown);

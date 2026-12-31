@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickTemplate } from "./templates";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -32,7 +33,7 @@ test("thêm, đổi chỗ, xoá và hoàn tác ảnh ngay trên thiệp; tải l
   // Ba ảnh mẫu đổi theo mẫu, và nhường chỗ khi có ảnh thật.
   const sources = () => album(page).locator("img").evaluateAll((all) => all.map((i) => i.getAttribute("src")));
   await expect.poll(sources).toEqual([1, 2, 3].map((i) => `/anh-mau/song-hy-${i}.svg`));
-  await page.locator("label", { hasText: "Vườn Sớm" }).locator("input").evaluate((e: HTMLInputElement) => e.click());
+  await pickTemplate(page, "Vườn Sớm");
   await expect.poll(sources).toEqual([1, 2, 3].map((i) => `/anh-mau/vuon-som-${i}.svg`));
   await expect(album(page).getByRole("button", { name: "Thêm ảnh vào album" })).toBeVisible();
   await addPhotos(page, [300, 310, 320, 330]);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { templateNames } from "./templates";
+import { currentTemplate, pickTemplate, templateNames } from "./templates";
 
 const openSection = (page: Page, name: string) => page.locator("summary", { has: page.getByRole("heading", { name, exact: true }) }).click();
 const showInvitation = async (page: Page) => {
@@ -17,14 +17,14 @@ test("mang tên từ kho mẫu, đổi mẫu và tải lại vẫn giữ nội d
   await page.goto("/mau-thiep");
   await page.getByLabel("Chú rể").fill("Khương");
   await page.getByRole("link", { name: "Dùng mẫu Vườn Sớm" }).click();
-  await expect(page.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+  await expect(currentTemplate(page)).toHaveText("Vườn Sớm");
   await expect(page.getByLabel("Tên chú rể trên bìa")).toHaveValue("Khương");
   await page.getByLabel("Tên cô dâu trên bìa").fill("Thuỷ Nghiêng");
-  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  await pickTemplate(page, "Rượu Vang");
   await saved(page);
   await page.reload();
   await saved(page);
-  await expect(page.getByRole("radio", { name: /Rượu Vang/ })).toBeChecked();
+  await expect(currentTemplate(page)).toHaveText("Rượu Vang");
   await showInvitation(page);
   await expect(invitation(page)).toContainText("Khương & Thuỷ Nghiêng");
 });
@@ -115,10 +115,12 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
   const overflow = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth);
   expect(await overflow()).toBeLessThanOrEqual(0);
-  for (const name of templateNames) {
-    await showForm(page);
-    await page.locator("label", { hasText: name }).click();
-    await showInvitation(page);
+  await showInvitation(page);
+  const flip = page.getByRole("group", { name: "Lật mẫu" });
+  // Lật hết một vòng thì đi qua đủ các mẫu.
+  for (const name of [...templateNames.slice(1), templateNames[0]!]) {
+    await flip.getByRole("button", { name: "Mẫu sau" }).click();
+    await expect(flip).toContainText(name);
     expect(await overflow()).toBeLessThanOrEqual(0);
     const cut = await invitation(page).evaluate((a) => {
       const box = a.getBoundingClientRect();
@@ -133,12 +135,36 @@ test("không cuộn ngang khi mở hết các phần, kể cả tên dài", asyn
   }
 });
 
-test("phần chọn mẫu hiện trọn bìa của mọi mẫu", async ({ page }) => {
+test("tấm chọn mẫu: đủ mẫu, lọc theo phong cách, đổi rồi hoàn tác được", async ({ page }) => {
   await page.goto("/tao-thiep");
   await saved(page);
-  const covers = page.getByRole("group", { name: /^Mẫu thiệp/ }).locator("label > span:first-of-type");
-  await expect(covers).toHaveCount(templateNames.length);
-  expect(await covers.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length)).toBe(0);
+  await page.getByRole("button", { name: "Đổi mẫu", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Chọn mẫu thiệp" });
+  const items = sheet.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem");
+  await expect(items).toHaveCount(templateNames.length);
+  await expect(sheet.getByRole("button", { name: /^Song Hỷ/ })).toHaveAttribute("aria-pressed", "true");
+  // Mọi bìa nằm trọn trong tấm.
+  expect(await items.evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > e.parentElement!.getBoundingClientRect().right).length)).toBe(0);
+  await sheet.getByRole("button", { name: "Truyền thống" }).click();
+  await expect(items).toHaveCount(2);
+  await sheet.getByRole("button", { name: /^Gạch Bông/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(currentTemplate(page)).toHaveText("Gạch Bông");
+  await expect(page.getByRole("button", { name: "Đổi mẫu", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(currentTemplate(page)).toHaveText("Song Hỷ");
+});
+
+test("bản xem trước tới đúng phần vừa mở, quay lại form thì về chỗ đang sửa", async ({ page }) => {
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await openSection(page, "Lễ và tiệc");
+  const before = await page.evaluate(() => window.scrollY);
+  await showInvitation(page);
+  await expect(invitation(page).getByRole("heading", { name: "Lễ và tiệc" })).toBeInViewport();
+  await showForm(page);
+  await expect(page.getByRole("button", { name: "Thêm lễ" })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
 test("thẻ tiến độ dẫn tới phần kế tiếp và giảm dần khi sửa xong", async ({ page }) => {

@@ -17,6 +17,7 @@ type Props = {
   issues: Issue[];
   hidden?: WeddingContent["hidden"];
   open?: boolean;
+  onOpen: (id: EditorSection) => void;
   children: ReactNode;
 };
 
@@ -30,17 +31,17 @@ export const SectionGroup = ({ title, children }: { title: string; children: Rea
   </section>
 );
 
-export function Section({ id, icon, summary, issues, hidden = [], open, children }: Props) {
+export function Section({ id, icon, summary, issues, hidden = [], open, onOpen, children }: Props) {
   const own = issues.filter((i) => i.section === id);
   const isHidden = optional(id) && hidden.includes(id);
   return (
-    <details id={`phan-${id}`} open={open} className="group/section scroll-mt-32 lg:scroll-mt-20">
+    <details id={`phan-${id}`} open={open} onToggle={(e) => e.currentTarget.open && onOpen(id)} className="group/section scroll-mt-32 lg:scroll-mt-20">
       <summary className="flex list-none items-center gap-3 pl-4 -outline-offset-3 hover:bg-muted [&::-webkit-details-marker]:hidden">
         <IconTile color="soft">{icon}</IconTile>
         <span className="flex min-h-15 min-w-0 flex-1 items-center justify-between gap-3 border-t border-border py-2 pr-4 group-first/section:border-t-transparent">
           <h3 className="font-medium">{sectionTitles[id]}</h3>
           <span className="flex items-center gap-1.5 text-right text-sm text-muted-foreground">
-            {isHidden ? "Đang ẩn" : own.some((i) => i.required) ? <span className="font-medium text-destructive">Bắt buộc</span> : own.length > 0 ? <><span aria-hidden="true" className="size-2 rounded-full bg-warning" />Xem lại</> : summary}
+            {isHidden ? "Đang ẩn" : own.some((i) => i.required) ? <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 font-medium text-destructive">Bắt buộc</span> : own.length > 0 ? <span className="rounded-full bg-warning/10 px-2.5 py-0.5 font-medium text-warning">Xem lại</span> : summary}
             <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open/section:rotate-180 motion-reduce:transition-none" />
           </span>
         </span>

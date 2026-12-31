@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { createUser, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
-import { templateIds } from "./templates";
+import { currentTemplate, templateIds } from "./templates";
 
 // Chạy một mình sau các test khác (xem playwright.config.ts), vì đổi danh mục mẫu là đổi cả website.
 test.describe.configure({ mode: "serial" });
@@ -67,14 +67,15 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await expect(guest.getByRole("list", { name: "Các mẫu thiệp" }).getByRole("listitem")).toHaveCount(3);
     if (shotDir) await guest.screenshot({ path: `${shotDir}/mt-home.png` });
     await guest.goto("/tao-thiep");
-    await expect(guest.getByRole("radio", { name: /Rượu Vang/ })).toHaveCount(1);
-    await expect(guest.getByRole("radio", { name: /Vườn Sớm/ })).toHaveCount(0);
+    await guest.getByRole("button", { name: "Đổi mẫu", exact: true }).click();
+    await expect(guest.getByRole("dialog").getByRole("button", { name: /^Rượu Vang/ })).toBeVisible();
+    await expect(guest.getByRole("dialog").getByRole("button", { name: /^Vườn Sớm/ })).toHaveCount(0);
     expect((await guest.goto("/mau-thiep/vuon-som"))!.status()).toBe(200);
     expect((await guest.goto(`/${slug}`))!.status()).toBe(200);
 
     // Thiệp đã xuất bản bằng mẫu đó vẫn cập nhật được.
     await couple.goto("/tao-thiep");
-    await expect(couple.getByRole("radio", { name: /Vườn Sớm/ })).toBeChecked();
+    await expect(currentTemplate(couple)).toHaveText("Vườn Sớm");
     await couple.getByLabel("Tên chú rể trên bìa").fill("Khương");
     await expect(couple.getByText("Đã lưu trên máy này")).toBeVisible();
     await couple.getByRole("banner").getByRole("button", { name: "Cập nhật thiệp" }).click();

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { pickTemplate } from "./templates";
 import { createUser, directClient, hasLocalSupabase, needSupabase, newSlug, secret, signIn, url } from "./supabase";
 
 // Vào thẳng thiệp, không qua màn mở; màn đó có test riêng trong opening.spec.ts.
@@ -136,11 +137,11 @@ test("sửa từ máy khác không ghi đè khi chưa hỏi", async ({ page, con
 test("mẫu trả phí và thiệp thiếu tên chưa xuất bản được", async ({ page, context }) => {
   await signIn(context, await createUser());
   await openEditor(page);
-  await page.locator("label", { hasText: "Rượu Vang" }).click();
+  await pickTemplate(page, "Rượu Vang");
   await page.getByRole("button", { name: "Xuất bản thiệp" }).click();
   await expect(dialog(page)).toContainText("thuộc gói trả phí");
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
-  await page.locator("label", { hasText: "Song Hỷ" }).click();
+  await pickTemplate(page, "Song Hỷ");
   await page.getByLabel("Tên chú rể trên bìa").fill(" ");
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
   await expect(dialog(page).getByRole("button", { name: "Xuất bản thiệp" })).toBeDisabled();
