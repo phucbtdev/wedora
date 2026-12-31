@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga và Trầu Cau vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau và Tử Đằng vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới.
@@ -10,7 +10,8 @@ import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
 import swan_scenes as sw
-from drawing import circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
+import wisteria_scenes as wi
+from drawing import circle, ellipse, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
 from europe_scenes import CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, burst, chandelier, eiffel, gilt_oval, rays, rose_swag
 from sample_scenes import INK, SEA, SEA_LIGHT, SEA_MID, SHELL
 
@@ -105,3 +106,12 @@ arch = "M52 424V206A143 143 0 0 1 338 206V424Z"
 save("trau-cau/art", 390, 700, [f'<defs>{be.DEFS}{glow("light", "#FFFFFF", .9)}</defs>', be.drum(195, 40, 262, width=1.8), circle(195, 150, 150, "url(#light)"), be.spray(195, 66, 1.12, (-112, 112, -76, 76, -40, 40)), be.bunch(195, 74, 1.1)])
 save("trau-cau/frame", 390, 700, [f'<defs>{be.DEFS}</defs>', path(f"M0 0H390V446H0Z{arch}", be.PAPER, extra='fill-rule="evenodd"'), f'<clipPath id="out"><path d="M0 0H390V446H0Z{arch}" clip-rule="evenodd"/></clipPath><g clip-path="url(#out)" opacity=".75">{be.drum(195, 206, 262, width=1.8)}</g>', path(arch, stroke=be.SON, width=9), path(arch, stroke="url(#gilt)", width=3), *[group([be.spray(0, -20, .62, (-70, 70, -28, 28)), be.bunch(0, 0, .62, (1, 3, 4, 4, 3, 1), False)], x, 34) for x in (48, 342)]])
 save("trau-cau/drum", 400, 400, [f'<defs>{be.DRUM_DEFS}</defs>', be.drum(200, 200, 197, width=1.8)])
+
+# Tử Đằng: xích đu treo dưới giàn hoa, tên nằm giữa hai dây. `frame` treo ảnh cưới vào đúng chỗ chiếc ghế.
+garden = [rect(0, 0, 390, 700, "url(#air)"), circle(195, 330, 210, "url(#sun)"), wi.hills(585, 390, 700), wi.stalks(range(4, 390, 19), 652, .72), ellipse(195, 668, 104, 9, wi.VIOLET, 'opacity=".25"')]
+light = f'<defs>{wi.DEFS}{wi.ROPE}{shade("air", "#EDE3FA", "#FDFBFF")}{glow("sun", "#FFFFFF", 1)}</defs>'
+save("tu-dang/art", 390, 700, [light, *garden, wi.swing(58, 332, 545, sprays=((462, 1),)), wi.canopy(390, [(14, "long", 1.05), (56, "mid", .95), (98, "short", .95), (142, "short", .8), (184, "short", .62), (226, "short", .7), (268, "short", .85), (308, "mid", .72), (346, "mid", 1), (382, "long", 1.12)]), wi.stalks(range(-4, 400, 17), 704, 1, 2)])
+hole = "M40 96H350V436H40Z"
+save("tu-dang/frame", 390, 700, [light, f'<clipPath id="out"><path d="M0 0H390V700H0Z{hole}" clip-rule="evenodd"/></clipPath><g clip-path="url(#out)">', *garden[:3], "</g>", wi.rope(64, -10, 92), wi.rope(326, -10, 92), path(hole, stroke="#FFFFFF", width=16), path("M31 87H359V445H31Z", stroke="url(#gilt)", width=2.4), path(hole, stroke="url(#gilt)", width=1.2),
+     wi.canopy(390, [(8, "long", .82), (44, "mid", .72), (84, "short", .72), (130, "short", .55), (195, "short", .42), (262, "short", .52), (306, "short", .72), (346, "mid", .74), (384, "long", .88)], .9), group([wi.bouquet(0, 0, .64)], 318, 428)])
+save("tu-dang/raceme", 100, 260, [f"<defs>{wi.DEFS}</defs>", wi.use("frond", 40, 0, .8, 30), wi.use("frond", 60, 0, .8, -30), wi.use("long", 50, 10, 1.05)])

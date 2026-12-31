@@ -51,6 +51,7 @@
   --font-style-script: var(--font-style-script-face), cursive;
   --font-pinyon: var(--font-pinyon-script), cursive;
   --font-upright: var(--font-cormorant-upright), Georgia, serif;
+  --font-allura: var(--font-allura-script), cursive;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;

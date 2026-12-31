@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -249,6 +249,20 @@ function HangingTags({ items, theme, onAlt, edit }: StoryProps) {
             <path d="M15 0V12M15 12L23 20L15 28L7 20ZM15 28V34M9 40V70M13 40V74M17 40V74M21 40V70" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             <path d="M8 34H22V41H8Z" fill="currentColor" />
           </svg>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Tờ giấy gấp nếp mở ra: các nếp liền nhau, mép so le, nếp sáng nếp tối. */
+function FoldedPaper({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="text-center wrap-break-word drop-shadow-[0_10px_16px_rgb(0_0_0/0.14)]">
+      {items.map((s, i) => (
+        <li key={s.id} className={`px-9 py-7 ${i % 2 ? "bg-linear-to-b from-current/12 to-transparent [clip-path:polygon(5%_0,95%_0,100%_100%,0_100%)]" : "[clip-path:polygon(0_0,100%_0,95%_100%,5%_100%)]"} ${onAlt ? theme.page : theme.alt}`}>
+          <Mark Marker={Marker} className="mx-auto mb-2" />
+          <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
         </li>
       ))}
     </ol>

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá, chim Lạc. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil" | "birds"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá, chim Lạc, hạt bồ công anh. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil" | "birds" | "seeds"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
@@ -24,9 +24,10 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   sakura: (i) => (i % 3 ? <Svg size={15 + (i % 4) * 4} className={spin}><path d="M20 38C4 28 4 10 15 3L20 10L25 3C36 10 36 28 20 38Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="1.2" /></Svg> : <Svg size={24 + (i % 4) * 4} className={spin}>{[0, 72, 144, 216, 288].map((t) => <path key={t} d="M20 20C10 16 7 6 13 1C15 0 17 0 18.500 1.500L20 3.500L21.500 1.500C23 0 25 0 27 1C33 6 30 16 20 20Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="0.8" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3.6" fill="#A63D62" /></Svg>),
   foil: (i) => <Svg size={9 + (i % 5) * 4} className={spin}><path d={flakes[i % 3]} fill="currentColor" /><path d={flakes[(i + 1) % 3]} fill="#FFF6D6" fillOpacity="0.75" transform="translate(9 9) scale(0.5)" /></Svg>,
   birds: (i) => <svg width={44 + (i % 3) * 12} viewBox="-48 -28 96 54" className="block"><path d="M46 -1L20 -5C14 -10 6 -9 2 -5L-8 -4C-14 -14 -22 -22 -34 -26C-30 -16 -26 -10 -20 -4L-46 -2L-24 2L-44 8L-18 5C-22 12 -24 18 -34 24C-20 22 -12 14 -6 6L8 5C14 5 18 2 21 0ZM10 -8C4 -14 -4 -16 -12 -15C-6 -12 -2 -9 2 -6Z" fill="currentColor" /></svg>,
+  seeds: (i) => <Svg size={26 + (i % 4) * 8}><path d="M20 22V36M20 22L6 10M20 22L12 5M20 22V3M20 22L28 5M20 22L34 10M20 22L3 17M20 22L37 17" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /><path d="M20 31C22 34 22 37 20 39C18 37 18 34 20 31Z" fill="#94703A" />{[[6, 10], [12, 5], [20, 3], [28, 5], [34, 10], [3, 17], [37, 17]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="currentColor" />)}</Svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall", birds: "animate-effect-glide" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall", birds: "animate-effect-glide", seeds: "animate-effect-rise" };
 
 /** Bay ngang màn hình, thay vì rơi xuống hay bay lên. */
 const crossing = (kind: Kind) => kind === "butterflies" || kind === "birds";

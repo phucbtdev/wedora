@@ -70,6 +70,7 @@
 @keyframes reveal-drift { from { transform: translate(18px, -26px) rotate(2deg); } }
 @keyframes reveal-press { from { transform: scale(1.07); } }
 @keyframes reveal-hinge { from { transform: perspective(900px) rotateY(26deg); } }
+@keyframes reveal-lean { from { transform: translateX(-14px) skewX(7deg); } }
 @keyframes reveal-drop { from { transform: translateY(-34px); } }
 
 [data-reveal="bloom"] .reveal { --reveal: reveal-bloom; }
@@ -77,6 +78,7 @@
 [data-reveal="drift"] .reveal { --reveal: reveal-drift; }
 [data-reveal="press"] .reveal { --reveal: reveal-press; }
 [data-reveal="hinge"] .reveal { --reveal: reveal-hinge; }
+[data-reveal="lean"] .reveal { --reveal: reveal-lean; }
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }

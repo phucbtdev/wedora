@@ -19,6 +19,11 @@ import { TrauCauMarker } from "./trau-cau/marker";
 import { TrauCauOrnament } from "./trau-cau/ornament";
 import { TrauCauOpening } from "./trau-cau/opening";
 import { trauCauTheme } from "./trau-cau/theme";
+import { TuDangCover } from "./tu-dang/cover";
+import { TuDangMarker } from "./tu-dang/marker";
+import { TuDangOrnament } from "./tu-dang/ornament";
+import { TuDangOpening } from "./tu-dang/opening";
+import { tuDangTheme } from "./tu-dang/theme";
 import { AnhDaoCover } from "./anh-dao/cover";
 import { AnhDaoMarker } from "./anh-dao/marker";
 import { AnhDaoOrnament } from "./anh-dao/ornament";
@@ -278,7 +283,23 @@ const trauCau: InvitationTemplate = {
   share: { background: "#FBF5E8", names: "#A8281C", text: "#3A1A14" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau];
+const tuDang: InvitationTemplate = {
+  id: "tu-dang",
+  name: "Tử Đằng",
+  description: "Xích đu dây vàng dưới giàn tử đằng rủ, tím phấn và trắng. Hợp với tiệc sân vườn, tiệc buổi chiều.",
+  style: "elegant",
+  free: false,
+  Cover: TuDangCover,
+  Marker: TuDangMarker,
+  Ornament: TuDangOrnament,
+  OpeningArt: TuDangOpening,
+  theme: tuDangTheme,
+  music: "dem-tiec",
+  effect: { kind: "seeds", colors: ["#B79BE3", "#C9B3EA", "#A587D6"] },
+  share: { background: "#EDE3FA", names: "#5B3790", text: "#43296E" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
