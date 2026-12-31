@@ -43,6 +43,7 @@
     .opening-reel { animation: opening-reel 0.75s cubic-bezier(0.3, 0, 0.3, 1) var(--wait) both; }
     .opening-iris { animation: opening-iris 0.55s ease-in 0.95s both; }
     .opening-roll { animation: opening-roll 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
+    .opening-bloom { animation: opening-bloom 1.15s cubic-bezier(0.5, 0, 0.7, 0.6) var(--wait) both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
@@ -65,5 +66,6 @@
 @keyframes opening-reel { to { transform: translateY(-75%); } }
 @keyframes opening-iris { from { clip-path: circle(120% at 50% 24vh); } to { clip-path: circle(0 at 50% 24vh); } }
 @keyframes opening-roll { to { transform: scaleY(0); } }
+@keyframes opening-bloom { 45% { opacity: 1; } to { opacity: 0; transform: scale(3.4) rotate(26deg); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
 @keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

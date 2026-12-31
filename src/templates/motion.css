@@ -62,8 +62,10 @@
 @keyframes reveal-flip { from { transform: perspective(900px) rotateY(38deg); } }
 @keyframes reveal-skew { from { transform: translateX(-30px) skewX(9deg); } }
 @keyframes reveal-swing { from { transform: translateY(-14px) rotate(-6deg); transform-origin: 50% 0; } to { transform-origin: 50% 0; } }
+@keyframes reveal-bloom { from { transform: scale(0.9) rotate(-2.5deg); } }
 @keyframes reveal-drop { from { transform: translateY(-34px); } }
 
+[data-reveal="bloom"] .reveal { --reveal: reveal-bloom; }
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }

@@ -11,7 +11,7 @@ const mask = ({ svg, width, height }: Motif, repeat: string) => {
 function Edge({ edge, color }: { edge: TemplateTheme["edge"]; color: string }) {
   const shape = { ...mask(edge, "repeat-x"), height: edge.height, right: edge.drift ? -edge.width : 0 };
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full -mb-px block overflow-hidden" style={{ height: edge.height + 7 }}>
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full -mb-px block overflow-hidden" style={{ height: edge.height + (edge.rim ?? 7) }}>
       <span className={`absolute top-0 left-0 ${edge.drift ? "edge-drift" : ""}`} style={{ ...shape, background: edge.trim, "--drift": `${-edge.width}px` } as object} />
       <span className={`absolute bottom-0 left-0 ${edge.drift ? "edge-drift [animation-duration:11s]" : ""}`} style={{ ...shape, background: color, "--drift": `${-edge.width}px` } as object} />
     </span>

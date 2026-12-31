@@ -14,6 +14,11 @@ import { MiamiMarker } from "./miami/marker";
 import { MiamiOrnament } from "./miami/ornament";
 import { MiamiOpening } from "./miami/opening";
 import { miamiTheme } from "./miami/theme";
+import { NgocTraiCover } from "./ngoc-trai/cover";
+import { NgocTraiMarker } from "./ngoc-trai/marker";
+import { NgocTraiOrnament } from "./ngoc-trai/ornament";
+import { NgocTraiOpening } from "./ngoc-trai/opening";
+import { ngocTraiTheme } from "./ngoc-trai/theme";
 import { CungDienCover } from "./cung-dien/cover";
 import { CungDienMarker } from "./cung-dien/marker";
 import { CungDienOrnament } from "./cung-dien/ornament";
@@ -278,7 +283,23 @@ export const miami: InvitationTemplate = {
   share: { background: "#FFDDE4", names: "#B01E5C", text: "#4A1532" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami];
+const ngocTrai: InvitationTemplate = {
+  id: "ngoc-trai",
+  name: "Ngọc Trai",
+  description: "Hoa mẫu đơn xếp bằng giấy trắng nhiều lớp, chuỗi ngọc trai và nét vàng mảnh. Hợp với tiệc trắng tối giản mà vẫn sang.",
+  style: "elegant",
+  free: false,
+  Cover: NgocTraiCover,
+  Marker: NgocTraiMarker,
+  Ornament: NgocTraiOrnament,
+  OpeningArt: NgocTraiOpening,
+  theme: ngocTraiTheme,
+  music: "tram-nam",
+  effect: { kind: "petals", colors: ["#FFFFFF", "#FBF6EE", "#EAD9B0"] },
+  share: { background: "#FFFFFF", names: "#7A5B1E", text: "#33302C" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, gachBong, songBien, giayTrang, cungDien, kinhMau, demParis, hollywood, lasVegas, miami, ngocTrai];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

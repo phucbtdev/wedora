@@ -43,7 +43,7 @@ test("lọc theo phong cách giữ tên đã nhập, số trang sai và link l�
   expect(sum).toBe(templateIds.length);
   await filter.getByRole("link", { name: /Tất cả/ }).click();
   await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(templateIds.length);
-  // Chưa quá mười hai mẫu nên chưa cần thanh phân trang.
+  // Chưa quá hai mươi bốn mẫu nên chưa cần thanh phân trang.
   await expect(page.getByRole("navigation", { name: "Các trang mẫu thiệp" })).toHaveCount(0);
   await page.goto("/mau-thiep?goi=mien-phi");
   await expect(items).toHaveCount(1);

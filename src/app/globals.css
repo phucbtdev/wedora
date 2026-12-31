@@ -48,6 +48,7 @@
   --font-josefin: var(--font-josefin-sans), system-ui, sans-serif;
   --font-chonburi: var(--font-chonburi-display), Georgia, serif;
   --font-pacifico: var(--font-pacifico-script), cursive;
+  --font-prata: var(--font-prata-serif), Georgia, serif;
   --font-sansita: var(--font-sansita-swashed), system-ui, sans-serif;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;

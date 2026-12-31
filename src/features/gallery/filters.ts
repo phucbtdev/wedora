@@ -4,7 +4,7 @@ type Priced = { free: boolean };
 type Styled = Priced & { style: TemplateStyle };
 
 /** Chia hết cho hai, ba và bốn cột, để hàng cuối không bị lẻ. */
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 24;
 
 /** Từ số mẫu này trở lên mới cần bộ lọc. */
 export const FILTER_FROM = 7;

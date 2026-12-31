@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu và ba mẫu châu Mỹ vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Gạch Bông, Sóng Biển, Giấy Trắng ba mẫu châu Âu, ba mẫu châu Mỹ và Ngọc Trai vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới, `wall.svg` là viên gạch lặp lại.
@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 import america_scenes as us
+import pearl_scenes as pe
 from drawing import bougainvillea, circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, tile, wave
 from europe_scenes import BLUES, CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, LEAD, PALE, burst, chandelier, eiffel, gilt_oval, glass_border, glass_window, lancet, rays, rose_swag, rose_window
 from sample_scenes import BRICK, FUCHSIA, GREENS, INK, OCHRE, PAPER, PINK, SEA, SEA_LIGHT, SEA_MID, SHELL, TEAL, TEAL_DEEP, cluster, lotus
@@ -122,3 +123,12 @@ def miami(photo):
 
 save("miami/art", 390, 700, miami(False))
 save("miami/frame", 390, 700, miami(True))
+
+
+# Ngọc Trai: `art` là hoa giấy trong vòng vàng (ảnh cưới thế chỗ), `frame` là các lớp giấy trắng phía dưới, nơi ghi tên.
+sheets = [f"M-9 {y}C{70 + i * 10} {y - 42} {130 + i * 15} {y + 28} {214 + i * 16} {y + 6}S{340 + i * 6} {y - 56} 399 {y - 20}V712H-9Z" for i, y in enumerate((372, 402, 436))]
+paper = [pe.layers(sheets, 390, 700), pe.pearls([(195, 672)], 7), path("M70 672H176M214 672H320", stroke=pe.GOLD, width=1.2)]
+save("ngoc-trai/frame", 390, 700, [f'<defs>{pe.DEFS}</defs>', *paper[:1], pe.branch(330, 400, 96, -66), pe.gold_branch(300, 420, 80, -88), pe.branch(60, 400, 80, 62), pe.peony(346, 396, 50, 12), pe.peony(290, 424, 28, 30), pe.peony(34, 412, 40, 22), pe.pearls(pe.swag(74, 408, 262, 424, 10, 17), 4), *paper[1:]])
+save("ngoc-trai/art", 390, 700, [f'<defs>{pe.DEFS}{shade("wall", "#FFFFFF", "#E7E2DB")}</defs>', rect(0, 0, 390, 700, "url(#wall)"), *[circle(195, 214, r, "#6F675B", 'opacity=".05"') + circle(195, 211, r, c) for r, c in ((178, "#FAF8F5"), (150, "#F3F0EC"))], circle(195, 211, 163, "none", 'stroke="url(#gold)" stroke-width="2.4"'),
+    pe.branch(120, 190, 150, -34, 6), pe.branch(270, 170, 150, 30, 6), pe.branch(110, 300, 130, -84), pe.branch(290, 280, 130, 82), pe.gold_branch(196, 130, 104, 2), pe.gold_branch(80, 260, 92, -58), pe.gold_branch(318, 240, 92, 54), pe.gold_branch(300, 330, 90, 118),
+    pe.peony(262, 164, 62, 24), pe.peony(118, 190, 54, 40), pe.peony(190, 256, 98, 8), pe.peony(294, 300, 52, 15), pe.peony(92, 312, 48, 5), pe.pearls(pe.swag(34, 170, 150, 372, 26, 15), 4.6), pe.pearls(pe.swag(240, 372, 372, 214, 34, 13), 4.6), *paper])

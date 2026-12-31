@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa, sao vàng, chất bài, bóng bay. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves" | "feathers" | "glass" | "fireworks" | "stars" | "suits" | "balloons"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa, sao vàng, chất bài, bóng bay, cánh hoa giấy. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "flowers" | "bubbles" | "leaves" | "feathers" | "glass" | "fireworks" | "stars" | "suits" | "balloons" | "petals"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
@@ -26,9 +26,10 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   stars: (i) => <Svg size={18 + (i % 4) * 6} className={spin}><path d="M20 2L25 15H38L27.5 23L31.5 36L20 28L8.5 36L12.5 23L2 15H15Z" fill="currentColor" /><path d="M20 2V21L2 15H15ZM38 15L20 21L31.5 36L27.5 23ZM8.5 36L20 21V28Z" fill="#6E4A0C" fillOpacity="0.28" /></Svg>,
   suits: (i) => <Svg size={24 + (i % 3) * 6} className="overflow-visible"><path d={suits[i % 3]} fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="8" strokeLinejoin="round" /><path d={suits[i % 3]} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /></Svg>,
   balloons: (i) => <svg width={30 + (i % 3) * 8} height={(30 + (i % 3) * 8) * 2} viewBox="0 0 40 80" className="block"><path d="M20 38C16 50 25 58 20 78" fill="none" stroke="#B01E5C" strokeOpacity="0.6" strokeWidth="1.4" /><path d="M20 38C2 25 3 5 13 4C17 4 19 7 20 10C21 7 23 4 27 4C37 5 38 25 20 38Z" fill="currentColor" /><path d="M9 14C9 10 11 8 14 8" fill="none" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="2.6" strokeLinecap="round" /></svg>,
+  petals: (i) => <Svg size={24 + (i % 4) * 7} className={spin}><path d="M20 38C7 32 4 14 13 5C16 2 18 4 20 6C23 3 27 2 30 6C37 16 33 32 20 38Z" fill="currentColor" stroke="#B9AD9B" strokeWidth="1.4" strokeLinejoin="round" /><path d="M20 36C16 27 15 18 17 11M20 36C24 28 26 21 25 13" fill="none" stroke="#B9AD9B" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" /></Svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", glass: "animate-effect-fall", fireworks: "animate-effect-burst", stars: "animate-effect-fall", suits: "animate-effect-rise", balloons: "animate-effect-rise" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", flowers: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", glass: "animate-effect-fall", fireworks: "animate-effect-burst", stars: "animate-effect-fall", suits: "animate-effect-rise", balloons: "animate-effect-rise", petals: "animate-effect-fall" };
 
 const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
 const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";

@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, board: Checkerboard, cards: TiltedCards, index: NumberedList, medallions: Medallions, windows: LancetWindows, stairs: Staircase, film: FilmStrip, signs: NeonSigns, awnings: Awnings, pearls: PearlStrands };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -228,6 +228,27 @@ function Awnings({ items, theme, Marker, onAlt, edit }: StoryProps) {
             <Mark Marker={Marker} className="mx-auto mb-2" />
             <Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} />
           </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const strand = "M4 5Q160 77 316 5";
+
+/** Mỗi mốc treo dưới một chuỗi ngọc võng, hình đánh dấu là viên ở giữa chuỗi. */
+function PearlStrands({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-7 text-center wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id}>
+          <div aria-hidden="true" className="relative">
+            <svg viewBox="0 0 320 50" className="block w-full overflow-visible" fill="none" strokeLinecap="round" strokeDasharray="0 11.2">
+              <path d={strand} stroke="#B9AE9E" strokeWidth="10" /><path d={strand} stroke="#F3EEE7" strokeWidth="8.4" transform="translate(-.4 -.5)" /><path d={strand} stroke="#FFFFFF" strokeWidth="3.6" transform="translate(-1.2 -1.6)" />
+            </svg>
+            <Mark Marker={Marker} className="absolute -bottom-6 left-1/2 -translate-x-1/2" />
+          </div>
+          <div className="reveal mt-9 px-2"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}
     </ol>
