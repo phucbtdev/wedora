@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu và Anh Đào vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào và Thiên Nga vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần đặt quanh ảnh cưới.
@@ -8,6 +8,7 @@ from pathlib import Path
 import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
+import swan_scenes as sw
 from drawing import circle, curve, glow, group, gull, leaf, n, palm, path, rect, rose, shade, sprig, wave
 from europe_scenes import CHANDELIER_GLOW, DECO_SHADE, GILT, GOLD, GOLD_SHADE, IVORY, burst, chandelier, eiffel, gilt_oval, rays, rose_swag
 from sample_scenes import INK, SEA, SEA_LIGHT, SEA_MID, SHELL
@@ -93,3 +94,7 @@ low = [sa.bough([(404, 700), (366, 640), (318, 616), (262, 624)], 15, 23, .84, 1
 save("anh-dao/art", 390, 700, [f'<defs>{sa.DEFS}{shade("sky", "#F7C6D1", "#FFF1F0")}</defs>', rect(0, 0, 390, 700, "url(#sky)"), sa.moon(195, 250, 158), sa.scenery(520), sa.bridge(196, 536, .82), sa.ripples(566, 690, 4), sa.crane(330, 420, .42, -6, -1), sa.crane(284, 452, .3, -2, -1), *boughs, *low])
 save("anh-dao/frame", 390, 700, [f"<defs>{sa.DEFS}</defs>", circle(195, 236, 163, "none", f'stroke="{sa.WHITE}" stroke-width="12"'), circle(195, 236, 170, "none", f'stroke="{sa.COPPER}" stroke-width="2"'), *boughs, sa.bough([(404, 470), (366, 420), (330, 396), (286, 392)], 14, 23, .82, 1.1, 1.3), sa.petals(12, (10, 420, 380, 690), 6, .9)])
 save("anh-dao/lake", 390, 700, [f'<defs>{shade("sky", "#F7C6D1", "#FFF1F0")}<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sa.MIST}" stop-opacity="0"/><stop offset=".25" stop-color="{sa.MIST}" stop-opacity=".7"/></linearGradient></defs>', rect(0, 0, 390, 700, "url(#sky)"), sa.scenery(470), rect(0, 390, 390, 310, "url(#mist)")])
+
+# Thiên Nga: gia huy giữa khoảng trắng. `frame` là khung vàng quanh ảnh cưới, gia huy thu nhỏ nằm đè mép dưới của ảnh.
+save("thien-nga/art", 390, 700, [f'<defs>{sw.DEFS}{glow("light", "#FFFFFF", 1)}</defs>', rect(0, 0, 390, 700, "#F1F3F6"), circle(195, 250, 330, "url(#light)"), sw.border(14), sw.crest(195, 220, 1.0)])
+save("thien-nga/frame", 390, 700, [f'<defs>{sw.DEFS}</defs>', path("M0 0H390V700H0ZM34 34V404H356V34Z", "#FBFBFD", extra='fill-rule="evenodd"'), sw.border(14), path("M34 34H356V404H34Z", stroke="url(#foil)", width=3), path("M34 34H356V404H34Z", stroke=sw.GOLD_DEEP, width=.6), sw.badge(195, 404, .66)])

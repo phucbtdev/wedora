@@ -60,11 +60,13 @@
 @keyframes reveal-bloom { from { transform: scale(0.9) rotate(-2.5deg); } }
 @keyframes reveal-unroll { from { transform: scaleX(0.82); } }
 @keyframes reveal-drift { from { transform: translate(18px, -26px) rotate(2deg); } }
+@keyframes reveal-press { from { transform: scale(1.07); } }
 @keyframes reveal-drop { from { transform: translateY(-34px); } }
 
 [data-reveal="bloom"] .reveal { --reveal: reveal-bloom; }
 [data-reveal="unroll"] .reveal { --reveal: reveal-unroll; }
 [data-reveal="drift"] .reveal { --reveal: reveal-drift; }
+[data-reveal="press"] .reveal { --reveal: reveal-press; }
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }

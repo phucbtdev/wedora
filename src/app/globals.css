@@ -3,6 +3,7 @@
 @import "../templates/motion.css";
 @import "../templates/cam-tu-cau/lace.css";
 @import "../templates/anh-dao/window.css";
+@import "../templates/thien-nga/plaque.css";
 
 :root {
   --background: #ffffff;
@@ -48,6 +49,7 @@
   --font-josefin: var(--font-josefin-sans), system-ui, sans-serif;
   --font-prata: var(--font-prata-serif), Georgia, serif;
   --font-style-script: var(--font-style-script-face), cursive;
+  --font-pinyon: var(--font-pinyon-script), cursive;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;
   --text-title--line-height: 1.2;

@@ -12,6 +12,7 @@ export const templateList = [
   { id: "ngoc-trai", name: "Ngọc Trai", effect: "petals" },
   { id: "cam-tu-cau", name: "Cẩm Tú Cầu", effect: "florets" },
   { id: "anh-dao", name: "Anh Đào", effect: "sakura" },
+  { id: "thien-nga", name: "Thiên Nga", effect: "foil" },
 ];
 export const templateIds = templateList.map((t) => t.id);
 export const templateNames = templateList.map((t) => t.name);

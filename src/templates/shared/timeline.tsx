@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -210,6 +210,24 @@ function MoonPhases({ items, theme, onAlt, edit }: StoryProps) {
             <circle r="30" fill="none" stroke="#D9A08F" strokeWidth="1.500" />
           </svg>
           <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+/** Từng chương của một cuốn sách: số La Mã giữa hai nét kẻ, chữ canh giữa bên dưới. */
+function Chapters({ items, theme, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col gap-10 text-center wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id}>
+          <div aria-hidden="true" className={`mb-3 flex items-center gap-4 before:h-[5px] before:flex-1 before:border-y before:border-inherit after:h-[5px] after:flex-1 after:border-y after:border-inherit ${theme.timeline.line}`}>
+            <span className={`font-serif text-[26px] leading-none tracking-widest ${onAlt ? theme.altAccent : theme.accent}`}>{roman[i] ?? i + 1}</span>
+          </div>
+          <div className="reveal mx-auto max-w-[320px]"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}
     </ol>

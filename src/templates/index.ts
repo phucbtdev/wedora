@@ -9,6 +9,11 @@ import { CamTuCauMarker } from "./cam-tu-cau/marker";
 import { CamTuCauOrnament } from "./cam-tu-cau/ornament";
 import { CamTuCauOpening } from "./cam-tu-cau/opening";
 import { camTuCauTheme } from "./cam-tu-cau/theme";
+import { ThienNgaCover } from "./thien-nga/cover";
+import { ThienNgaMarker } from "./thien-nga/marker";
+import { ThienNgaOrnament } from "./thien-nga/ornament";
+import { ThienNgaOpening } from "./thien-nga/opening";
+import { thienNgaTheme } from "./thien-nga/theme";
 import { AnhDaoCover } from "./anh-dao/cover";
 import { AnhDaoMarker } from "./anh-dao/marker";
 import { AnhDaoOrnament } from "./anh-dao/ornament";
@@ -236,7 +241,23 @@ const anhDao: InvitationTemplate = {
   share: { background: "#FBDDE3", names: "#8E3152", text: "#4A2733" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao];
+const thienNga: InvitationTemplate = {
+  id: "thien-nga",
+  name: "Thiên Nga",
+  description: "Thiếp trắng viền vàng với gia huy đôi thiên nga, khắc chữ cái đầu tên hai bạn. Hợp với tiệc trang trọng.",
+  style: "elegant",
+  free: false,
+  Cover: ThienNgaCover,
+  Marker: ThienNgaMarker,
+  Ornament: ThienNgaOrnament,
+  OpeningArt: ThienNgaOpening,
+  theme: thienNgaTheme,
+  music: "tram-nam",
+  effect: { kind: "foil", colors: ["#D9B65F", "#C6A052", "#E9CF8C"] },
+  share: { background: "#F7F8FA", names: "#1D2B53", text: "#1D2B53" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

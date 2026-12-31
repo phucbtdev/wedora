@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 
-/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura"; colors: string[] };
+/** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá. */
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
+const flakes = ["M4 12L16 3L27 9L36 6L33 22L37 32L22 30L12 37L9 24L2 20Z", "M10 4L24 8L37 16L28 25L30 36L16 31L4 34L9 20Z", "M3 6L19 10L30 2L34 16L25 24L31 33L14 36L12 25L4 21Z"];
 const star = "M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z";
 
 const Svg = ({ size, className = "", children }: { size: number; className?: string; children: ReactNode }) => <svg width={size} height={size} viewBox="0 0 40 40" className={`block ${className}`}>{children}</svg>;
@@ -21,9 +22,10 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   petals: (i) => <Svg size={24 + (i % 4) * 7} className={spin}><path d="M20 38C7 32 4 14 13 5C16 2 18 4 20 6C23 3 27 2 30 6C37 16 33 32 20 38Z" fill="currentColor" stroke="#B9AD9B" strokeWidth="1.4" strokeLinejoin="round" /><path d="M20 36C16 27 15 18 17 11M20 36C24 28 26 21 25 13" fill="none" stroke="#B9AD9B" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" /></Svg>,
   florets: (i) => (i % 3 ? <Svg size={20 + (i % 4) * 5} className={spin}>{[0, 90, 180, 270].map((t) => <path key={t} d="M20 20C6 17 5 3 13 1C17 0 19 1 20 2C21 1 23 0 27 1C35 3 34 17 20 20Z" fill="currentColor" stroke="#5F86BD" strokeOpacity="0.6" strokeWidth="1" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3.4" fill="#FFFFFF" /></Svg> : <Svg size={38} className={spin}><path d="M8 3C26 7 28 13 16 18C4 23 8 30 30 37" fill="none" stroke="#5F86BD" strokeOpacity="0.5" strokeWidth="6.6" /><path d="M8 3C26 7 28 13 16 18C4 23 8 30 30 37" fill="none" stroke="#DCEBFA" strokeWidth="5" /></Svg>),
   sakura: (i) => (i % 3 ? <Svg size={15 + (i % 4) * 4} className={spin}><path d="M20 38C4 28 4 10 15 3L20 10L25 3C36 10 36 28 20 38Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="1.2" /></Svg> : <Svg size={24 + (i % 4) * 4} className={spin}>{[0, 72, 144, 216, 288].map((t) => <path key={t} d="M20 20C10 16 7 6 13 1C15 0 17 0 18.500 1.500L20 3.500L21.500 1.500C23 0 25 0 27 1C33 6 30 16 20 20Z" fill="currentColor" stroke="#D9738F" strokeOpacity="0.6" strokeWidth="0.8" transform={`rotate(${t} 20 20)`} />)}<circle cx="20" cy="20" r="3.6" fill="#A63D62" /></Svg>),
+  foil: (i) => <Svg size={9 + (i % 5) * 4} className={spin}><path d={flakes[i % 3]} fill="currentColor" /><path d={flakes[(i + 1) % 3]} fill="#FFF6D6" fillOpacity="0.75" transform="translate(9 9) scale(0.5)" /></Svg>,
 };
 
-const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall" };
+const paths: Record<Kind, string> = { confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall" };
 
 const layer = "pointer-events-none sticky top-0 h-0 motion-reduce:hidden";
 const screen = "absolute inset-x-0 top-0 h-svh max-h-[1000px] overflow-hidden";
