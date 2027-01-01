@@ -19,6 +19,7 @@ export const templateList = [
   { id: "phuong-hoang", name: "Phượng Hoàng", effect: "sparkles" },
   { id: "moc-lan", name: "Mộc Lan", effect: "rings" },
   { id: "phung-vu", name: "Phụng Vũ", effect: "swirls" },
+  { id: "minh-chau", name: "Minh Châu", effect: "pearls" },
 ];
 export const templateIds = templateList.map((t) => t.id);
 export const templateNames = templateList.map((t) => t.name);

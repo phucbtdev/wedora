@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -362,6 +362,24 @@ function GoldPlumes({ items, theme, Marker, onAlt, edit }: StoryProps) {
           </svg>
         </li>
       ))}
+    </ol>
+  );
+}
+
+/** Viên ngọc lớn dần qua từng mốc, như lớp xà cừ dày lên theo năm tháng. */
+function GrowingPearl({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => {
+        const size = Math.round(items.length > 1 ? 22 + (46 * i) / (items.length - 1) : 68);
+        return (
+          <li key={s.id} className="relative grid min-h-24 grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 py-4">
+            <span aria-hidden="true" className={`absolute left-9 border-l ${i === 0 ? "top-1/2" : "top-0"} ${i === items.length - 1 ? "bottom-1/2" : "bottom-0"} ${theme.timeline.line}`} />
+            <span aria-hidden="true" className="relative mx-auto block [&>svg]:size-full" style={{ width: size, height: size }}><Marker /></span>
+            <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

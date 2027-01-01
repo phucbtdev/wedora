@@ -1,0 +1,7 @@
+/* Thẻ lễ tiệc của mẫu Minh Châu: gân vỏ sò xoè lên từ chân thẻ, mờ dần sau chữ. */
+.shell-card {
+  background:
+    linear-gradient(#ffffffd9, #ffffffb3 55%, #ffffff66),
+    url("./fan.svg") bottom center / cover no-repeat,
+    #fbf8f6;
+}

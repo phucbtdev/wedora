@@ -34,6 +34,11 @@ import { HoDiepMarker } from "./ho-diep/marker";
 import { HoDiepOrnament } from "./ho-diep/ornament";
 import { HoDiepOpening } from "./ho-diep/opening";
 import { hoDiepTheme } from "./ho-diep/theme";
+import { MinhChauCover } from "./minh-chau/cover";
+import { MinhChauMarker } from "./minh-chau/marker";
+import { MinhChauOrnament } from "./minh-chau/ornament";
+import { MinhChauOpening } from "./minh-chau/opening";
+import { minhChauTheme } from "./minh-chau/theme";
 import { PhungVuCover } from "./phung-vu/cover";
 import { PhungVuMarker } from "./phung-vu/marker";
 import { PhungVuOrnament } from "./phung-vu/ornament";
@@ -383,7 +388,23 @@ const phungVu: InvitationTemplate = {
   share: { background: "#4A0813", names: "#F3D693", text: "#F7EFE4" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu];
+const minhChau: InvitationTemplate = {
+  id: "minh-chau",
+  name: "Minh Châu",
+  description: "Một vỏ sò trắng ánh xà cừ ôm viên ngọc lớn, viền vàng hồng. Tối giản, tinh khôi và rất sang.",
+  style: "elegant",
+  free: false,
+  Cover: MinhChauCover,
+  Marker: MinhChauMarker,
+  Ornament: MinhChauOrnament,
+  OpeningArt: MinhChauOpening,
+  theme: minhChauTheme,
+  music: "dem-tiec",
+  effect: { kind: "pearls", colors: ["#D9C3BF", "#CDB6B4", "#E0CCC6"] },
+  share: { background: "#EFE4E0", names: "#33292A", text: "#7C4432" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

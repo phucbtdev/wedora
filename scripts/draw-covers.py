@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan và Phụng Vũ vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ và Minh Châu vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -13,6 +13,7 @@ import sakura_scenes as sa
 import magnolia_scenes as mg
 import orchid_scenes as orc
 import plume_scenes as pv
+import shell_scenes as sh
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -225,3 +226,10 @@ save("phung-vu/art", 390, 700, [f"<defs>{pv.defs()}{pv.linear('fade', ((0, '#4A0
 save("phung-vu/frame", 390, 700, [f"<defs>{pv.defs(pv.TRAIL)}</defs>", pv.brim(318, 386, .6, 390, 700), pv.use(318, 386, .6)])
 save("phung-vu/bird", 360, 510, [f"<defs>{pv.defs()}</defs>", pv.use(174, 174, .92)])
 save("phung-vu/quill", 200, 200, [f"<defs>{pv.DEFS}</defs>", pv.plume([(210, 176), (120, 176), (44, 128), (30, 52)], 9, 11), pv.plume([(210, 150), (146, 148), (92, 112), (82, 56)], 8, 9), pv.plume([(210, 126), (168, 122), (136, 98), (130, 62)], 7, 7.5)])
+
+# Minh Châu: một vỏ sò xà cừ với viên ngọc ở gốc. Có ảnh cưới thì vành vỏ sò rất lớn là mép dưới của ảnh, ngọc nằm giữa vành.
+save("minh-chau/art", 390, 700, [f"<defs>{sh.DEFS}</defs>", sh.air(390, 700), sh.shell(195, 414, 352, 76, 13), sh.pearl(195, 404, 42)])
+rest = f'<defs><linearGradient id="rest" x2="0" y2="1">{sh.stops(((0, sh.PEARL, 0), (1, sh.PEARL, 1)))}</linearGradient></defs>' + rect(0, 440, 390, 90, "url(#rest)") + rect(0, 529, 390, 171, sh.PEARL)
+save("minh-chau/frame", 390, 700, [f"<defs>{sh.DEFS}</defs>", sh.shell(195, 1100, 680, 23.2, 11, side=.96), rest, sh.pearl(195, 426, 21)])
+save("minh-chau/valve", 390, 400, [f"<defs>{sh.DEFS}</defs>", rect(0, 0, 390, 400, "#F4ECE8"), sh.shell(195, 404, 620, 90, 17, gold=0, side=1)])
+save("minh-chau/fan", 390, 300, [sh.shell(195, 420, 560, 90, 19, gold=0, side=1)])
