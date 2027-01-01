@@ -6,7 +6,7 @@ import { isDemoPhoto } from "@/lib/demo-wedding";
 import { MAX_PHOTOS, type Photo } from "@/lib/wedding-view";
 import { newId, setContent } from "./use-content";
 
-/** Thêm ảnh vào album, dùng chung cho form và cho nút ngay trên thiệp. Có ảnh thật thì ảnh mẫu tự nhường chỗ. */
+/** Thêm ảnh cưới, dùng chung cho form và cho nút ngay trên thiệp. Có ảnh thật thì ảnh mẫu tự nhường chỗ. */
 export function useAddPhotos(photos: Photo[], label: string) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);

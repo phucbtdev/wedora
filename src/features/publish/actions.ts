@@ -72,7 +72,7 @@ export async function preparePhotos(input: unknown, weddingId: unknown): Promise
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + MAX_GIFTS + 1).safeParse(input);
-  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh trong album và ${MAX_GIFTS} ảnh QR.` };
+  if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh cưới và ${MAX_GIFTS} ảnh QR.` };
   const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), isAdmin(user));
   // Không nhận ảnh vượt gói lên kho, kể cả khi thiệp chưa được xuất bản.
   const allowed = Math.max((await getPlans())[wedding.plan].photos, publishedPhotos(wedding));

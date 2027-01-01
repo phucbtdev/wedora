@@ -301,13 +301,13 @@ test("mở bản đã xuất bản trên máy khác: báo trước ảnh sẽ m�
   await expect(page.locator("img[alt^='Ảnh cưới của']")).toBeVisible();
 });
 
-test("ảnh mẫu còn trong album vẫn xuất bản được, có lời nhắc, khách tải được", async ({ page, context, browser }) => {
+test("ảnh mẫu còn trên thiệp vẫn xuất bản được, có lời nhắc, khách tải được", async ({ page, context, browser }) => {
   await signIn(context, await createUser());
   await openEditor(page, "Khương");
   const slug = newSlug();
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
   await dialog(page).getByText("chỗ nên xem lại").click();
-  await expect(dialog(page).getByText("Album vẫn còn ảnh mẫu")).toBeVisible();
+  await expect(dialog(page).getByText("Thiệp vẫn còn ảnh mẫu")).toBeVisible();
   await dialog(page).getByRole("button", { name: "Đóng" }).click();
   await publishAs(page, slug);
   await succeeded(page);

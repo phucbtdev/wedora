@@ -19,7 +19,7 @@ export type DateTarget = { item: "weddingDate" } | { item: "events"; id: string;
  */
 export type EditText = (target: TextTarget | DateTarget, value: string) => ReactNode;
 
-/** Nút sửa album do trình sửa đưa vào: `photo` phủ lên từng ảnh, `add` nằm cuối album. */
+/** Nút sửa ảnh cưới do trình sửa đưa vào: `photo` phủ lên từng ảnh, `add` nằm ở chỗ album. */
 export type AlbumEdit = { photo: (photo: Photo, index: number) => ReactNode; add: ReactNode };
 
 export const plainText: EditText = (_, value) => value;

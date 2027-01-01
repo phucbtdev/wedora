@@ -37,7 +37,7 @@ export function PhotosForm({ content, templateId, freePhotos }: { content: Weddi
         {room > 0 && <Button variant="outline" disabled={busy} onClick={open}><ImagePlus aria-hidden="true" className="size-5" />{busy ? "Đang thêm ảnh…" : "Thêm ảnh"}</Button>}
         {photos.length === 0 && !busy && <Button variant="outline" onClick={() => setContent((c) => ({ ...c, photos: demoPhotos(templateId) }))}><Images aria-hidden="true" className="size-5" />Dùng ảnh mẫu</Button>}
       </div>
-      <p className="text-sm text-muted-foreground">{photos.length} trên {MAX_PHOTOS} ảnh. Ảnh đầu tiên hiện lớn nhất.{photos.length > freePhotos && ` Từ ảnh thứ ${freePhotos + 1} cần gói trả phí khi xuất bản.`}</p>
+      <p className="text-sm text-muted-foreground">{photos.length} trên {MAX_PHOTOS} ảnh. Bốn ảnh đầu nằm xen giữa các phần của thiệp, ảnh còn lại gom vào album gần cuối.{photos.length > freePhotos && ` Từ ảnh thứ ${freePhotos + 1} cần gói trả phí khi xuất bản.`}</p>
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
     </>
   );

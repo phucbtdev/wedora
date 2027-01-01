@@ -1,10 +1,11 @@
 import type { ComponentType, ReactNode } from "react";
-import { coverNames, eventHosts, sortedEvents, type Person, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
+import { coverNames, eventHosts, sortedEvents, type Person, type Photo, type SectionKey, type WeddingContent } from "@/lib/wedding-view";
 import { plainText, type AlbumEdit, type EditText } from "./edit-text";
 import { EventItem } from "./event-item";
 import { Gifts } from "./gifts";
 import { Greeting } from "./greeting";
 import { Band } from "./band";
+import { placePhotos } from "./photo-slots";
 import type { TemplateTheme } from "./theme";
 import { EventSchedule, StoryTimeline } from "./timeline";
 
@@ -46,7 +47,7 @@ export function InvitationBody({ content, theme, Marker, Ornament, guest, nameSc
     </div>
   );
   // Gom các phần có hiện trước, để biết hai dải kề nhau có khác màu mà vẽ đường nối.
-  const bands: { key: string; tone: "page" | "alt"; label?: string; className?: string; body: ReactNode }[] = [];
+  const bands: { key: string; /** Tên phần cho trình sửa, khi khác `key` */ part?: string; tone: "page" | "alt"; label?: string; className?: string; body: ReactNode }[] = [];
   if (edit || guest || content.invitation.trim()) bands.push({ key: "invitation", tone: "page", className: "px-6 pt-12 pb-16 text-center", body: (
     <>
       <Greeting guest={guest} nameScope={nameScope} className={`${theme.heading} ${theme.accent}`} />
@@ -75,21 +76,18 @@ export function InvitationBody({ content, theme, Marker, Ornament, guest, nameSc
       <StoryTimeline items={story} theme={theme} Marker={Marker} onAlt={!rsvp} edit={edit} />
     </>
   ) });
-  if (shown("photos") && (album || content.photos.length > 0)) bands.push({ key: "photos", tone: "page", label: "Ảnh cưới", className: "pt-6 pb-14", body: (
+  const { after, rest } = placePhotos(shown("photos") ? content.photos : [], bands.map((b) => b.key));
+  const frame = (p: Photo, i: number, wide: boolean) => (
+    <div key={p.id} className={`reveal relative ${wide ? theme.album.wide : theme.album.item}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ */}
+      <img src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`block w-full bg-current/10 object-cover ${wide ? theme.album.wideImage : theme.album.image}`} />
+      {album?.photo(p, i)}
+    </div>
+  );
+  if (shown("photos") && (album || rest.length > 0)) bands.push({ key: "photos", tone: "page", label: "Ảnh cưới", className: "pt-6 pb-14", body: (
     <>
-      <div className={theme.album.grid}>
-        {content.photos.map((p, i) => {
-          // Ảnh đầu tiên, và ảnh lẻ cuối cùng, chiếm trọn hàng để không để lại ô trống.
-          const wide = i === 0 || (i === content.photos.length - 1 && content.photos.length % 2 === 0);
-          return (
-            <div key={p.id} className={`reveal relative ${wide ? theme.album.wide : theme.album.item}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã được nén và tạo sẵn các cỡ */}
-              <img src={p.src} srcSet={p.srcSet} sizes={wide ? "(min-width: 480px) 480px, 100vw" : "(min-width: 480px) 240px, 50vw"} width={p.width} height={p.height} alt={`Ảnh cưới ${i + 1}`} loading="lazy" decoding="async" className={`block w-full bg-current/10 object-cover ${wide ? theme.album.wideImage : theme.album.image}`} />
-              {album?.photo(p, i)}
-            </div>
-          );
-        })}
-      </div>
+      {/* Ảnh đầu tiên, và ảnh lẻ cuối cùng, chiếm trọn hàng để không để lại ô trống. */}
+      {rest.length > 0 && <div className={theme.album.grid}>{rest.map((p, i) => frame(p, after.size + i, i === 0 || (i === rest.length - 1 && rest.length % 2 === 0)))}</div>}
       {album && <div className="mt-4 px-1">{album.add}</div>}
     </>
   ) });
@@ -104,11 +102,22 @@ export function InvitationBody({ content, theme, Marker, Ornament, guest, nameSc
     </>
   ) });
 
+  // Khung ảnh của các mẫu vẽ trên màu `page`, nên ảnh xen giữa luôn nằm trên màu này. Vài mẫu kéo album lên sát ảnh đầu (`-mb`), ảnh đứng một mình thì không.
+  const photoAfter = (key: string): typeof bands => {
+    const slot = after.get(key);
+    return slot ? [{ key: `photo-${slot.index}`, part: "photos", tone: "page", body: <div className={`${theme.album.grid} [&>*]:mb-0!`}>{frame(slot.photo, slot.index, true)}</div> }] : [];
+  };
+  const all = [...photoAfter("start"), ...bands.flatMap((b) => [b, ...photoAfter(b.key)])].map((b, i, list) => {
+    // Khoảng cách quanh ảnh: liền màu thì chỉ cần khoảng trống của phần bên cạnh, khác màu thì chừa chỗ cho mép nối.
+    const spacing = `${i > 0 && list[i - 1]!.tone === "page" ? "pt-0" : "pt-14"} ${list[i + 1]?.tone === "page" ? "pb-6" : "pb-16"}`;
+    return b.key.startsWith("photo-") ? { ...b, className: spacing } : b;
+  });
+
   return (
     <div className="text-[17px] leading-normal">
-      {bands.map(({ key, body, ...band }, i) => <Band key={key} part={key} {...band} theme={theme} joined={i === 0 || bands[i - 1]!.tone === band.tone}>{body}</Band>)}
+      {all.map(({ key, body, ...band }, i) => <Band key={key} part={key} {...band} theme={theme} joined={i === 0 || all[i - 1]!.tone === band.tone}>{body}</Band>)}
       <footer>
-        <Band theme={theme} tone="page" joined={bands.at(-1)?.tone !== "alt"} className="px-6 pt-9 pb-12 text-center text-base">
+        <Band theme={theme} tone="page" joined={all.at(-1)?.tone !== "alt"} className="px-6 pt-9 pb-12 text-center text-base">
           <span aria-hidden="true" className={`mb-3 inline-block ${theme.accent}`}><Ornament /></span>
           <p className={`text-[32px] leading-tight text-balance wrap-break-word ${theme.heading} ${theme.accent}`}>{couple}</p>
           {credit && <p className="mt-5">Tạo bằng Wedora</p>}

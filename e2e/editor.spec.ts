@@ -67,7 +67,7 @@ test("ảnh được nén, lưu lại và báo khi không đọc được", asyn
     c.getContext("2d")!.fillRect(0, 0, 3000, 2000);
     return c.toDataURL("image/png").split(",")[1]!;
   });
-  await openSection(page, "Album");
+  await openSection(page, "Ảnh cưới");
   await page.getByLabel("Chọn ảnh cưới").setInputFiles([
     { name: "anh.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") },
     { name: "hong.png", mimeType: "image/png", buffer: Buffer.from("không phải ảnh") },

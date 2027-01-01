@@ -103,16 +103,16 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 | Lời mời | Một lời mời chung | Có sẵn gợi ý |
 | Lịch trình | Các mốc giờ trong từng lễ: đón khách, làm lễ, khai tiệc | Không |
 | Chuyện tình yêu | Các mốc thời gian của hai bạn, tự xếp thứ tự | Không |
-| Album | Ảnh, sắp xếp thứ tự | Không |
+| Ảnh cưới | Ảnh, sắp xếp thứ tự | Không |
 | Mừng cưới | Tên, ngân hàng, số tài khoản, ảnh QR | Không |
 | Giao diện | Mẫu, bộ màu, phông, nhạc, ẩn/hiện và thứ tự các phần | Có mặc định |
 
 - Âm lịch tự tính theo ngày dương; cặp đôi sửa lại được.
 - **Đã làm (bản dùng thử):** mọi phần ở trên, trừ sửa tay âm lịch, bộ màu, phông và đổi thứ tự các phần. Bản nháp và ảnh nằm trong trình duyệt (IndexedDB); chỉ gửi lên máy chủ khi bấm xuất bản.
-- **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, lịch trình, chuyện tình yêu, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh trong album để đổi chỗ hoặc xoá, cuối album có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
+- **Đã làm (sửa trên thiệp):** bấm vào chữ ở bản xem trước để sửa: tên, lời mời, gia đình, tên và địa điểm lễ, lịch trình, chuyện tình yêu, tài khoản mừng cưới. Bấm vào ngày hoặc giờ thì mở thẳng bộ chọn của máy, âm lịch tự tính. Bấm vào ảnh cưới để đổi chỗ hoặc xoá, sau chuyện tình yêu có nút thêm ảnh. Thêm lễ và ẩn phần vẫn sửa trong form.
 - **Đã làm (ảnh bìa):** thay tranh trên bìa bằng một ảnh cưới, từ mục **Ảnh bìa** hoặc nút ngay trên thiệp; chỉnh được vị trí ảnh trong khung. Ảnh giữ nguyên khi đổi mẫu, bỏ ảnh thì bìa trở lại tranh của mẫu. Ảnh hiện khi gửi link qua Zalo, Messenger có ảnh bìa bên trái, tên và ngày bên phải; không có ảnh bìa thì chỉ có tên và ngày.
 - **Đã làm (ảnh QR mừng cưới):** tối đa 4 tài khoản, mỗi tài khoản một ảnh mã QR do cặp đôi lưu từ ứng dụng ngân hàng. Có ảnh QR thì tên, ngân hàng và số tài khoản không bắt buộc. Khách bấm **Xem mã QR mừng cưới** mới thấy, kèm cách lưu ảnh để quét; Wedora không đọc hay kiểm tra mã trong ảnh.
-- **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa, Sóng Biển là bưu thiếp đặt nghiêng, Giấy Trắng là mục lục đánh số, Cung Điện là khung bầu dục nối bằng ruy băng, Đêm Paris là bậc thang, Ngọc Trai là chuỗi ngọc võng, Cẩm Tú Cầu là dải lụa, Anh Đào là trăng đầy dần, Thiên Nga là từng chương đánh số La Mã, Trầu Cau là chuỗi thẻ gỗ treo, Tử Đằng là tờ giấy gấp nếp, Hồ Điệp là cành lan mỗi mốc một bông, Phượng Hoàng là hai sợi tơ bện, Mộc Lan là chuỗi vòng vàng ghi ngày, Phụng Vũ là những chiếc lông phượng vắt ngang, Minh Châu là viên ngọc lớn dần qua từng mốc. Bản nháp mới có sẵn lịch trình, câu chuyện và ba ảnh mẫu trong album giống trang xem thử, để bấm **Dùng mẫu này** là thấy thiệp đủ các phần; ảnh mẫu là tranh vẽ theo phong cách từng mẫu, đổi mẫu thì đổi theo và tự nhường chỗ khi có ảnh thật; mỗi phần có nút xoá nhanh nội dung mẫu, và hộp xuất bản nhắc khi còn sót. Đã điền nội dung của mình rồi thì chọn mẫu khác chỉ đổi mẫu, không chèn thêm nội dung mẫu. Tài khoản quản trị bấm **Dùng mẫu này** là bắt đầu một thiệp mới, bản đang sửa dở được cất lại.
+- **Đã làm (lịch trình và chuyện tình yêu):** mỗi lễ có tối đa 10 mốc giờ, tự xếp theo giờ, có gợi ý tính từ giờ của lễ. Mỗi mẫu bày chuyện tình yêu một kiểu: Song Hỷ là thiếp viền vàng nối bằng đồng tiền, Rượu Vang là cặp nhẫn trên sợi mảnh ở giữa, Vườn Sớm là lối mòn có hoa, Sóng Biển là bưu thiếp đặt nghiêng, Giấy Trắng là mục lục đánh số, Cung Điện là khung bầu dục nối bằng ruy băng, Đêm Paris là bậc thang, Ngọc Trai là chuỗi ngọc võng, Cẩm Tú Cầu là dải lụa, Anh Đào là trăng đầy dần, Thiên Nga là từng chương đánh số La Mã, Trầu Cau là chuỗi thẻ gỗ treo, Tử Đằng là tờ giấy gấp nếp, Hồ Điệp là cành lan mỗi mốc một bông, Phượng Hoàng là hai sợi tơ bện, Mộc Lan là chuỗi vòng vàng ghi ngày, Phụng Vũ là những chiếc lông phượng vắt ngang, Minh Châu là viên ngọc lớn dần qua từng mốc. Bản nháp mới có sẵn lịch trình, câu chuyện và ba ảnh cưới mẫu giống trang xem thử, để bấm **Dùng mẫu này** là thấy thiệp đủ các phần; ảnh mẫu là tranh vẽ theo phong cách từng mẫu, đổi mẫu thì đổi theo và tự nhường chỗ khi có ảnh thật; mỗi phần có nút xoá nhanh nội dung mẫu, và hộp xuất bản nhắc khi còn sót. Đã điền nội dung của mình rồi thì chọn mẫu khác chỉ đổi mẫu, không chèn thêm nội dung mẫu. Tài khoản quản trị bấm **Dùng mẫu này** là bắt đầu một thiệp mới, bản đang sửa dở được cất lại.
 - **Đã làm (diện mạo từng mẫu):** mỗi mẫu bày một kiểu ở mọi phần: gia đình, lễ và tiệc, album, chuyện tình yêu, tiêu đề, họa tiết nền và mép nối giữa các phần (mây, đường cong, thảm cỏ, bậc gạch, sóng trôi, giấy xé, rèm rủ, vòm nhọn, răng cưa vàng, bóng đèn, tia chớp, mặt trời).
 - **Đã làm (nhạc và hiệu ứng):** mỗi mẫu có một bản nhạc và hiệu ứng riêng (giấy vàng và đồng tiền, đốm sáng, bướm, hoa giấy, bọt nước, lá nét mực, lông vũ, mảnh kính, pháo hoa, sao vàng, chất bài neon, bóng bay), chạy suốt chiều dài thiệp, phía sau chữ; cặp đôi đổi bản nhạc, tắt nhạc hoặc tắt hiệu ứng ở mục **Nhạc và hiệu ứng**. Khách bấm **Mở thiệp** hoặc **Bật nhạc** mới phát. Cặp đôi chọn trong kho nhạc do quản trị quản lý (mục 6.8), chưa tự tải nhạc riêng lên được vì vướng bản quyền.
 - **Đã làm (màn mở thiệp):** khách bấm link thì thấy thiệp đang đóng, có tên hai bạn và nút **Mở thiệp**. Song Hỷ mở hai cánh cửa, Rượu Vang mở phong bì, Vườn Sớm rẽ cành lá, Sóng Biển rút mặt nước, Giấy Trắng kéo tờ giấy lên. Lần nào vào link cũng có màn này, và nhạc phát từ cú bấm đó. Cặp đôi tắt được ở mục **Nhạc và hiệu ứng**.
@@ -138,7 +138,8 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 ### 6.4 Trang thiệp
 
-- Thứ tự mặc định: bìa, lời mời, gia đình, lễ và tiệc, lịch trình, xác nhận tham dự, chuyện tình yêu, album, lời chúc, mừng cưới.
+- Thứ tự mặc định: bìa, lời mời, gia đình, lễ và tiệc, lịch trình, xác nhận tham dự, chuyện tình yêu, lời chúc, mừng cưới.
+- Ảnh cưới nằm xen giữa các phần, không dồn về cuối: ảnh 1 sau lời mời, ảnh 2 sau gia đình, ảnh 3 sau lễ tiệc và lịch trình, ảnh 4 sau xác nhận tham dự. Từ ảnh thứ năm, hoặc khi phần đứng trước đang ẩn, ảnh gom vào album sau chuyện tình yêu.
 - Mỗi lễ có nút **Chỉ đường** và **Thêm vào lịch**.
 - Phần mừng cưới thu gọn, khách bấm mới hiện số tài khoản.
 - Sau ngày cưới, thiệp chuyển sang lời cảm ơn, xác nhận tham dự tự đóng.
@@ -194,7 +195,7 @@ Tất cả con số là **[Giả định]**.
 |---|---|---|---|
 | Giá, trả một lần cho một đám cưới | 0đ | 179.000đ | 379.000đ |
 | Mẫu | Song Hỷ | Tất cả | Tất cả |
-| Ảnh album | 10 | 50 | 50 |
+| Ảnh cưới | 10 | 50 | 50 |
 | Khách có link riêng | 50 | 1.000 | 1.000, Wedora nhập hộ |
 | Dòng "Tạo bằng Wedora" | Có | Tắt được | Tắt được |
 | Thời hạn sau ngày cưới cuối | 6 tháng | 24 tháng | 24 tháng |
@@ -206,7 +207,7 @@ Bảng trên là mặc định trong `lib/plans.ts`. Tên, giá, giới hạn v�
 - **Gói thuộc về đám cưới**, không thuộc tài khoản: xoá thiệp là mất gói, và hộp xoá nói rõ điều này. Chưa xuất bản vẫn mua được.
 - **Làm hộ:** khách gửi thông tin qua Zalo; quản trị dựng thiệp trong tài khoản của mình rồi bàn giao. Thiệp, ảnh, link và danh sách khách chuyển hẳn sang tài khoản khách.
 - **Thu hồi gói** đưa thiệp về gói trước đó và hiện lại dòng "Tạo bằng Wedora". Thiệp đã xuất bản vẫn mở, nhưng lần cập nhật sau phải theo gói mới; mẫu đang dùng thì vẫn giữ được.
-- Album tối đa 50 ảnh vì bản nháp ghi cả ảnh mỗi lần lưu: đo trên máy giả lập yếu, 100 ảnh làm khựng khoảng 0,3 giây khi gõ.
+- Tối đa 50 ảnh cưới vì bản nháp ghi cả ảnh mỗi lần lưu: đo trên máy giả lập yếu, 100 ảnh làm khựng khoảng 0,3 giây khi gõ.
 
 - **Số thiệp:** tài khoản thường có một đám cưới. Tài khoản quản trị Wedora tạo **không giới hạn**, để làm thiệp mẫu và làm hộ cặp đôi, và xuất bản được **mọi mẫu** mà không cần thanh toán; mọi quy định khác vẫn như tài khoản thường. Máy chủ quyết định theo `app_metadata`, và `open_wedding` trong cơ sở dữ liệu chặn việc tạo trùng. Mất quyền quản trị thì vẫn sửa được các thiệp đã có, chỉ không tạo thêm được.
 - **Đã làm (nhiều thiệp):** trang **Quản lý thiệp** (`/quan-ly-thiep`) là bảng trên máy tính và danh sách trên điện thoại: tìm theo tên không cần dấu hoặc theo link, lọc theo trạng thái, sắp xếp, 20 thiệp mỗi trang, tạm ẩn và hiện lại ngay tại chỗ. Bản nháp trên máy là một nhóm riêng. Từ khoá tìm không đưa lên URL vì là tên người thật. Trình sửa mở một thiệp mỗi lúc; chuyển sang thiệp khác thì phần sửa dở được cất trên máy. Trang Khách mời chọn được thiệp cần xem.

@@ -1,6 +1,6 @@
 import type { Photo, StoryItem, WeddingContent, WeddingEvent } from "./wedding-view";
 
-// Lịch trình, câu chuyện và ảnh album mẫu, có ở trang xem thử và trong bản nháp mới. Trình sửa nhắc khi chúng còn sót lại (`isDemoStory`, `isDemoSchedule`, `isDemoPhoto`).
+// Lịch trình, câu chuyện và ảnh cưới mẫu, có ở trang xem thử và trong bản nháp mới. Trình sửa nhắc khi chúng còn sót lại (`isDemoStory`, `isDemoSchedule`, `isDemoPhoto`).
 // Không bao giờ thêm số tài khoản mẫu vào đây: khách có thể chuyển tiền nhầm.
 
 const demoStory: StoryItem[] = [
@@ -29,7 +29,7 @@ const withDemoSchedule = (events: WeddingEvent[]): WeddingEvent[] =>
 const PHOTO_ID = "anh-mau-";
 const demoPhoto = (templateId: string, id: string): Photo => ({ id, src: `/anh-mau/${templateId}-${id.slice(PHOTO_ID.length)}.svg`, width: 1280, height: 1600 });
 
-/** Ba tranh mẫu cho album, vẽ theo phong cách của mẫu (`scripts/draw-sample-photos.py`). */
+/** Ba ảnh cưới mẫu, vẽ theo phong cách của mẫu (`scripts/draw-sample-photos.py`). */
 export const demoPhotos = (templateId: string) => [1, 2, 3].map((i) => demoPhoto(templateId, PHOTO_ID + i));
 
 /** Nhận theo mã, vì sau khi xuất bản ảnh có địa chỉ mới nhưng mã vẫn giữ. */
