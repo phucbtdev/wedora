@@ -13,6 +13,7 @@ from sample_scenes import more_scenes
 from hydrangea_scenes import hydrangea_scenes
 from betel_scenes import betel_scenes
 from orchid_scenes import orchid_scenes
+from magnolia_scenes import magnolia_scenes
 from phoenix_scenes import phoenix_scenes
 from pearl_scenes import pearl_scenes
 from sakura_scenes import sakura_scenes
@@ -267,7 +268,7 @@ def vuon_som_3():
     ]
 
 
-SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple), **pearl_scenes(evening_couple), **hydrangea_scenes(garden_couple), **sakura_scenes(song_hy_couple), **swan_scenes(garden_couple), **betel_scenes(song_hy_couple), **wisteria_scenes(garden_couple), **orchid_scenes(garden_couple), **phoenix_scenes(song_hy_couple)}
+SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple), **pearl_scenes(evening_couple), **hydrangea_scenes(garden_couple), **sakura_scenes(song_hy_couple), **swan_scenes(garden_couple), **betel_scenes(song_hy_couple), **wisteria_scenes(garden_couple), **orchid_scenes(garden_couple), **magnolia_scenes(garden_couple), **phoenix_scenes(song_hy_couple)}
 
 for name, scenes in SCENES.items():
     for i, scene in enumerate(scenes, 1):

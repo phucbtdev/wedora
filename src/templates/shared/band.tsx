@@ -9,7 +9,7 @@ const mask = ({ svg, width, height }: Motif, repeat: string) => {
 
 /** Mép trên của một dải, vẽ lấn lên phần đệm của dải trước. */
 function Edge({ edge, color }: { edge: TemplateTheme["edge"]; color: string }) {
-  const shape = { ...mask(edge, "repeat-x"), height: edge.height, right: edge.drift ? -edge.width : 0 };
+  const shape = { ...mask(edge, "repeat-x"), height: edge.height, right: edge.drift ? -edge.width : 0, ...(edge.centered && { maskPosition: "top center", WebkitMaskPosition: "top center" }) };
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full -mb-px block overflow-hidden" style={{ height: edge.height + (edge.rim ?? 7) }}>
       <span className={`absolute top-0 left-0 ${edge.drift ? "edge-drift" : ""}`} style={{ ...shape, background: edge.trim, "--drift": `${-edge.width}px` } as object} />

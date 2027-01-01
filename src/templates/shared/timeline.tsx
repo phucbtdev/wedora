@@ -11,12 +11,12 @@ const Mark = ({ Marker, className }: { Marker: ComponentType; className: string 
 );
 
 /** Chữ của một mốc. Mốc thiếu phần nào thì bỏ phần đó, trừ khi đang sửa. */
-function Milestone({ item, theme, accent, edit }: { item: StoryItem; theme: TemplateTheme; accent: string; edit?: EditText }) {
+function Milestone({ item, theme, accent, edit, dated = true }: { item: StoryItem; theme: TemplateTheme; accent: string; edit?: EditText; /** Tắt khi mẫu tự bày ngày ở chỗ khác */ dated?: boolean }) {
   const slot = (field: "when" | "title" | "text") => (edit ? edit({ item: "story", id: item.id, field }, item[field]) : plainText({ item: "story", id: item.id, field }, item[field]));
   const has = (field: "when" | "title" | "text") => edit || item[field].trim();
   return (
     <>
-      {has("when") && <p className="text-base font-semibold">{slot("when")}</p>}
+      {dated && has("when") && <p className="text-base font-semibold">{slot("when")}</p>}
       {has("title") && <h3 className={`mt-0.5 text-2xl leading-tight ${theme.heading} ${accent}`}>{slot("title")}</h3>}
       {has("text") && <p className="mt-1.5 whitespace-pre-line">{slot("text")}</p>}
     </>
@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -327,5 +327,22 @@ export function EventSchedule({ event, theme, Marker, order, edit }: SchedulePro
         ))}
       </ol>
     </div>
+  );
+}
+
+/** Ngày của mỗi mốc nằm trong một chiếc vòng vàng, các vòng nối nhau bằng sợi mảnh. Ngày dài thì vòng giãn thành hình thuôn. */
+function GoldRings({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s) => (
+        <li key={s.id} className="group relative grid grid-cols-[104px_minmax(0,1fr)] items-start gap-x-5 pb-9 last:pb-0">
+          <span aria-hidden="true" className={`absolute top-1 bottom-0 left-[51px] border-l group-last:hidden ${theme.timeline.line}`} />
+          <div className={`relative grid min-h-26 place-items-center rounded-[52px] border-[3px] px-2 py-3 text-center text-base leading-snug font-semibold ${theme.timeline.line} ${onAlt ? theme.alt : theme.page}`}>
+            <div className="w-full min-w-0">{edit || s.when.trim() ? (edit ?? plainText)({ item: "story", id: s.id, field: "when" }, s.when) : <Mark Marker={Marker} className="mx-auto" />}</div>
+          </div>
+          <div className="reveal self-center"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} dated={false} /></div>
+        </li>
+      ))}
+    </ol>
   );
 }

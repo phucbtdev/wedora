@@ -34,6 +34,11 @@ import { HoDiepMarker } from "./ho-diep/marker";
 import { HoDiepOrnament } from "./ho-diep/ornament";
 import { HoDiepOpening } from "./ho-diep/opening";
 import { hoDiepTheme } from "./ho-diep/theme";
+import { MocLanCover } from "./moc-lan/cover";
+import { MocLanMarker } from "./moc-lan/marker";
+import { MocLanOrnament } from "./moc-lan/ornament";
+import { MocLanOpening } from "./moc-lan/opening";
+import { mocLanTheme } from "./moc-lan/theme";
 import { AnhDaoCover } from "./anh-dao/cover";
 import { AnhDaoMarker } from "./anh-dao/marker";
 import { AnhDaoOrnament } from "./anh-dao/ornament";
@@ -341,7 +346,23 @@ const phuongHoang: InvitationTemplate = {
   share: { background: "#5C0C1A", names: "#F5D994", text: "#FBF1DD" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang];
+const mocLan: InvitationTemplate = {
+  id: "moc-lan",
+  name: "Mộc Lan",
+  description: "Một đoá mộc lan trắng tựa vòng vàng trên lụa champagne. Ít chi tiết, sang và sáng.",
+  style: "elegant",
+  free: false,
+  Cover: MocLanCover,
+  Marker: MocLanMarker,
+  Ornament: MocLanOrnament,
+  OpeningArt: MocLanOpening,
+  theme: mocLanTheme,
+  music: "dem-tiec",
+  effect: { kind: "rings", colors: ["#C39A4A", "#D9BC7C", "#B58A3B"] },
+  share: { background: "#EFE5D2", names: "#2E2620", text: "#6B4D17" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

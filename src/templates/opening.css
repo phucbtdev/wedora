@@ -52,6 +52,8 @@
     .opening-slat-down { animation: opening-sink 0.95s cubic-bezier(0.6, 0, 0.4, 1) var(--wait) both; }
     .opening-split-up { animation: opening-split-up 1.25s cubic-bezier(0.6, 0, 0.4, 1) 0.1s both; }
     .opening-split-down { animation: opening-split-down 1.25s cubic-bezier(0.6, 0, 0.4, 1) 0.1s both; }
+    .opening-draw { animation: opening-draw 1.2s cubic-bezier(0.6, 0, 0.4, 1) 0.15s both; }
+    .opening-roll { animation: opening-roll 1.2s cubic-bezier(0.6, 0, 0.4, 1) 0.1s both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
@@ -82,5 +84,7 @@
 @keyframes opening-unfold { to { rotate: var(--turn); } }
 @keyframes opening-crack-left { to { opacity: 0; transform: translate(-46px, 40px) rotate(-24deg); } }
 @keyframes opening-crack-right { to { opacity: 0; transform: translate(46px, 40px) rotate(24deg); } }
+@keyframes opening-draw { to { transform: translateX(112%); } }
+@keyframes opening-roll { to { transform: translateX(calc(50vw + 100%)) rotate(200deg); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
 @keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

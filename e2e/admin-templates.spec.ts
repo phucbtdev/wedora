@@ -107,7 +107,7 @@ test("ẩn, đổi gói, đổi thứ tự thì cả website đổi theo; thiệ
     await dialog(page).getByRole("button", { name: "Đưa Vườn Sớm lên trước" }).click();
     await saved(page);
     await guest.goto("/mau-thiep");
-    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("heading", { level: 2 })).toHaveText(["Song Hỷ", "Vườn Sớm", "Rượu Vang", "Sóng Biển", "Giấy Trắng", "Cung Điện", "Đêm Paris", "Ngọc Trai", "Cẩm Tú Cầu", "Anh Đào", "Thiên Nga", "Trầu Cau", "Tử Đằng", "Hồ Điệp", "Phượng Hoàng"]);
+    await expect(guest.getByRole("region", { name: "Danh sách mẫu" }).getByRole("heading", { level: 2 })).toHaveText(["Song Hỷ", "Vườn Sớm", "Rượu Vang", "Sóng Biển", "Giấy Trắng", "Cung Điện", "Đêm Paris", "Ngọc Trai", "Cẩm Tú Cầu", "Anh Đào", "Thiên Nga", "Trầu Cau", "Tử Đằng", "Hồ Điệp", "Phượng Hoàng", "Mộc Lan"]);
 
     // Mất mạng thì trả lại như cũ và báo rõ.
     await page.route("**/quan-tri/mau-thiep", (r) => (r.request().method() === "POST" ? r.abort() : r.continue()));

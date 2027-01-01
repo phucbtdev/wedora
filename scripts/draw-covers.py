@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp và Phượng Hoàng vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng và Mộc Lan vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -10,6 +10,7 @@ import betel_scenes as be
 import hydrangea_scenes as hy
 import pearl_scenes as pe
 import sakura_scenes as sa
+import magnolia_scenes as mg
 import orchid_scenes as orc
 import phoenix_scenes as ph
 import swan_scenes as sw
@@ -208,3 +209,12 @@ ogee = "M0 446C70 446 150 442 195 392C240 442 320 446 390 446"
 bird = f'<g id="bird">{ph.phoenix(ph.TRAIL)}</g>'
 save("phuong-hoang/frame", 390, 700, [f"<defs>{ph.DEFS}{ph.HALO}{ph.COINS}{bird}<clipPath id=\"low\"><path d=\"{ogee}V700H0Z\"/></clipPath></defs>", f'<g clip-path="url(#low)">{ph.brocade(390, 700)}{fret(400)}</g>', path(ogee, stroke=ph.NIGHT, width=9), path(ogee, stroke="url(#gold)", width=5), group([path(ogee, stroke=ph.GOLD, width=1.2)], 0, 10),
     both([ph.use("bird", 106, 420, .46), ph.bouquet([(8, 446, 30, 10), (44, 460, 18, 40)], [(30, 420, .36, 30)])]), ph.seal(195, 424, 34)])
+
+# Mộc Lan: một đoá hoa tựa vòng vàng trên lụa, mép lụa là một đường cong dài. Có ảnh cưới thì đoá hoa nằm ở góc trái mép ảnh.
+satin = f"<defs>{mg.DEFS}{mg.silk_defs()}</defs>"
+hem = "M0 404C110 462 262 470 390 410"
+hemline = path(hem, stroke="url(#gilt)", width=4) + group([path(hem, stroke=mg.GOLD, width=1)], 0, 9)
+save("moc-lan/art", 390, 700, [satin, mg.silk(390, 480), mg.ring(205, 196, 146, 5), mg.spray(158, 266, 112), path(f"{hem}V700H0Z", mg.IVORY), hemline])
+save("moc-lan/frame", 390, 700, [satin, path(f"{hem}V700H0Z", mg.IVORY), hemline, mg.spray(46, 436, 58)])
+save("moc-lan/silk", 390, 844, [f"<defs>{mg.silk_defs()}</defs>", mg.silk(390, 844)])
+save("moc-lan/wreath", 340, 360, [f"<defs>{mg.DEFS}</defs>", mg.ring(184, 156, 134, 5), mg.spray(140, 216, 92)])
