@@ -1,0 +1,6 @@
+/* Thẻ nhung của mẫu Phụng Vũ, ba chiếc lông đuôi ở góc trên bên phải. */
+.plume-card {
+  background:
+    url("./quill.svg") right top 14px / 128px no-repeat,
+    radial-gradient(120% 90% at 88% 0%, #9a2034, #6e1020 48%, #560b18);
+}

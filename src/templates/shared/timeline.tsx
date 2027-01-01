@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -341,6 +341,25 @@ function GoldRings({ items, theme, Marker, onAlt, edit }: StoryProps) {
             <div className="w-full min-w-0">{edit || s.when.trim() ? (edit ?? plainText)({ item: "story", id: s.id, field: "when" }, s.when) : <Mark Marker={Marker} className="mx-auto" />}</div>
           </div>
           <div className="reveal self-center"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} dated={false} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Mốc lệch trái rồi lệch phải, giữa hai mốc là một chiếc lông phượng vắt ngang. */
+function GoldPlumes({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className={`group ${i % 2 ? "text-right" : ""}`}>
+          <div className={`reveal flex w-[88%] items-start gap-3 ${i % 2 ? "ml-auto flex-row-reverse" : ""}`}>
+            <Mark Marker={Marker} className="mt-1" />
+            <div className="min-w-0 flex-1"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+          </div>
+          <svg aria-hidden="true" viewBox="0 0 340 70" fill="currentColor" className={`my-3 w-full text-[#C6973F] group-last:hidden ${i % 2 ? "-scale-x-100" : ""}`}>
+            <path d="M14 4C40 52 170 76 318 40C190 60 66 46 14 4Z" /><path d="M60 8C96 40 190 56 286 34C196 44 110 34 60 8Z" opacity="0.55" />
+          </svg>
         </li>
       ))}
     </ol>

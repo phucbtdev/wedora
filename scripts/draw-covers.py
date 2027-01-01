@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng và Mộc Lan vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan và Phụng Vũ vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -12,6 +12,7 @@ import pearl_scenes as pe
 import sakura_scenes as sa
 import magnolia_scenes as mg
 import orchid_scenes as orc
+import plume_scenes as pv
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -218,3 +219,9 @@ save("moc-lan/art", 390, 700, [satin, mg.silk(390, 480), mg.ring(205, 196, 146, 
 save("moc-lan/frame", 390, 700, [satin, path(f"{hem}V700H0Z", mg.IVORY), hemline, mg.spray(46, 436, 58)])
 save("moc-lan/silk", 390, 844, [f"<defs>{mg.silk_defs()}</defs>", mg.silk(390, 844)])
 save("moc-lan/wreath", 340, 360, [f"<defs>{mg.DEFS}</defs>", mg.ring(184, 156, 134, 5), mg.spray(140, 216, 92)])
+
+# Phụng Vũ: một con phượng với dải đuôi dài trên nền đỏ mận. Có ảnh cưới thì ba dải đuôi chính là đường cắt mép ảnh.
+save("phung-vu/art", 390, 700, [f"<defs>{pv.defs()}{pv.linear('fade', ((0, '#4A081300'), (1, pv.WINE)), 'x2=\"0\" y2=\"1\"')}</defs>", pv.velvet(390, 700), rect(0, 470, 390, 230, "url(#fade)"), pv.use(200, 164, .86)])
+save("phung-vu/frame", 390, 700, [f"<defs>{pv.defs(pv.TRAIL)}</defs>", pv.brim(318, 386, .6, 390, 700), pv.use(318, 386, .6)])
+save("phung-vu/bird", 360, 510, [f"<defs>{pv.defs()}</defs>", pv.use(174, 174, .92)])
+save("phung-vu/quill", 200, 200, [f"<defs>{pv.DEFS}</defs>", pv.plume([(210, 176), (120, 176), (44, 128), (30, 52)], 9, 11), pv.plume([(210, 150), (146, 148), (92, 112), (82, 56)], 8, 9), pv.plume([(210, 126), (168, 122), (136, 98), (130, 62)], 7, 7.5)])

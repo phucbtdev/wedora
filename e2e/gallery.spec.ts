@@ -27,9 +27,9 @@ test("lọc theo phong cách giữ tên đã nhập, số trang sai và link l�
   await filter.getByRole("link", { name: /Truyền thống/ }).click();
   await expect(page).toHaveURL(/loc=truyen-thong/);
   await page.getByLabel("Chú rể").fill("Nguyễn Hoàng Phước Khương");
-  await expect(items.getByRole("heading")).toHaveText(["Song Hỷ", "Trầu Cau", "Phượng Hoàng"]);
+  await expect(items.getByRole("heading")).toHaveText(["Song Hỷ", "Trầu Cau", "Phượng Hoàng", "Phụng Vũ"]);
   await expect(filter.getByRole("link", { name: /Truyền thống/ })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(3);
+  await expect(page.getByRole("img", { name: /Phước Khương/ })).toHaveCount(4);
   // Mỗi mẫu thuộc đúng một nhóm, nên các nhóm cộng lại đủ cả kho.
   let sum = 0;
   for (const name of ["Truyền thống", "Nhẹ nhàng", "Sang trọng"]) {

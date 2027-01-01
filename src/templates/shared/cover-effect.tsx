@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** Mỗi mẫu một loại, không dùng chung: giấy vàng, đốm sáng, bướm, bọt nước, lá nét mực, lông vũ, pháo hoa, cánh hoa giấy, cẩm tú cầu và ruy băng, anh đào, vàng lá, chim Lạc, hạt bồ công anh, pha lê, tia kim tuyến. */
-export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil" | "birds" | "seeds" | "crystals" | "sparkles" | "rings"; colors: string[] };
+export type CoverEffectStyle = { kind: "confetti" | "glow" | "butterflies" | "bubbles" | "leaves" | "feathers" | "fireworks" | "petals" | "florets" | "sakura" | "foil" | "birds" | "seeds" | "crystals" | "sparkles" | "rings" | "swirls"; colors: string[] };
 type Kind = CoverEffectStyle["kind"];
 
 const wing = "M20 18C14 2 1 0 1 9C1 17 10 19 20 18ZM20 19C10 19 4 24 7 30C10 35 18 29 20 19Z";
@@ -28,9 +28,10 @@ const shapes: Record<Kind, (i: number) => ReactNode> = {
   crystals: (i) => <Svg size={14 + (i % 4) * 5} className={spin}><path d="M12 5H28L38 16L20 38L2 16Z" fill="currentColor" fillOpacity="0.35" /><path d="M12 5L14 16L20 38L26 16L28 5M2 16H38M14 16L20 5L26 16" fill="none" stroke="#FFFFFF" strokeWidth="1.2" /><path d="M12 5H28L38 16L20 38L2 16Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M2 16L12 5L14 16Z" fill="#FFFFFF" /></Svg>,
   sparkles: (i) => <Svg size={14 + (i % 4) * 7} className="animate-effect-twinkle"><path d="M20 1C21 15 25 19 39 20C25 21 21 25 20 39C19 25 15 21 1 20C15 19 19 15 20 1Z" fill="currentColor" /><path d="M20 12L23 20L20 28L17 20Z" fill="#FFF8E1" /></Svg>,
   rings: (i) => <Svg size={26 + (i % 4) * 7} className={spin}><g fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="14" cy="20" r="11" /><circle cx="26" cy="20" r="11" /></g></Svg>,
+  swirls: (i) => <Svg size={26 + (i % 4) * 8} className={spin}><path d="M3 9C8 28 24 36 37 24C25 31 12 24 3 9Z" fill="currentColor" />{i % 2 === 0 && <path d="M12 5C15 16 24 21 32 15C24 18 17 13 12 5Z" fill="currentColor" />}</Svg>,
 };
 
-const paths: Record<Kind, string> = { rings: "animate-effect-fall", confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall", birds: "animate-effect-glide", seeds: "animate-effect-rise", crystals: "animate-effect-fall", sparkles: "animate-effect-fall" };
+const paths: Record<Kind, string> = { swirls: "animate-effect-fall", rings: "animate-effect-fall", confetti: "animate-effect-fall", leaves: "animate-effect-fall", glow: "animate-effect-rise", bubbles: "animate-effect-rise", butterflies: "animate-effect-flutter", feathers: "animate-effect-fall", fireworks: "animate-effect-burst", petals: "animate-effect-fall", florets: "animate-effect-fall", sakura: "animate-effect-fall", foil: "animate-effect-fall", birds: "animate-effect-glide", seeds: "animate-effect-rise", crystals: "animate-effect-fall", sparkles: "animate-effect-fall" };
 
 /** Bay ngang màn hình, thay vì rơi xuống hay bay lên. */
 const crossing = (kind: Kind) => kind === "butterflies" || kind === "birds";

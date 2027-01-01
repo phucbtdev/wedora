@@ -34,6 +34,11 @@ import { HoDiepMarker } from "./ho-diep/marker";
 import { HoDiepOrnament } from "./ho-diep/ornament";
 import { HoDiepOpening } from "./ho-diep/opening";
 import { hoDiepTheme } from "./ho-diep/theme";
+import { PhungVuCover } from "./phung-vu/cover";
+import { PhungVuMarker } from "./phung-vu/marker";
+import { PhungVuOrnament } from "./phung-vu/ornament";
+import { PhungVuOpening } from "./phung-vu/opening";
+import { phungVuTheme } from "./phung-vu/theme";
 import { MocLanCover } from "./moc-lan/cover";
 import { MocLanMarker } from "./moc-lan/marker";
 import { MocLanOrnament } from "./moc-lan/ornament";
@@ -362,7 +367,23 @@ const mocLan: InvitationTemplate = {
   share: { background: "#EFE5D2", names: "#2E2620", text: "#6B4D17" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan];
+const phungVu: InvitationTemplate = {
+  id: "phung-vu",
+  name: "Phụng Vũ",
+  description: "Một con phượng thếp vàng, dải đuôi dài uốn lượn trên nhung đỏ mận. Ít nét mà uy nghi.",
+  style: "traditional",
+  free: false,
+  Cover: PhungVuCover,
+  Marker: PhungVuMarker,
+  Ornament: PhungVuOrnament,
+  OpeningArt: PhungVuOpening,
+  theme: phungVuTheme,
+  music: "tram-nam",
+  effect: { kind: "swirls", colors: ["#F0D08A", "#D2A351", "#C6973F"] },
+  share: { background: "#4A0813", names: "#F3D693", text: "#F7EFE4" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
