@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { banks } from "@/features/billing/banks";
 import { newOrderCode, orderStatuses, readPaymentAccount, type PaymentAccount } from "@/features/billing/repository";
+import { markReviewed } from "@/features/billing/sepay-repository";
 import { vietQrImage } from "@/features/billing/vietqr";
 import { deletePhotos, listPhotoKeys } from "@/features/publish/repository";
 import { paidPlanIds, type Plan } from "@/lib/plans";
@@ -21,8 +22,9 @@ const rowSchema = z.object({
   id: z.uuid(), code: z.string(), owner_id: z.uuid().nullable(), plan: z.enum(paidPlanIds), amount: z.int(), status: z.enum(orderStatuses),
   created_at: z.string(), reported_at: z.string().nullable(), closed_at: z.string().nullable(), handed_over_at: z.string().nullable(),
   weddings: z.object({ slug: z.string().nullable(), groom: z.string().nullable(), bride: z.string().nullable() }).nullable(),
+  bank_transfers: z.array(z.object({ result: z.string() })),
 });
-const columns = "id, code, owner_id, plan, amount, status, created_at, reported_at, closed_at, handed_over_at, weddings(slug, groom:content->groom->>displayName, bride:content->bride->>displayName)";
+const columns = "id, code, owner_id, plan, amount, status, created_at, reported_at, closed_at, handed_over_at, weddings(slug, groom:content->groom->>displayName, bride:content->bride->>displayName), bank_transfers(result)";
 
 async function toItem(row: unknown) {
   const o = rowSchema.parse(row);
@@ -35,6 +37,8 @@ async function toItem(row: unknown) {
     couple: [o.weddings?.groom, o.weddings?.bride].filter(Boolean).join(" & "),
     slug: o.weddings?.slug ?? null,
     gone: o.weddings === null,
+    /** Gói tự mở nhờ tin của SePay */
+    auto: o.bank_transfers.some((t) => t.result === "opened" || t.result === "over"),
     createdAt: o.created_at, reportedAt: o.reported_at, closedAt: o.closed_at, handedOverAt: o.handed_over_at,
   };
 }
@@ -95,6 +99,8 @@ export async function applyOrderChange(input: OrderChange, adminId: string): Pro
       : await db.rpc("settle_order", { p_order_id: input.id, p_admin_id: adminId, p_paid: input.change === "confirm" });
     fail("Xử lý đơn", error);
     status = z.string().parse(data);
+    // Quản trị vừa mở gói cho khoản tiền chưa tự khớp, nên không cần nhắc nữa.
+    if (status === "ok" && input.change === "confirm") await markReviewed({ order_id: input.id });
   }
   if (status !== "ok") return problems[status] ?? problems.closed!;
   return (await readOrder(input.id)) ?? problems.not_found!;

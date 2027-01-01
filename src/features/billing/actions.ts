@@ -8,7 +8,8 @@ import { getPlans, readPlans } from "@/lib/supabase/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, publishedContentSchema } from "@/lib/wedding";
 import { banks } from "./banks";
-import { closeOwnOrder, createOrder, latestOrder, readPaymentAccount, saveHideCredit, type Order } from "./repository";
+import { readSepay } from "./sepay-repository";
+import { closeOwnOrder, createOrder, latestOrder, ownOrderStatus, readPaymentAccount, saveHideCredit, type Order } from "./repository";
 import { vietQrImage } from "./vietqr";
 
 export type Payment = { qr: string; bank: string; account: string; holder: string };
@@ -25,6 +26,8 @@ export type PlanState =
       order: Order | null;
       /** Chỉ có khi đang chờ chuyển tiền và quản trị đã nhập tài khoản nhận tiền */
       payment: Payment | null;
+      /** Đơn đang mở và gói sẽ tự mở khi tiền vào */
+      auto: boolean;
     };
 export type PlanResult = { ok: true; plan: PlanState } | { ok: false; message: string };
 
@@ -32,9 +35,10 @@ const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy tải lại trang rồ
 const STALE = "Đơn này vừa thay đổi. Hãy tải lại trang để xem trạng thái mới.";
 
 async function stateOf(wedding: StoredWedding | null): Promise<PlanState> {
-  if (!wedding) return { state: "ready", weddingId: null, couple: "", plan: "free", hideCredit: false, order: null, payment: null };
+  if (!wedding) return { state: "ready", weddingId: null, couple: "", plan: "free", hideCredit: false, order: null, payment: null, auto: false };
   const order = await latestOrder(wedding.id);
   const account = order?.status === "pending" ? await readPaymentAccount() : null;
+  const auto = order?.status === "pending" || order?.status === "reported" ? (await readSepay()).enabled : false;
   return {
     state: "ready",
     weddingId: wedding.id,
@@ -42,6 +46,7 @@ async function stateOf(wedding: StoredWedding | null): Promise<PlanState> {
     plan: wedding.plan,
     hideCredit: wedding.hide_credit,
     order,
+    auto,
     payment: order && account && { qr: await vietQrImage({ bin: account.bin, account: account.account, amount: order.amount, content: order.code }), bank: banks[account.bin] ?? "", account: account.account, holder: account.holder },
   };
 }
@@ -58,6 +63,13 @@ export async function getPlanState(weddingId?: unknown): Promise<PlanState> {
   if (!user) return { state: "signed-out" };
   if (isAdmin(user)) return { state: "admin" };
   return stateOf(await ownWedding(user.id, weddingId));
+}
+
+/** Hỏi nhẹ trong lúc chờ tiền vào: đơn đã sang trạng thái khác chưa. */
+export async function orderMoved(orderId: unknown, from: unknown): Promise<boolean> {
+  const user = await currentUser();
+  const status = user && (await ownOrderStatus(user.id, z.uuid().parse(orderId)));
+  return Boolean(status) && status !== z.string().parse(from);
 }
 
 export async function registerPlan(weddingId: unknown, input: unknown): Promise<PlanResult> {

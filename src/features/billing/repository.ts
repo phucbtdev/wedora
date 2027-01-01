@@ -25,6 +25,12 @@ export async function latestOrder(weddingId: string): Promise<Order | null> {
   return { ...o, fromPlan: from_plan, handedOver: handed_over_at !== null };
 }
 
+export async function ownOrderStatus(ownerId: string, orderId: string): Promise<OrderStatus | null> {
+  const { data, error } = await createAdminClient().from("orders").select("status").eq("id", orderId).eq("owner_id", ownerId).maybeSingle();
+  if (error) throw new Error(`Đọc trạng thái đơn: ${error.message}`);
+  return data && z.enum(orderStatuses).parse(data.status);
+}
+
 const created = z.enum(["ok", "not_found", "owned", "waiting", "changed", "too_many"]);
 
 export async function createOrder(input: { ownerId: string; weddingId: string; from: PlanId; plan: PaidPlanId; amount: number }) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Copy, Download, MessageCircle } from "lucide-react";
+import { Check, Clock, Copy, Download, LoaderCircle, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,10 +26,10 @@ function CopyLine({ label, value, copied = value }: { label: string; value: stri
   );
 }
 
-type Props = { /** Tên gói */ name: string; order: Order; payment: Payment | null; pending: boolean; onReported: () => void; onCancel: () => void };
+type Props = { /** Tên gói */ name: string; order: Order; /** Gói tự mở khi tiền vào */ auto: boolean; payment: Payment | null; pending: boolean; onReported: () => void; onCancel: () => void };
 
 /** Đơn chờ chuyển tiền: mã QR đã điền sẵn số tiền và nội dung, kèm từng dòng để chép tay. */
-export function PaymentCard({ name, order, payment, pending, onReported, onCancel }: Props) {
+export function PaymentCard({ name, order, auto, payment, pending, onReported, onCancel }: Props) {
   const [asking, setAsking] = useState(false);
   return (
     <section aria-label="Chuyển khoản" className="flex flex-col gap-4">
@@ -48,6 +48,7 @@ export function PaymentCard({ name, order, payment, pending, onReported, onCance
               <div className="border-t border-border py-2"><dt className="text-sm text-muted-foreground">Chủ tài khoản</dt><dd className="font-semibold wrap-anywhere">{payment.holder}</dd></div>
             </dl>
             <p className="mt-2 rounded-2xl bg-grouped p-4 text-sm">Giữ nguyên nội dung <strong className="font-semibold">{order.code}</strong> để Wedora tìm đúng khoản chuyển của bạn.</p>
+            {auto && <p role="status" className="mt-4 flex items-start gap-3"><LoaderCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0 animate-spin text-primary motion-reduce:animate-none" /><span><strong className="font-semibold">Đang chờ tiền vào.</strong> Gói tự mở ở trang này sau khi tiền tới, thường trong vài phút.</span></p>}
           </>
         ) : (
           <>
@@ -69,13 +70,14 @@ export function PaymentCard({ name, order, payment, pending, onReported, onCance
 }
 
 /** Khách đã báo chuyển tiền: chỉ còn chờ Wedora đối chiếu. */
-export function WaitingCard({ name, order, onReload }: { name: string; order: Order; onReload: () => void }) {
+export function WaitingCard({ name, order, auto, onReload }: { name: string; order: Order; auto: boolean; onReload: () => void }) {
   return (
     <section aria-label="Đang kiểm tra" className="flex flex-col gap-4">
       <div role="status" className="rounded-4xl bg-background p-6">
         <span aria-hidden="true" className="grid size-16 place-items-center rounded-3xl bg-warning/10 text-warning"><Clock className="size-8" /></span>
         <h2 className="mt-4 text-xl font-semibold">Wedora đang kiểm tra khoản chuyển</h2>
         <p className="mt-1">Gói {name} mở ngay khi Wedora thấy {formatMoney(order.amount)} với nội dung <strong className="font-semibold">{order.code}</strong>. Bạn cứ sửa thiệp trong lúc chờ.</p>
+        {auto && <p className="mt-2">Trang này tự đổi khi gói mở. Quá 15 phút mà chưa thấy, hãy nhắn Zalo cho Wedora.</p>}
       </div>
       <Button asChild size="lg"><Link href="/tao-thiep">Sửa thiệp tiếp</Link></Button>
       <Button variant="outline" size="lg" onClick={onReload}>Kiểm tra lại</Button>

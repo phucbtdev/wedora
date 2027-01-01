@@ -92,14 +92,14 @@ Từ dùng thống nhất:
 - Trình duyệt không gọi thẳng Supabase. Đọc và ghi đi qua máy chủ Wedora; riêng ảnh tải lên bằng link ký sẵn do máy chủ cấp.
 - Mỗi thao tác ghi **phải** tự kiểm tra quyền ở máy chủ. Ẩn nút không phải là phân quyền.
 - Khu quản trị: **mọi** server action, kể cả chỉ đọc, phải tự kiểm tra `isAdmin`. Quyền nằm trong `app_metadata`, không bao giờ trong `user_metadata` vì người dùng tự sửa được.
-- Khoá bí mật chỉ ở biến môi trường của máy chủ. Không đặt trong biến `NEXT_PUBLIC_*`, không commit `.env`.
+- Khoá bí mật chỉ ở biến môi trường của máy chủ. Ngoại lệ: khoá SePay do quản trị tự đổi, lưu ở bảng `sepay_settings` mà chỉ máy chủ đọc được, không bao giờ gửi lại ra trình duyệt. Không đặt trong biến `NEXT_PUBLIC_*`, không commit `.env`.
 - Mã trong link khách mời phải ngẫu nhiên, không đoán được; không dùng số thứ tự hay số điện thoại.
 - Dữ liệu riêng của một khách không được nằm trong phần trang lưu cache dùng chung.
 - Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
 - Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi. Lời chúc chưa được cặp đôi cho hiện thì không được gửi về máy của khách khác.
 - Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
-- Tiền mua gói chuyển thẳng vào tài khoản của Wedora, quản trị đối chiếu rồi mới mở gói. Đổi gói chỉ qua các hàm trong cơ sở dữ liệu có khoá dòng (`create_order`, `settle_order`, `refund_order`, `grant_plan`, `hand_over`), không ghi thẳng `weddings.plan`. Số tiền luôn tính ở máy chủ.
-- Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả.
+- Tiền mua gói chuyển thẳng vào tài khoản của Wedora, quản trị đối chiếu rồi mở gói, hoặc SePay báo tiền vào thì gói tự mở khi quản trị bật (`receive_transfer`). Đổi gói chỉ qua các hàm trong cơ sở dữ liệu có khoá dòng (`create_order`, `settle_order`, `refund_order`, `grant_plan`, `hand_over`), không ghi thẳng `weddings.plan`. Số tiền luôn tính ở máy chủ.
+- Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả. Khoản tiền không liên quan tới Wedora thì không lưu.
 - Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.
 
 ### Ngày giờ, tiền, tên

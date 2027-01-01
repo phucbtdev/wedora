@@ -127,7 +127,7 @@ export async function readTotals() {
 export async function readOverview() {
   const db = createAdminClient();
   const weddings = () => db.from("weddings").select("id", { count: "exact", head: true }).gt("revision", 0);
-  const [users, reported, visible, fresh, responses, recent, orders, account, totals] = await Promise.all([
+  const [users, reported, visible, fresh, responses, recent, orders, account, transfers, totals] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: 1 }),
     db.from("weddings").select("id, reports!inner(id)", { count: "exact", head: true }).is("reports.resolved_at", null),
     weddings().eq("is_visible", true).is("locked_at", null),
@@ -136,13 +136,15 @@ export async function readOverview() {
     db.from("weddings").select(columns).gt("revision", 0).is("rsvps.deleted_at", null).is("reports.resolved_at", null).order("updated_at", { ascending: false }).limit(5),
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "reported"),
     db.from("payment_account").select("only_row", { count: "exact", head: true }),
+    db.from("bank_transfers").select("id", { count: "exact", head: true }).neq("result", "opened").is("reviewed_at", null),
     readTotals(),
   ]);
-  for (const result of [users, reported, visible, fresh, responses, recent, orders, account]) fail("Đọc số liệu", result.error);
+  for (const result of [users, reported, visible, fresh, responses, recent, orders, account, transfers]) fail("Đọc số liệu", result.error);
   return {
     users: "total" in users.data ? users.data.total : 0,
     reported: reported.count ?? 0,
     orders: orders.count ?? 0,
+    transfers: transfers.count ?? 0,
     hasAccount: (account.count ?? 0) > 0,
     totals,
     visible: visible.count ?? 0,

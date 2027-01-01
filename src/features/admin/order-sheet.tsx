@@ -79,7 +79,7 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
       <GroupedList>
         <DetailRow color="gray" icon={<Clock />} label="Đăng ký">{formatDateTime(o.createdAt)}</DetailRow>
         {o.reportedAt && <DetailRow color="gray" icon={<Clock />} label="Báo đã chuyển">{formatDateTime(o.reportedAt)}</DetailRow>}
-        {o.closedAt && <DetailRow color="gray" icon={<Clock />} label="Xử lý">{formatDateTime(o.closedAt)}</DetailRow>}
+        {o.closedAt && <DetailRow color="gray" icon={<Clock />} label={o.auto && o.status === "paid" ? "Tự mở qua SePay" : "Xử lý"}>{formatDateTime(o.closedAt)}</DetailRow>}
         {o.handedOverAt && <DetailRow color="gray" icon={<Send />} label="Bàn giao thiệp">{formatDateTime(o.handedOverAt)}</DetailRow>}
       </GroupedList>
     </BottomSheet>

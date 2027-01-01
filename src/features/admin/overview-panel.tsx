@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Flag, Gem, Landmark } from "lucide-react";
+import { Banknote, CircleCheck, Flag, Gem, Landmark } from "lucide-react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
@@ -20,6 +20,7 @@ export function OverviewPanel() {
       {(o) => {
         const todo = [
           o.orders > 0 && { href: "/quan-tri/goi", color: "gold", icon: <Gem />, text: `${count(o.orders)} đơn chờ kiểm tra tiền` },
+          o.transfers > 0 && { href: "/quan-tri/goi/nhan-tien#sepay", color: "gold", icon: <Banknote />, text: `${count(o.transfers)} khoản tiền vào cần bạn xem` },
           o.reported > 0 && { href: "/quan-tri/dam-cuoi?trang-thai=bi-bao-cao", color: "red", icon: <Flag />, text: `${count(o.reported)} thiệp bị báo cáo, cần bạn xem` },
           !o.hasAccount && { href: "/quan-tri/goi/nhan-tien", color: "blue", icon: <Landmark />, text: "Nhập tài khoản nhận tiền để khách thấy mã QR" },
         ].filter((x) => x !== false);

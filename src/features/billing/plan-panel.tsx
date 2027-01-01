@@ -12,6 +12,7 @@ import { changeOrder, getPlanState, registerPlan, type PlanResult, type PlanStat
 import { ActivePlan } from "./active-plan";
 import { PaymentCard, WaitingCard } from "./payment-card";
 import { PlanChoice } from "./plan-choice";
+import { useOrderWatch } from "./use-order-watch";
 
 type Ready = Extract<PlanState, { state: "ready" }>;
 type Props = { plans: Plans; wanted?: PaidPlanId; weddingId?: string };
@@ -57,6 +58,8 @@ function SignedIn({ plans, wanted, plan, onChange, onReload }: { plans: Plans; w
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const { order, weddingId } = plan;
+  // Tải lại cả tài khoản, để hộp xuất bản biết gói vừa mở.
+  useOrderWatch(plan.auto ? order : null, () => { onReload(); reloadAccount(); });
 
   const run = async (task: () => Promise<PlanResult>) => {
     setPending(true);
@@ -76,9 +79,9 @@ function SignedIn({ plans, wanted, plan, onChange, onReload }: { plans: Plans; w
     <div className="flex flex-col gap-5">
       {plan.plan !== "free" && <ActivePlan name={plans[plan.plan].name} plan={plan} quiet={order?.status === "pending" || order?.status === "reported"} onHideCredit={(hideCredit) => onChange({ ...plan, hideCredit })} />}
       {order?.status === "pending" ? (
-        <PaymentCard key={order.id} name={plans[order.plan].name} order={order} payment={plan.payment} pending={pending} onReported={() => run(() => changeOrder(weddingId, order.id, "reported"))} onCancel={() => run(() => changeOrder(weddingId, order.id, "cancelled"))} />
+        <PaymentCard key={order.id} name={plans[order.plan].name} order={order} auto={plan.auto} payment={plan.payment} pending={pending} onReported={() => run(() => changeOrder(weddingId, order.id, "reported"))} onCancel={() => run(() => changeOrder(weddingId, order.id, "cancelled"))} />
       ) : order?.status === "reported" ? (
-        <WaitingCard name={plans[order.plan].name} order={order} onReload={onReload} />
+        <WaitingCard name={plans[order.plan].name} order={order} auto={plan.auto} onReload={onReload} />
       ) : (
         <>
           {order?.status === "rejected" && <p className={block}>Đơn <strong className="font-semibold">{order.code}</strong> đã bị huỷ vì Wedora chưa thấy khoản chuyển. Nếu bạn đã chuyển tiền, hãy nhắn Wedora kèm mã này; đừng chuyển lần nữa.</p>}
