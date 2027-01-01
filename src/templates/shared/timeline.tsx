@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl, shots: GolfShots, spine: DragonSpine };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl, shots: GolfShots, spine: DragonSpine, facets: CutGem };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -418,6 +418,20 @@ function DragonSpine({ items, theme, Marker, onAlt, edit }: StoryProps) {
       {items.map((s) => (
         <li key={s.id} className="relative min-h-16 pl-20">
           <span aria-hidden="true" className="absolute top-0.5 left-0.5 size-11 rounded-full shadow-[0_3px_8px_rgb(0_0_0/0.45)] [&>svg]:size-full"><Marker /></span>
+          <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Cả câu chuyện nằm trong một khung ngọc cắt giác, giữa hai mốc là nét vàng gắn một viên ngọc. */
+function CutGem({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className={`py-2 text-center wrap-break-word ${theme.timeline.line}`}>
+      {items.map((s, i) => (
+        <li key={s.id}>
+          <span aria-hidden="true" className={`flex items-center gap-3 before:h-px before:flex-1 before:bg-linear-to-r before:from-transparent before:to-current after:h-px after:flex-1 after:bg-linear-to-l after:from-transparent after:to-current ${i ? "my-6" : "mb-4"} ${onAlt ? theme.altAccent : theme.accent}`}><Marker /></span>
           <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
         </li>
       ))}

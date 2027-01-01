@@ -1,0 +1,49 @@
+/* Mẫu Lục Bảo: đá malachite và các khung cắt giác viền vàng như viên ngọc lục bảo. */
+.emerald-stone {
+  background: linear-gradient(rgb(4 33 26 / 0.42), rgb(4 33 26 / 0.42)), url("./stone.svg") top center / max(390px, 100%) auto border-box, #07382b;
+}
+
+/* Khung bát giác ba nét vàng, cho thẻ gia đình và cả chuyện tình yêu. Lịch trình cũng nhận `emerald-story` nhưng chỉ cần nét nối. */
+.emerald-cut,
+ol.emerald-story {
+  border: 40px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='url(%23g)'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x2='120' y2='120'%3E%3Cstop stop-color='%23B98A35'/%3E%3Cstop offset='.25' stop-color='%23F8E3A6'/%3E%3Cstop offset='.5' stop-color='%23CFA24A'/%3E%3Cstop offset='.72' stop-color='%23FFF1C9'/%3E%3Cstop offset='1' stop-color='%23B07F2D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath stroke-width='3' d='M36 1.500H84L118.500 36V84L84 118.500H36L1.500 84V36Z'/%3E%3Cpath d='M39 9H81L111 39V81L81 111H39L9 81V39ZM41.500 15H78.500L105 41.500V78.500L78.500 105H41.500L15 78.500V41.500ZM36 1.500L41.500 15M84 1.500L78.500 15M118.500 36L105 41.500M118.500 84L105 78.500M84 118.500L78.500 105M36 118.500L41.500 105M1.500 84L15 78.500M1.500 36L15 41.500'/%3E%3C/svg%3E") 40 / 40px stretch;
+  clip-path: polygon(36px 0, calc(100% - 36px) 0, 100% 36px, 100% calc(100% - 36px), calc(100% - 36px) 100%, 36px 100%, 0 calc(100% - 36px), 0 36px);
+}
+
+/* Ảnh vát góc, viền vàng. */
+.emerald-photo {
+  --cut: 30px;
+  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  padding: 4px;
+  background: linear-gradient(135deg, #b98a35, #f8e3a6 25%, #cfa24a 48%, #fff1c9 70%, #b07f2d);
+  clip-path: var(--shape);
+}
+.emerald-photo img {
+  clip-path: var(--shape);
+}
+
+/* Đầu thiếp lễ: mặt đá cắt vát hai góc dưới, mép vàng. */
+.emerald-head {
+  position: relative;
+  isolation: isolate;
+}
+.emerald-head::before,
+.emerald-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(90deg, #b98a35, #f8e3a6 30%, #cfa24a 55%, #fff1c9 78%, #b07f2d);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 64px) 100%, 64px 100%, 0 calc(100% - 44px));
+}
+.emerald-head::after {
+  bottom: 4px;
+  z-index: -1;
+  background: linear-gradient(rgb(4 33 26 / 0.35), rgb(4 33 26 / 0.35)), url("./stone.svg") center -60px / max(390px, 100%) auto;
+}
+
+/* Giờ làm lễ nằm trên mặt viên ngọc. */
+.emerald-stud {
+  background: url("./stud.svg") center / 100% 100% no-repeat;
+}

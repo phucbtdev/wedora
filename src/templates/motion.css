@@ -78,6 +78,7 @@
 @keyframes reveal-open { from { transform: perspective(900px) translateY(22px) rotateX(24deg) scale(0.95); } }
 @keyframes reveal-putt { from { transform: translate(44px, 8px) skewX(-6deg); } }
 @keyframes reveal-coil { from { transform: translate(-22px, 34px) rotate(-2.5deg) scale(0.94); } }
+@keyframes reveal-facet { from { transform: perspective(900px) translate(24px, 24px) rotateY(-22deg) skewY(2deg); } }
 @keyframes reveal-drop { from { transform: translateY(-34px); } }
 
 [data-reveal="bloom"] .reveal { --reveal: reveal-bloom; }
@@ -93,6 +94,7 @@
 [data-reveal="open"] .reveal { --reveal: reveal-open; }
 [data-reveal="putt"] .reveal { --reveal: reveal-putt; }
 [data-reveal="coil"] .reveal { --reveal: reveal-coil; }
+[data-reveal="facet"] .reveal { --reveal: reveal-facet; }
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }

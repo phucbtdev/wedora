@@ -7,6 +7,7 @@
 @import "../templates/phung-vu/plume.css";
 @import "../templates/minh-chau/shell.css";
 @import "../templates/long-phung/enamel.css";
+@import "../templates/luc-bao/emerald.css";
 
 :root {
   --background: #ffffff;
@@ -61,6 +62,7 @@
   --font-spectral: var(--font-spectral-light), Georgia, serif;
   --font-fraunces: var(--font-fraunces-light), Georgia, serif;
   --font-philosopher: var(--font-philosopher-bold), Georgia, serif;
+  --font-cormorant-sc: var(--font-cormorant-sc-semi), Georgia, serif;
   --font-viaoda: var(--font-viaoda-libre), Georgia, serif;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;

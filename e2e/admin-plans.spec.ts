@@ -147,6 +147,9 @@ test("nhập tài khoản nhận tiền: khách có mã QR, quản trị đượ
     await page.goto("/quan-tri");
     await expect(page.getByRole("link", { name: /Nhập tài khoản nhận tiền/ })).toHaveCount(0);
     await page.getByRole("link", { name: /đơn chờ kiểm tra tiền/ }).click();
+    // Đơn cũ của các lần chạy trước có thể đẩy đơn này sang trang sau, nên tìm theo email.
+    await page.getByRole("searchbox", { name: /Tìm đơn/ }).fill(user.email);
+    await page.getByRole("button", { name: "Tìm", exact: true }).click();
     await expect(page.getByText(user.email).filter({ visible: true })).toBeVisible();
   } finally {
     await page.goto("/quan-tri/goi/nhan-tien");

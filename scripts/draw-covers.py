@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu, Đồi Xanh và Long Phụng vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu, Đồi Xanh, Long Phụng và Lục Bảo vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -16,6 +16,7 @@ import plume_scenes as pv
 import shell_scenes as sh
 import golf_scenes as gf
 import enamel_scenes as en
+import emerald_scenes as em
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -250,3 +251,12 @@ save("long-phung/weave", 30, 18, [f'<g opacity=".17">{en.weave()}</g>'])
 save("long-phung/fret", 130, 130, [f"<defs>{en.DEFS}</defs>", *en.fret()])
 save("long-phung/spine", 58, 160, [f"<defs>{en.DEFS}</defs>", *en.spine()])
 save("long-phung/clouds", 390, 62, [f"<defs>{en.DEFS}</defs>", en.bank(32, 390, 62, "", False)])
+
+# Lục Bảo: khung ngọc cắt giác và lan trắng trên đá malachite. Có ảnh cưới thì ảnh được cắt vát hai góc dưới như đáy viên ngọc.
+save("luc-bao/stone", 390, 700, [em.defs(f'<linearGradient id="dusk" x2="0" y2="1">{em.stops((.5, em.NIGHT, 0), (.72, em.NIGHT, .62), (1, em.NIGHT))}</linearGradient>'), em.malachite(390, 700), rect(0, 0, 390, 700, "url(#dusk)")])
+save("luc-bao/art", 390, 500, [em.defs(), em.scene()])
+save("luc-bao/frame", 390, 500, [em.defs(), em.sill(), em.corner()])
+save("luc-bao/cut", 306, 388, [em.defs(), em.facets(2, 2, 302, 384, 78, 1, (0, 15, 34), "url(#well)")])
+save("luc-bao/cascade", 390, 400, [em.defs(), em.blade(392, 20, .9, 214), em.blade(372, -6, .8, 176), em.cascade()])
+save("luc-bao/corner", 190, 268, [em.defs(), f'<g transform="translate(0 -250)">{em.corner()}</g>'])
+save("luc-bao/stud", 200, 84, [em.defs(), em.jewel(4, 4, 192, 76, 24, ("url(#gem)", "#0B5B42", "#0E6B4E", "#084936"), .035)])

@@ -49,6 +49,11 @@ import { LongPhungMarker } from "./long-phung/marker";
 import { LongPhungOrnament } from "./long-phung/ornament";
 import { LongPhungOpening } from "./long-phung/opening";
 import { longPhungTheme } from "./long-phung/theme";
+import { LucBaoCover } from "./luc-bao/cover";
+import { LucBaoMarker } from "./luc-bao/marker";
+import { LucBaoOrnament } from "./luc-bao/ornament";
+import { LucBaoOpening } from "./luc-bao/opening";
+import { lucBaoTheme } from "./luc-bao/theme";
 import { PhungVuCover } from "./phung-vu/cover";
 import { PhungVuMarker } from "./phung-vu/marker";
 import { PhungVuOrnament } from "./phung-vu/ornament";
@@ -446,7 +451,23 @@ const longPhung: InvitationTemplate = {
   share: { background: "#6A0A17", names: "#F8DF9C", text: "#FFF1D6" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh, longPhung];
+const lucBao: InvitationTemplate = {
+  id: "luc-bao",
+  name: "Lục Bảo",
+  description: "Lan hồ điệp trắng trên đá malachite xanh lục bảo vân vàng, khung cắt giác như mặt ngọc. Sang trọng, hợp với tiệc tối ở khách sạn.",
+  style: "elegant",
+  free: false,
+  Cover: LucBaoCover,
+  Marker: LucBaoMarker,
+  Ornament: LucBaoOrnament,
+  OpeningArt: LucBaoOpening,
+  theme: lucBaoTheme,
+  music: "dem-tiec",
+  effect: { kind: "orchids", colors: ["#FFFFFF", "#F4F7EA", "#EAF0DC"] },
+  share: { background: "#04211A", names: "#F6E2A8", text: "#FBF7EC" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh, longPhung, lucBao];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
