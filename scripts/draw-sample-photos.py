@@ -20,6 +20,7 @@ from shell_scenes import shell_scenes
 from golf_scenes import golf_scenes
 from enamel_scenes import enamel_scenes
 from emerald_scenes import emerald_scenes
+from platinum_scenes import platinum_scenes
 from pearl_scenes import pearl_scenes
 from sakura_scenes import sakura_scenes
 from swan_scenes import swan_scenes
@@ -273,7 +274,7 @@ def vuon_som_3():
     ]
 
 
-SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple), **pearl_scenes(evening_couple), **hydrangea_scenes(garden_couple), **sakura_scenes(song_hy_couple), **swan_scenes(garden_couple), **betel_scenes(song_hy_couple), **wisteria_scenes(garden_couple), **orchid_scenes(garden_couple), **magnolia_scenes(garden_couple), **shell_scenes(garden_couple), **golf_scenes(garden_couple), **enamel_scenes(song_hy_couple()), **emerald_scenes(garden_couple), **plume_scenes(song_hy_couple()), **phoenix_scenes(song_hy_couple)}
+SCENES = {"song-hy": (song_hy_1, song_hy_2, song_hy_3), "ruou-vang": (ruou_vang_1, ruou_vang_2, ruou_vang_3), "vuon-som": (vuon_som_1, vuon_som_2, vuon_som_3), **more_scenes(evening_couple, garden_couple), **europe_scenes(evening_couple, garden_couple), **pearl_scenes(evening_couple), **hydrangea_scenes(garden_couple), **sakura_scenes(song_hy_couple), **swan_scenes(garden_couple), **betel_scenes(song_hy_couple), **wisteria_scenes(garden_couple), **orchid_scenes(garden_couple), **magnolia_scenes(garden_couple), **shell_scenes(garden_couple), **golf_scenes(garden_couple), **enamel_scenes(song_hy_couple()), **emerald_scenes(garden_couple), **platinum_scenes(garden_couple), **plume_scenes(song_hy_couple()), **phoenix_scenes(song_hy_couple)}
 
 for name, scenes in SCENES.items():
     for i, scene in enumerate(scenes, 1):

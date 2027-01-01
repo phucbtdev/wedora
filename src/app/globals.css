@@ -8,6 +8,7 @@
 @import "../templates/minh-chau/shell.css";
 @import "../templates/long-phung/enamel.css";
 @import "../templates/luc-bao/emerald.css";
+@import "../templates/bach-kim/platinum.css";
 
 :root {
   --background: #ffffff;
@@ -63,6 +64,7 @@
   --font-fraunces: var(--font-fraunces-light), Georgia, serif;
   --font-philosopher: var(--font-philosopher-bold), Georgia, serif;
   --font-cormorant-sc: var(--font-cormorant-sc-semi), Georgia, serif;
+  --font-raleway: var(--font-raleway-regular), system-ui, sans-serif;
   --font-viaoda: var(--font-viaoda-libre), Georgia, serif;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;

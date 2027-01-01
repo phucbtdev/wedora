@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl, shots: GolfShots, spine: DragonSpine, facets: CutGem };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl, shots: GolfShots, spine: DragonSpine, facets: CutGem, discs: FloatingDiscs };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -433,6 +433,20 @@ function CutGem({ items, theme, Marker, onAlt, edit }: StoryProps) {
         <li key={s.id}>
           <span aria-hidden="true" className={`flex items-center gap-3 before:h-px before:flex-1 before:bg-linear-to-r before:from-transparent before:to-current after:h-px after:flex-1 after:bg-linear-to-l after:from-transparent after:to-current ${i ? "my-6" : "mb-4"} ${onAlt ? theme.altAccent : theme.accent}`}><Marker /></span>
           <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Mỗi mốc là một đĩa tròn nổi, đĩa sau gối lên đĩa trước và lệch sang bên kia. Chữ dài thì đĩa tự cao thêm. */
+function FloatingDiscs({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  return (
+    <ol className="flex flex-col text-center wrap-break-word">
+      {items.map((s, i) => (
+        <li key={s.id} className={`relative flex min-h-[292px] w-[292px] max-w-full flex-col items-center justify-center rounded-[146px] border px-9 pt-12 pb-9 shadow-[0_22px_44px_-16px_rgb(0_0_0/0.35)] ${theme.timeline.line} ${onAlt ? theme.page : theme.alt} ${i ? "-mt-6" : ""} ${i % 2 ? "ml-auto" : ""}`}>
+          <span aria-hidden="true" className="absolute top-3 left-1/2 -translate-x-1/2"><Marker /></span>
+          <div className="reveal max-w-full"><Milestone item={s} theme={theme} accent={onAlt ? theme.accent : theme.altAccent} edit={edit} /></div>
         </li>
       ))}
     </ol>

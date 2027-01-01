@@ -1,9 +1,10 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu, Đồi Xanh, Long Phụng và Lục Bảo vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu, Đồi Xanh, Long Phụng, Lục Bảo và Bạch Kim vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
 và cao khoảng hai phần ba bìa; mỗi mẫu cắt mép ảnh theo một đường riêng.
 """
+import json
 from pathlib import Path
 
 import betel_scenes as be
@@ -17,6 +18,7 @@ import shell_scenes as sh
 import golf_scenes as gf
 import enamel_scenes as en
 import emerald_scenes as em
+import platinum_scenes as pt
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -260,3 +262,9 @@ save("luc-bao/cut", 306, 388, [em.defs(), em.facets(2, 2, 302, 384, 78, 1, (0, 1
 save("luc-bao/cascade", 390, 400, [em.defs(), em.blade(392, 20, .9, 214), em.blade(372, -6, .8, 176), em.cascade()])
 save("luc-bao/corner", 190, 268, [em.defs(), f'<g transform="translate(0 -250)">{em.corner()}</g>'])
 save("luc-bao/stud", 200, 84, [em.defs(), em.jewel(4, 4, 192, 76, 24, ("url(#gem)", "#0B5B42", "#0E6B4E", "#084936"), .035)])
+
+# Bạch Kim: những lớp trắng uốn lượn xếp sâu dần và hoa rum. Có ảnh cưới thì bốn lớp sóng trắng là mép dưới của ảnh.
+save("bach-kim/art", 390, 700, [pt.defs(f'<linearGradient id="fade" x2="0" y2="1">{pt.stops((0, "#FFFFFF", 0), (1, "#FFFFFF"))}</linearGradient>'), pt.scene(), rect(0, 470, 390, 230.5, "url(#fade)")])
+save("bach-kim/frame", 390, 700, [pt.defs(pt.UP), pt.waves(), pt.SPRIG()])
+save("bach-kim/bouquet", 390, 480, [pt.defs(), pt.halo(190, 206, 124), pt.bouquet()])
+Path("src/templates/bach-kim/layers.json").write_text(json.dumps(pt.layers(), indent=2) + "\n")

@@ -65,6 +65,7 @@
     .opening-spray-left { transform-origin: 0 100%; animation: opening-spray-left 1.1s cubic-bezier(0.6, 0, 0.7, 0.5) 0.15s both; }
     .opening-facet { animation: opening-facet 1.15s cubic-bezier(0.6, 0, 0.4, 1) 0.3s both; }
     .opening-gem { transform-origin: 50% 19vh; animation: opening-gem 1.3s cubic-bezier(0.6, 0, 0.5, 1) 0.1s both; }
+    .opening-tunnel { transform-box: view-box; transform-origin: 195px 222px; animation: opening-tunnel 0.95s cubic-bezier(0.6, 0, 0.8, 0.5) var(--wait, 0.1s) both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
@@ -110,5 +111,6 @@
 @keyframes opening-spray-left { to { transform: translate(-110%, 30%) rotate(-20deg); } }
 @keyframes opening-facet { from { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax), calc(50% + 0vmax) calc(28vh + 0vmax)); } to { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - 65vmax) calc(28vh - 125vmax), calc(50% + 65vmax) calc(28vh - 125vmax), calc(50% + 110vmax) calc(28vh - 80vmax), calc(50% + 110vmax) calc(28vh + 80vmax), calc(50% + 65vmax) calc(28vh + 125vmax), calc(50% - 65vmax) calc(28vh + 125vmax), calc(50% - 110vmax) calc(28vh + 80vmax), calc(50% - 110vmax) calc(28vh - 80vmax), calc(50% - 65vmax) calc(28vh - 125vmax)); } }
 @keyframes opening-gem { 18% { transform: scale(0.94); } 55% { opacity: 1; } 85%, to { opacity: 0; } to { transform: scale(5); } }
+@keyframes opening-tunnel { 80% { opacity: 1; } to { opacity: 0; transform: scale(9); } }
 @keyframes opening-part-left { to { transform: translateX(-115%) rotate(-8deg); } }
 @keyframes opening-part-right { to { transform: translateX(115%) rotate(8deg); } }

@@ -1,0 +1,17 @@
+/* Mẫu Bạch Kim: bề mặt bạch kim xước mờ và các khối trắng nổi. */
+.platinum-sheen {
+  background: linear-gradient(112deg, #c3cad2, #f5f7f9 22%, #cfd5dc 42%, #fff 60%, #c0c7d0 80%, #e9edf0);
+}
+
+/* Khối trắng nổi: sáng ở góc trên trái, bóng ở góc dưới phải. */
+.platinum-raised {
+  background: linear-gradient(145deg, #fff, #f1f4f7);
+  box-shadow: -8px -8px 20px #fff, 12px 16px 34px -8px rgb(60 70 84 / 0.34), inset 0 0 0 1px rgb(255 255 255 / 0.9);
+}
+
+/* Giờ làm lễ: chữ mảnh ánh kim loại, chỗ nhạt nhất vẫn đạt 3:1 trên nền trắng. */
+.platinum-text {
+  background: linear-gradient(100deg, #2b323b, #79828d 38%, #39414b 58%, #7b848f 82%, #2b323b);
+  background-clip: text;
+  color: transparent;
+}

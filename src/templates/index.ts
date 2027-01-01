@@ -54,6 +54,11 @@ import { LucBaoMarker } from "./luc-bao/marker";
 import { LucBaoOrnament } from "./luc-bao/ornament";
 import { LucBaoOpening } from "./luc-bao/opening";
 import { lucBaoTheme } from "./luc-bao/theme";
+import { BachKimCover } from "./bach-kim/cover";
+import { BachKimMarker } from "./bach-kim/marker";
+import { BachKimOrnament } from "./bach-kim/ornament";
+import { BachKimOpening } from "./bach-kim/opening";
+import { bachKimTheme } from "./bach-kim/theme";
 import { PhungVuCover } from "./phung-vu/cover";
 import { PhungVuMarker } from "./phung-vu/marker";
 import { PhungVuOrnament } from "./phung-vu/ornament";
@@ -467,7 +472,23 @@ const lucBao: InvitationTemplate = {
   share: { background: "#04211A", names: "#F6E2A8", text: "#FBF7EC" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh, longPhung, lucBao];
+const bachKim: InvitationTemplate = {
+  id: "bach-kim",
+  name: "Bạch Kim",
+  description: "Những lớp trắng uốn lượn như kiến trúc hiện đại, hoa rum và vòng bạch kim, chữ mảnh in hoa. Tối giản mà nổi bật.",
+  style: "elegant",
+  free: false,
+  Cover: BachKimCover,
+  Marker: BachKimMarker,
+  Ornament: BachKimOrnament,
+  OpeningArt: BachKimOpening,
+  theme: bachKimTheme,
+  music: "nang-som",
+  effect: { kind: "arcs", colors: ["#AEB7C1", "#C4CBD3", "#CDBB97"] },
+  share: { background: "#EDF0F4", names: "#1D2228", text: "#3A424C" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh, longPhung, lucBao, bachKim];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
