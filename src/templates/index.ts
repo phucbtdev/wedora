@@ -44,6 +44,11 @@ import { DoiXanhMarker } from "./doi-xanh/marker";
 import { DoiXanhOrnament } from "./doi-xanh/ornament";
 import { DoiXanhOpening } from "./doi-xanh/opening";
 import { doiXanhTheme } from "./doi-xanh/theme";
+import { LongPhungCover } from "./long-phung/cover";
+import { LongPhungMarker } from "./long-phung/marker";
+import { LongPhungOrnament } from "./long-phung/ornament";
+import { LongPhungOpening } from "./long-phung/opening";
+import { longPhungTheme } from "./long-phung/theme";
 import { PhungVuCover } from "./phung-vu/cover";
 import { PhungVuMarker } from "./phung-vu/marker";
 import { PhungVuOrnament } from "./phung-vu/ornament";
@@ -425,7 +430,23 @@ const doiXanh: InvitationTemplate = {
   share: { background: "#DCEADB", names: "#26402F", text: "#7E3A30" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh];
+const longPhung: InvitationTemplate = {
+  id: "long-phung",
+  name: "Long Phụng",
+  description: "Rồng phượng pháp lam Huế ôm vầng nhật song hỷ, men lam men ngọc viền vàng trên sơn son. Rực rỡ, tỉ mỉ từng vảy rồng.",
+  style: "traditional",
+  free: false,
+  Cover: LongPhungCover,
+  Marker: LongPhungMarker,
+  Ornament: LongPhungOrnament,
+  OpeningArt: LongPhungOpening,
+  theme: longPhungTheme,
+  music: "tram-nam",
+  effect: { kind: "lanterns", colors: ["#F2A33C", "#E8743B", "#F6C25E"] },
+  share: { background: "#6A0A17", names: "#F8DF9C", text: "#FFF1D6" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh, longPhung];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;

@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu và Đồi Xanh vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu, Đồi Xanh và Long Phụng vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -15,6 +15,7 @@ import orchid_scenes as orc
 import plume_scenes as pv
 import shell_scenes as sh
 import golf_scenes as gf
+import enamel_scenes as en
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -241,3 +242,11 @@ save("doi-xanh/frame", 390, 700, [f"<defs>{gf.DEFS}</defs>", gf.near(396, 500), 
 save("doi-xanh/hill", 390, 420, [f"<defs>{gf.DEFS}</defs>", gf.near(14, 420)])
 save("doi-xanh/pin", 130, 270, [f"<defs>{gf.DEFS}</defs>", gf.flag(20, 256, 240, 1.1)])
 save("doi-xanh/ball", 120, 120, [f"<defs>{gf.DEFS}</defs>", gf.ball(60, 60, 58, False)])
+
+# Long Phụng: rồng phượng pháp lam ôm vầng nhật. Có ảnh cưới thì dải mây men màu là mép dưới của ảnh, rồng phượng nhỏ đứng hai góc.
+save("long-phung/pair", 390, 480, [f"<defs>{en.DEFS}</defs>", en.scene()])
+save("long-phung/frame", 390, 500, [f"<defs>{en.DEFS}</defs>", en.bank(440, 390, 700, f'<g transform="translate(-4 268) scale(.45)">{en.dragon()}</g>' + en.bird(350, 376, .36), False)])
+save("long-phung/weave", 30, 18, [f'<g opacity=".17">{en.weave()}</g>'])
+save("long-phung/fret", 130, 130, [f"<defs>{en.DEFS}</defs>", *en.fret()])
+save("long-phung/spine", 58, 160, [f"<defs>{en.DEFS}</defs>", *en.spine()])
+save("long-phung/clouds", 390, 62, [f"<defs>{en.DEFS}</defs>", en.bank(32, 390, 62, "", False)])

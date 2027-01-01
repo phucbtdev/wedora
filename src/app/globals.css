@@ -6,6 +6,7 @@
 @import "../templates/thien-nga/plaque.css";
 @import "../templates/phung-vu/plume.css";
 @import "../templates/minh-chau/shell.css";
+@import "../templates/long-phung/enamel.css";
 
 :root {
   --background: #ffffff;
@@ -59,6 +60,7 @@
   --font-playfair-sc: var(--font-playfair-display-sc), Georgia, serif;
   --font-spectral: var(--font-spectral-light), Georgia, serif;
   --font-fraunces: var(--font-fraunces-light), Georgia, serif;
+  --font-philosopher: var(--font-philosopher-bold), Georgia, serif;
   --font-viaoda: var(--font-viaoda-libre), Georgia, serif;
   --font-charm: var(--font-charm-brush), cursive;
   --text-title: 1.75rem;
