@@ -76,6 +76,7 @@
 @keyframes reveal-arc { from { transform: translate(-30px, 26px) rotate(-3.5deg); } }
 @keyframes reveal-soar { from { transform: translate(28px, 44px) rotate(3deg) scale(0.96); } }
 @keyframes reveal-open { from { transform: perspective(900px) translateY(22px) rotateX(24deg) scale(0.95); } }
+@keyframes reveal-putt { from { transform: translate(44px, 8px) skewX(-6deg); } }
 @keyframes reveal-drop { from { transform: translateY(-34px); } }
 
 [data-reveal="bloom"] .reveal { --reveal: reveal-bloom; }
@@ -89,6 +90,7 @@
 [data-reveal="arc"] .reveal { --reveal: reveal-arc; }
 [data-reveal="soar"] .reveal { --reveal: reveal-soar; }
 [data-reveal="open"] .reveal { --reveal: reveal-open; }
+[data-reveal="putt"] .reveal { --reveal: reveal-putt; }
 [data-reveal="rise"] .reveal { --reveal: reveal-rise; }
 [data-reveal="sides"] .reveal { --reveal: reveal-left; }
 [data-reveal="sides"] .reveal:nth-child(even) { --reveal: reveal-right; }

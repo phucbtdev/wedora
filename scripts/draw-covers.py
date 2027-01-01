@@ -1,4 +1,4 @@
-"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ và Minh Châu vào src/templates/<mẫu>/.
+"""Vẽ tranh bìa của các mẫu Rượu Vang, Sóng Biển, Giấy Trắng, Cung Điện, Đêm Paris, Ngọc Trai, Cẩm Tú Cầu, Anh Đào, Thiên Nga, Trầu Cau, Tử Đằng, Hồ Điệp, Phượng Hoàng, Mộc Lan, Phụng Vũ, Minh Châu và Đồi Xanh vào src/templates/<mẫu>/.
 
 Chạy từ thư mục gốc: python3 scripts/draw-covers.py
 `art.svg` là tranh đủ, `frame.svg` là phần phủ lên ảnh cưới (Song Hỷ, Vườn Sớm và Đêm Paris cũng có). Ảnh luôn tràn hết bề ngang
@@ -14,6 +14,7 @@ import magnolia_scenes as mg
 import orchid_scenes as orc
 import plume_scenes as pv
 import shell_scenes as sh
+import golf_scenes as gf
 import phoenix_scenes as ph
 import swan_scenes as sw
 import wisteria_scenes as wi
@@ -233,3 +234,10 @@ rest = f'<defs><linearGradient id="rest" x2="0" y2="1">{sh.stops(((0, sh.PEARL, 
 save("minh-chau/frame", 390, 700, [f"<defs>{sh.DEFS}</defs>", sh.shell(195, 1100, 680, 23.2, 11, side=.96), rest, sh.pearl(195, 426, 21)])
 save("minh-chau/valve", 390, 400, [f"<defs>{sh.DEFS}</defs>", rect(0, 0, 390, 400, "#F4ECE8"), sh.shell(195, 404, 620, 90, 17, gold=0, side=1)])
 save("minh-chau/fan", 390, 300, [sh.shell(195, 420, 560, 90, 19, gold=0, side=1)])
+
+# Đồi Xanh: sân golf pastel. Có ảnh cưới thì sườn đồi cỏ sọc là mép dưới của ảnh, cờ hồng đứng sát mép phải.
+save("doi-xanh/art", 390, 700, [f"<defs>{gf.DEFS}</defs>", gf.course(390, 214), gf.near(318, 500), gf.flag(262, 352, 250, 1.1), gf.ball(206, 378, 9), gf.brim(470, 700)])
+save("doi-xanh/frame", 390, 700, [f"<defs>{gf.DEFS}</defs>", gf.near(396, 500), gf.flag(330, 416, 150, .56), gf.ball(290, 430, 6.5), gf.brim(474, 700)])
+save("doi-xanh/hill", 390, 420, [f"<defs>{gf.DEFS}</defs>", gf.near(14, 420)])
+save("doi-xanh/pin", 130, 270, [f"<defs>{gf.DEFS}</defs>", gf.flag(20, 256, 240, 1.1)])
+save("doi-xanh/ball", 120, 120, [f"<defs>{gf.DEFS}</defs>", gf.ball(60, 60, 58, False)])

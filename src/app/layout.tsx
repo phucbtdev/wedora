@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Allura, Be_Vietnam_Pro, Charm, Cormorant_Garamond, Cormorant_Upright, Dancing_Script, Great_Vibes, Josefin_Sans, Libre_Bodoni, Lora, Noto_Serif_Display, Pinyon_Script, Playfair_Display, Playfair_Display_SC, Prata, Spectral, Style_Script, Yeseva_One, Viaoda_Libre } from "next/font/google";
+import { Allura, Be_Vietnam_Pro, Charm, Cormorant_Garamond, Cormorant_Upright, Dancing_Script, Fraunces, Great_Vibes, Josefin_Sans, Libre_Bodoni, Lora, Noto_Serif_Display, Pinyon_Script, Playfair_Display, Playfair_Display_SC, Prata, Spectral, Style_Script, Yeseva_One, Viaoda_Libre } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -19,6 +19,7 @@ const allura = Allura({ subsets: ["latin", "vietnamese"], weight: "400", variabl
 const bodoni = Libre_Bodoni({ subsets: ["latin", "vietnamese"], weight: "400", style: "italic", variable: "--font-libre-bodoni", preload: false });
 const playfairSc = Playfair_Display_SC({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-playfair-display-sc", preload: false });
 const spectral = Spectral({ subsets: ["latin", "vietnamese"], weight: "300", variable: "--font-spectral-light", preload: false });
+const fraunces = Fraunces({ subsets: ["latin", "vietnamese"], weight: "300", variable: "--font-fraunces-light", preload: false });
 const viaoda = Viaoda_Libre({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-viaoda-libre", preload: false });
 const serifDisplay = Noto_Serif_Display({ subsets: ["latin", "vietnamese"], weight: "400", variable: "--font-noto-serif-display", preload: false });
 const charm = Charm({ subsets: ["latin", "vietnamese"], weight: "700", variable: "--font-charm-brush", preload: false });
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${pinyon.variable} ${upright.variable} ${allura.variable} ${viaoda.variable} ${serifDisplay.variable} ${charm.variable} ${bodoni.variable} ${playfairSc.variable} ${spectral.variable}`}>
+    <html lang="vi" className={`${beVietnam.variable} ${yeseva.variable} ${cormorant.variable} ${lora.variable} ${dancing.variable} ${playfair.variable} ${greatVibes.variable} ${josefin.variable} ${prata.variable} ${styleScript.variable} ${pinyon.variable} ${upright.variable} ${allura.variable} ${viaoda.variable} ${serifDisplay.variable} ${charm.variable} ${bodoni.variable} ${playfairSc.variable} ${spectral.variable} ${fraunces.variable}`}>
       <body>{children}</body>
     </html>
   );

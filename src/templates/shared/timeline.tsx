@@ -27,7 +27,7 @@ type StoryProps = Look & { items: StoryItem[]; /** Dải nền đang đứng: `a
 
 /** Chuyện tình yêu theo từng mốc. Mỗi mẫu chọn một cách bày trong `theme.timeline.layout`. */
 export function StoryTimeline(props: StoryProps) {
-  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl };
+  const layouts = { line: CardsOnLine, center: CenteredLine, path: WindingPath, cards: TiltedCards, index: NumberedList, medallions: Medallions, stairs: Staircase, pearls: PearlStrands, ribbon: SatinRibbon, moons: MoonPhases, chapters: Chapters, tags: HangingTags, folds: FoldedPaper, stem: FlowerStem, braid: SilkBraid, rings: GoldRings, plumes: GoldPlumes, growth: GrowingPearl, shots: GolfShots };
   const Layout = layouts[props.theme.timeline.layout];
   return <Layout {...props} />;
 }
@@ -377,6 +377,32 @@ function GrowingPearl({ items, theme, Marker, onAlt, edit }: StoryProps) {
             <span aria-hidden="true" className={`absolute left-9 border-l ${i === 0 ? "top-1/2" : "top-0"} ${i === items.length - 1 ? "bottom-1/2" : "bottom-0"} ${theme.timeline.line}`} />
             <span aria-hidden="true" className="relative mx-auto block [&>svg]:size-full" style={{ width: size, height: size }}><Marker /></span>
             <div className="reveal"><Milestone item={s} theme={theme} accent={onAlt ? theme.altAccent : theme.accent} edit={edit} /></div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Mỗi mốc là một lá cờ, hai bên so le; cú đánh vẽ một vòng cung từ cờ này sang cờ kế tiếp. */
+function GolfShots({ items, theme, Marker, onAlt, edit }: StoryProps) {
+  const accent = onAlt ? theme.altAccent : theme.accent;
+  return (
+    <ol className="wrap-break-word">
+      {items.map((s, i) => {
+        const left = i % 2 === 0;
+        return (
+          <li key={s.id}>
+            {i > 0 && (
+              <div aria-hidden="true" className={`relative mx-8 my-2 h-16 ${left ? "-scale-x-100" : ""}`}>
+                <svg className={`absolute inset-0 size-full ${accent}`} viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 58C22 -14 74 -12 97 50" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+                <span className={`absolute right-0 -bottom-0.5 size-3.5 rounded-full border-2 bg-white ${theme.timeline.line}`} />
+              </div>
+            )}
+            <div className={`flex items-start gap-3 ${left ? "" : "flex-row-reverse text-right"}`}>
+              <span aria-hidden="true" className="size-16 shrink-0 [&>svg]:size-full"><Marker /></span>
+              <div className="reveal min-w-0 flex-1"><Milestone item={s} theme={theme} accent={accent} edit={edit} /></div>
+            </div>
           </li>
         );
       })}

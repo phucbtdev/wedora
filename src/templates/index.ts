@@ -39,6 +39,11 @@ import { MinhChauMarker } from "./minh-chau/marker";
 import { MinhChauOrnament } from "./minh-chau/ornament";
 import { MinhChauOpening } from "./minh-chau/opening";
 import { minhChauTheme } from "./minh-chau/theme";
+import { DoiXanhCover } from "./doi-xanh/cover";
+import { DoiXanhMarker } from "./doi-xanh/marker";
+import { DoiXanhOrnament } from "./doi-xanh/ornament";
+import { DoiXanhOpening } from "./doi-xanh/opening";
+import { doiXanhTheme } from "./doi-xanh/theme";
 import { PhungVuCover } from "./phung-vu/cover";
 import { PhungVuMarker } from "./phung-vu/marker";
 import { PhungVuOrnament } from "./phung-vu/ornament";
@@ -404,7 +409,23 @@ const minhChau: InvitationTemplate = {
   share: { background: "#EFE4E0", names: "#33292A", text: "#7C4432" },
 };
 
-export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau];
+const doiXanh: InvitationTemplate = {
+  id: "doi-xanh",
+  name: "Đồi Xanh",
+  description: "Sân golf pastel trong nắng sớm, cờ hồng phấn trên đồi cỏ sọc. Thanh lịch, thoáng và sang.",
+  style: "elegant",
+  free: false,
+  Cover: DoiXanhCover,
+  Marker: DoiXanhMarker,
+  Ornament: DoiXanhOrnament,
+  OpeningArt: DoiXanhOpening,
+  theme: doiXanhTheme,
+  music: "nang-som",
+  effect: { kind: "clovers", colors: ["#9DC29C", "#B9D3B6", "#F0BBB0"] },
+  share: { background: "#DCEADB", names: "#26402F", text: "#7E3A30" },
+};
+
+export const templates = [songHy, ruouVang, vuonSom, songBien, giayTrang, cungDien, demParis, ngocTrai, camTuCau, anhDao, thienNga, trauCau, tuDang, hoDiep, phuongHoang, mocLan, phungVu, minhChau, doiXanh];
 
 /** Mẫu không còn tồn tại thì dùng mẫu miễn phí, để thiệp đã lưu vẫn mở được. */
 export const findTemplate = (id: string) => templates.find((t) => t.id === id) ?? songHy;
