@@ -113,6 +113,30 @@ test("nhập tài khoản nhận tiền: khách có mã QR, quản trị đượ
 
     await buyer.reload();
     await expect(buyer.getByRole("img", { name: "Mã QR chuyển 179.000đ cho TAI KHOAN THU" })).toBeVisible();
+
+    // Máy thường tải ảnh về; iPhone mở bảng chia sẻ với tệp ảnh để lưu vào ứng dụng Ảnh, vì link tải sẽ rơi vào Tệp.
+    await expect(buyer.getByRole("link", { name: "Lưu ảnh QR" })).toHaveAttribute("download", /^WEDORA.+\.png$/);
+    for (const [error, canShare] of [["", true], ["AbortError", true], ["NotAllowedError", true], ["", false]] as const) {
+      const phone = await browser.newContext({ baseURL, storageState: await customer.storageState(), viewport: { width: 360, height: 740 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+      await phone.addInitScript(([name, allowed]) => {
+        const w = window as unknown as { shared: unknown[] };
+        w.shared = [];
+        navigator.canShare = () => Boolean(allowed);
+        navigator.share = async (data) => {
+          const file = data!.files![0]!;
+          w.shared.push([Object.keys(data!), file.name, file.type, [...new Uint8Array(await file.arrayBuffer()).slice(1, 4)]]);
+          if (name) throw new DOMException("", String(name));
+        };
+      }, [error, canShare]);
+      const iphone = await phone.newPage();
+      await iphone.goto("/nang-cap");
+      await expect(iphone.getByText("rồi chọn Lưu hình ảnh")).toBeVisible();
+      await iphone.getByRole("button", { name: "Lưu ảnh QR" }).click();
+      await expect(iphone.getByRole("alert").filter({ hasText: "Lưu vào Ảnh" })).toHaveCount(error === "NotAllowedError" || !canShare ? 1 : 0);
+      await expect.poll(() => iphone.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual(canShare ? [[["files"], expect.stringMatching(/^WEDORA.+\.png$/), "image/png", [80, 78, 71]]] : []);
+      expect(await iphone.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await phone.close();
+    }
     await buyer.getByRole("button", { name: "Sao chép số tiền" }).click();
     expect(await buyer.evaluate(() => navigator.clipboard.readText())).toBe("179000");
     await expect(buyer.getByText("0000111222")).toBeVisible();

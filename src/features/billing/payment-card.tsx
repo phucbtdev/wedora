@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Copy, Download, LoaderCircle, MessageCircle } from "lucide-react";
+import { Check, Clock, Copy, LoaderCircle, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/plans";
 import { site, zaloLink } from "@/lib/site";
 import type { Payment } from "./actions";
 import type { Order } from "./repository";
+import { SaveQr } from "./save-qr";
 
 const ZaloButton = ({ children, primary }: { children: string; primary?: boolean }) => zaloLink && <Button asChild size="lg" variant={primary ? "default" : "outline"} className="w-full"><a href={zaloLink} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" className="size-5" />{children}</a></Button>;
 
@@ -40,7 +41,7 @@ export function PaymentCard({ name, order, auto, payment, pending, onReported, o
             <p className="mt-1 text-muted-foreground">Mở ứng dụng ngân hàng và quét mã. Nếu đang xem trên điện thoại, hãy lưu ảnh rồi chọn quét từ thư viện ảnh.</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- ảnh PNG do máy chủ vẽ sẵn, nằm trong câu trả lời */}
             <img src={payment.qr} alt={`Mã QR chuyển ${formatMoney(order.amount)} cho ${payment.holder}`} width={260} height={260} className="mx-auto mt-3" />
-            <Button asChild variant="outline" className="mx-auto mt-1 flex w-fit"><a href={payment.qr} download={`${order.code}.png`}><Download aria-hidden="true" className="size-5" />Lưu ảnh QR</a></Button>
+            <SaveQr qr={payment.qr} code={order.code} />
             <dl className="mt-4">
               <CopyLine label="Nội dung chuyển khoản" value={order.code} />
               <CopyLine label="Số tiền" value={formatMoney(order.amount)} copied={String(order.amount)} />
