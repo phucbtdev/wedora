@@ -46,7 +46,7 @@ export function CoupleWall({ total, page, pages, couples }: Awaited<ReturnType<t
           {couples.map((c, i) => <CoupleCard key={c.slug} couple={c} index={i} />)}
         </ul>
       )}
-      <div className="mt-16 empty:hidden"><Pagination page={page} pages={pages} href={(n) => (n === 1 ? "/cap-doi" : `/cap-doi?trang=${n}`)} label="Các trang cặp đôi" /></div>
+      <div className="mt-16 empty:hidden"><Pagination page={page} pages={pages} href={(n) => (n === 1 ? "/cap-doi" : `/cap-doi/${n}`)} label="Các trang cặp đôi" /></div>
     </div>
   );
 }

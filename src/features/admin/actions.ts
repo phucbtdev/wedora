@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { z } from "zod";
+import { refreshCouples } from "@/features/couples/refresh";
 import { CATALOG_TAG } from "@/lib/supabase/catalog";
 import { accountFiltersSchema, changeSchema } from "./account-filters";
 import { applyChange, findAccounts } from "./accounts-repository";
@@ -21,7 +22,14 @@ export async function getWedding(input: unknown) {
 }
 
 /** Trả về thiệp sau khi đổi, hoặc null khi không có quyền hay thiệp không còn. */
-export const moderateWedding = async (input: unknown) => ((await currentAdmin()) ? moderate(moderationSchema.parse(input)) : null);
+export async function moderateWedding(input: unknown) {
+  if (!(await currentAdmin())) return null;
+  try {
+    return await moderate(moderationSchema.parse(input));
+  } finally {
+    refreshCouples();
+  }
+}
 
 export async function listAccounts(input: unknown) {
   const admin = await currentAdmin();
@@ -32,7 +40,12 @@ export async function changeAccount(input: unknown) {
   const admin = await currentAdmin();
   if (!admin) return null;
   const { id, change } = changeSchema.parse(input);
-  return applyChange(id, change, admin.id);
+  try {
+    return await applyChange(id, change, admin.id);
+  } finally {
+    // Xoá tài khoản là thiệp của họ mất theo.
+    if (change === "delete") refreshCouples();
+  }
 }
 
 export const listTemplates = async () => ((await currentAdmin()) ? await readTemplates() : null);

@@ -31,7 +31,7 @@ export function Hero({ templates }: { templates: CatalogItem[] }) {
         {fanOf(templates).map(({ template, className }) => (
           <li key={template.id} className={`relative shrink-0 ${className}`}>
             <Link href={`/mau-thiep/${template.id}`} aria-label={`Xem thử mẫu ${template.name}`} className="block overflow-hidden rounded-3xl shadow-[0_2px_6px_rgb(35_26_31/0.10),0_24px_48px_-16px_rgb(35_26_31/0.40)] transition-transform duration-200 motion-safe:hover:-translate-y-2">
-              <LiveCover templateId={template.id} />
+              <LiveCover templateId={template.id} sizes="(min-width: 1024px) 310px, 270px" eager />
               <LinkLoader />
             </Link>
           </li>

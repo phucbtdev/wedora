@@ -11,10 +11,11 @@ import { useAccount } from "@/features/publish/account-store";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { coverNames } from "@/lib/wedding-view";
 import { templates } from "@/templates";
+import coverImages from "@/templates/cover-images.json";
 import { CoverScale } from "@/templates/cover-scale";
 
 type Names = { groom: string; bride: string };
-const NamesContext = createContext<{ names: Names; setNames: (n: Names) => void } | null>(null);
+const NamesContext = createContext<{ names: Names; setNames: (n: Names) => void; /** Đã chạm vào ô tên: dựng sẵn bìa thật bên dưới ảnh, để gõ là thấy ngay */ editing: boolean; startEditing: () => void } | null>(null);
 
 function useNames() {
   const value = useContext(NamesContext);
@@ -24,14 +25,15 @@ function useNames() {
 
 export function CoupleNamesProvider({ children }: { children: ReactNode }) {
   const [names, setNames] = useState<Names>({ groom: sampleWedding.groom.displayName, bride: sampleWedding.bride.displayName });
-  const value = useMemo(() => ({ names, setNames }), [names]);
+  const [editing, setEditing] = useState(false);
+  const value = useMemo(() => ({ names, setNames, editing, startEditing: () => setEditing(true) }), [names, editing]);
   return <NamesContext value={value}>{children}</NamesContext>;
 }
 
 export function CoupleNameInputs() {
-  const { names, setNames } = useNames();
+  const { names, setNames, startEditing } = useNames();
   return (
-    <div className="grid max-w-[460px] grid-cols-2 gap-3">
+    <div className="grid max-w-[460px] grid-cols-2 gap-3" onFocus={startEditing}>
       <div className="flex min-w-0 flex-col gap-1.5">
         <Label htmlFor="groom">Chú rể</Label>
         <Input id="groom" maxLength={30} autoComplete="off" value={names.groom} onChange={(e) => setNames({ ...names, groom: e.target.value })} />
@@ -54,16 +56,27 @@ export function useSampleContent() {
   };
 }
 
-/** Bìa của một mẫu. Không truyền `width` thì lấy theo biến CSS `--cover-w` của khung chứa. */
-export function LiveCover({ templateId, width }: { templateId: string; width?: number }) {
+const images: Record<string, string> = coverImages;
+
+/**
+ * Bìa của một mẫu, rộng theo biến CSS `--cover-w` của khung chứa. Lúc đầu là ảnh chụp sẵn (`scripts/capture-covers.mjs`),
+ * để trang không phải tải phông của mọi mẫu; người dùng chạm vào ô tên thì mới dựng bìa thật, mang tên họ nhập.
+ */
+export function LiveCover({ templateId, sizes, eager = false }: { templateId: string; /** Bề rộng thật, để trình duyệt chọn cỡ ảnh */ sizes: string; eager?: boolean }) {
+  const { editing } = useNames();
   const content = useSampleContent();
   const template = templates.find((t) => t.id === templateId);
   if (!template) return null;
+  const version = images[templateId];
+  const asSample = content.groom.displayName === sampleWedding.groom.displayName && content.bride.displayName === sampleWedding.bride.displayName;
+  const still = version && asSample;
+  const src = (width: number) => `/bia-mau/${templateId}-${width}.webp?v=${version}`;
   return (
-    <div role="img" aria-label={`Mẫu ${template.name} với tên ${coverNames(content).join(" và ")}`}>
-      <CoverScale width={width}>
-        <template.Cover content={content} />
-      </CoverScale>
+    <div role="img" aria-label={`Mẫu ${template.name} với tên ${coverNames(content).join(" và ")}`} className="relative">
+      {/* Ngoài màn hình thì chưa vẽ, nên phông của mẫu đó cũng chưa tải. */}
+      {(editing || !still) && <CoverScale className="[content-visibility:auto]"><template.Cover content={content} /></CoverScale>}
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh đã có sẵn hai cỡ, không cần máy chủ thu nhỏ */}
+      {still && <img src={src(720)} srcSet={`${src(360)} 360w, ${src(720)} 720w`} sizes={sizes} alt="" width={390} height={700} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} className={`block aspect-[390/700] w-[calc(var(--cover-w)*1px)] max-w-none ${editing ? "absolute top-0 left-0" : ""}`} />}
     </div>
   );
 }

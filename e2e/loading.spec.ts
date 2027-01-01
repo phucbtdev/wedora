@@ -59,5 +59,5 @@ test("chuyển trang khi phần của trang chưa tải xong: logo hiện ngay t
 });
 
 test("trang có sẵn nội dung thì HTML không mở đầu bằng khung chờ", async ({ request }) => {
-  for (const path of ["/", "/mau-thiep/song-hy", "/tao-thiep"]) expect(await (await request.get(path)).text(), path).not.toContain('id="S:0"');
+  for (const path of ["/", "/mau-thiep", "/mau-thiep/song-hy", "/tao-thiep"]) expect(await (await request.get(path)).text(), path).not.toContain('id="S:0"');
 });

@@ -185,7 +185,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 - Ô sửa trên thiệp không được ghi đè chữ khi con trỏ đang ở trong ô, để bộ gõ tiếng Việt không mất dấu.
 - Hành động xoá: cho hoàn tác nếu được; nếu không thì hỏi xác nhận và nói rõ mất gì.
 - Mỗi màn hình có dữ liệu phải thiết kế đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống phải chỉ ra việc nên làm tiếp.
-- Chờ quá nửa giây thì hiện logo chờ (`logo-loader.tsx`), nhanh hơn thì không hiện để khỏi nháy. Trang của khu quản lý có `loading.tsx`. Trang chủ, trang xem thử, trình sửa và `[slug]` thì không, vì nội dung sẽ hiện trễ hơn và link không có thiệp sẽ không còn trả về mã 404; `Link` tới những trang đó dùng `LinkLoader`.
+- Chờ quá nửa giây thì hiện logo chờ (`logo-loader.tsx`), nhanh hơn thì không hiện để khỏi nháy. Trang của khu quản lý có `loading.tsx`. Trang chủ, kho mẫu, trang xem thử, trình sửa và `[slug]` thì không, vì nội dung sẽ hiện trễ hơn và link không có thiệp sẽ không còn trả về mã 404; `Link` tới những trang đó dùng `LinkLoader`.
 
 ### Câu chữ
 
@@ -231,6 +231,8 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 - JavaScript riêng của trang thiệp dưới **50 KB** sau nén, không tính React và Next.js.
 - Ảnh nén ngay trên máy người dùng, tạo sẵn các cỡ 480, 960 và 1600px. Ảnh dưới màn hình đầu tải sau. Luôn khai báo kích thước để trang không giật.
 - Trang chủ, kho mẫu và mẫu thiệp lấy hàm từ `lib/wedding-view`, không từ `lib/wedding`, để không tải Zod về trình duyệt.
+- Trang chủ và kho mẫu hiện **ảnh chụp sẵn** của bìa (`public/bia-mau`), chỉ dựng bìa thật khi người dùng chạm vào ô tên. Thêm mẫu hay sửa bìa thì chạy `npm run covers` rồi build lại; `tests/cover-images.test.ts` báo lỗi nếu quên.
+- Trang giống nhau với mọi người thì để lưu sẵn: không đọc `searchParams`, cookie hay header ở máy chủ. Trang Các cặp đôi cũng lưu sẵn, nên mọi thao tác có thể đưa một thiệp lên, gỡ xuống hay đổi bìa **phải** gọi `refreshCouples`, nếu không người lạ vẫn thấy thiệp đã gỡ. Nội dung theo ngày (như số ngày còn lại) tính ở trình duyệt.
 - Phần nặng chỉ dùng sau khi bấm (như hộp xuất bản) thì tải lúc bấm, có trạng thái chờ và báo lỗi khi mất mạng.
 - Tối đa hai họ phông mỗi mẫu, tự lưu trên hệ thống của mình.
 - Link chia sẻ trả về trực tiếp mã 200, không chuyển hướng; có đủ `og:title`, `og:description`, `og:image`. Địa chỉ `og:image` đổi theo mỗi lần cập nhật thiệp, vì Zalo và Messenger nhớ ảnh theo địa chỉ.

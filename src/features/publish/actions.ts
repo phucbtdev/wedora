@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { readBilling } from "@/features/billing/repository";
+import { refreshCouples } from "@/features/couples/refresh";
 import { overPlan, type PlanId, type Plans } from "@/lib/plans";
 import { returnPath, signInHref } from "@/lib/sign-in";
 import { slugSchema, suggestSlug } from "@/lib/slug";
@@ -141,6 +142,7 @@ export async function publish(input: unknown): Promise<PublishResult> {
       return { ok: false, message: "Không tìm thấy đám cưới. Hãy tải lại trang rồi thử lại." };
   }
 
+  if (wedding.listed_at) refreshCouples();
   // Thiệp đã lên mạng rồi; dọn ảnh cũ không thành thì lần xuất bản sau dọn tiếp.
   await deletePhotos(wedding.id, [...stored].filter((k) => !used.has(k))).catch((e: unknown) => console.error("Không dọn được ảnh cũ", e));
   return { ok: true, weddingId: wedding.id, revision: result.revision, slug };
@@ -158,6 +160,7 @@ export async function changeVisibility(weddingId: unknown, visible: unknown): Pr
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   const changed = await setVisible(user.id, z.uuid().parse(weddingId), z.boolean().parse(visible));
+  refreshCouples();
   return changed ? { ok: true } : { ok: false, message: NOT_FOUND };
 }
 
@@ -165,13 +168,19 @@ export async function changeListing(weddingId: unknown, listed: unknown): Promis
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   const changed = await setListed(user.id, z.uuid().parse(weddingId), z.boolean().parse(listed));
+  refreshCouples();
   return changed ? { ok: true } : { ok: false, message: NOT_FOUND };
 }
 
 export async function deleteWedding(weddingId: unknown): Promise<Failure | { ok: true }> {
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
-  return (await removeWedding(user.id, z.uuid().parse(weddingId))) ? { ok: true } : { ok: false, message: NOT_FOUND };
+  try {
+    return (await removeWedding(user.id, z.uuid().parse(weddingId))) ? { ok: true } : { ok: false, message: NOT_FOUND };
+  } finally {
+    // Hỏng giữa chừng thì thiệp cũng đã được ẩn rồi.
+    refreshCouples();
+  }
 }
 
 /** Người dùng tự xoá tài khoản của mình. Lấy mã từ phiên đăng nhập, không nhận từ trình duyệt. */
@@ -180,7 +189,11 @@ export async function deleteAccount(): Promise<Failure | { ok: true }> {
   if (!user) return { ok: false, message: SIGNED_OUT };
   // Để lúc nào cũng còn ít nhất một quản trị vào được.
   if (isAdmin(user)) return { ok: false, message: "Tài khoản này đang có quyền quản trị. Hãy nhờ quản trị khác bỏ quyền trước rồi xoá." };
-  await removeAccount(user.id);
+  try {
+    await removeAccount(user.id);
+  } finally {
+    refreshCouples();
+  }
   await signOut();
   return { ok: true };
 }
