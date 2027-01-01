@@ -11,11 +11,12 @@ const key = `khoa-thu-${randomUUID()}`;
 const code = () => `WEDORA${randomUUID().replace(/[^a-z0-9]/g, "").slice(0, 6).toUpperCase()}`;
 const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-async function send(body: Record<string, unknown>, { signWith = key }: { signWith?: string } = {}) {
-  const data = JSON.stringify({ gateway: "Vietcombank", transactionDate: "2027-01-02 10:00:00", accountNumber: "0000111222", code: null, subAccount: null, accumulated: 0, referenceCode: "FT1", description: "", transferType: "in", ...body });
+async function send(body: Record<string, unknown>, { signWith = key, form = false }: { signWith?: string; form?: boolean } = {}) {
+  const fields = { gateway: "Vietcombank", transactionDate: "2027-01-02 10:00:00", accountNumber: "0000111222", code: null, subAccount: null, accumulated: 0, referenceCode: "FT1", description: "", transferType: "in", ...body };
+  const data = form ? new URLSearchParams(Object.entries(fields).map(([k, v]) => [k, String(v ?? "")])).toString() : JSON.stringify(fields);
   const at = String(Math.floor(Date.now() / 1000));
   const api = await newRequest.newContext({ baseURL: "http://localhost:3100" });
-  const answer = await api.post("/api/sepay", { data: Buffer.from(data), headers: { "content-type": "application/json", "x-sepay-timestamp": at, "x-sepay-signature": `sha256=${createHmac("sha256", signWith).update(`${at}.${data}`).digest("hex")}` } });
+  const answer = await api.post("/api/sepay", { data: Buffer.from(data), headers: { "content-type": form ? "application/x-www-form-urlencoded" : "application/json", "x-sepay-timestamp": at, "x-sepay-signature": `sha256=${createHmac("sha256", signWith).update(`${at}.${data}`).digest("hex")}` } });
   return answer.status();
 }
 const newId = () => Math.floor(Math.random() * 1e12);
@@ -120,6 +121,11 @@ test("sai chữ ký thì không mở gói; gửi lại nhiều lần cùng lúc 
   expect([await results(wrong), await changed.state()]).toEqual([["closed"], ["pending", "full"]]);
   // Nội dung lạ không làm hỏng webhook.
   expect(await send({ id: null, transferAmount: 1 })).toBe(400);
+  // Tin SePay gửi thử, và webhook chọn kiểu gửi dạng form.
+  expect(await send({ id: 0, transferAmount: 10_000, content: "gui thu" })).toBe(200);
+  const viaForm = await makeOrder(47_000);
+  expect(await send({ id: newId(), transferAmount: 47_000, content: viaForm.code }, { form: true })).toBe(200);
+  expect(await viaForm.state()).toEqual(["paid", "full"]);
 
   await signIn(context, await createUser({}, true));
   await page.goto("/quan-tri");
