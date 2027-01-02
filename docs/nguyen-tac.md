@@ -232,6 +232,8 @@ Mỗi mẫu phải qua danh sách này trước khi phát hành:
 - Ảnh nén ngay trên máy người dùng, tạo sẵn các cỡ 480, 960 và 1600px. Ảnh dưới màn hình đầu tải sau. Luôn khai báo kích thước để trang không giật.
 - Trang chủ, kho mẫu và mẫu thiệp lấy hàm từ `lib/wedding-view`, không từ `lib/wedding`, để không tải Zod về trình duyệt.
 - Trang chủ và kho mẫu hiện **ảnh chụp sẵn** của bìa (`public/bia-mau`), chỉ dựng bìa thật khi người dùng chạm vào ô tên. Thêm mẫu hay sửa bìa thì chạy `npm run covers` rồi build lại; `tests/cover-images.test.ts` báo lỗi nếu quên.
+- Mỗi tranh SVG của mẫu dưới **35 KB** sau nén (`tests/art-size.test.ts`). Vẽ lại tranh bằng `scripts/draw-covers.py` thì chạy `npm run art` để nén.
+- Lúc mở thiệp và cuộn, máy chỉ được dịch chuyển hình đã vẽ sẵn, không vẽ lại. Lớp chuyển động là một thẻ HTML riêng, không phải phần tử con trong SVG; lớp mở bằng lỗ khoét thì để tranh trong một thẻ con (`templates/opening.css`).
 - Trang giống nhau với mọi người thì để lưu sẵn: không đọc `searchParams`, cookie hay header ở máy chủ. Trang Các cặp đôi cũng lưu sẵn, nên mọi thao tác có thể đưa một thiệp lên, gỡ xuống hay đổi bìa **phải** gọi `refreshCouples`, nếu không người lạ vẫn thấy thiệp đã gỡ. Nội dung theo ngày (như số ngày còn lại) tính ở trình duyệt.
 - Phần nặng chỉ dùng sau khi bấm (như hộp xuất bản) thì tải lúc bấm, có trạng thái chờ và báo lỗi khi mất mạng.
 - Tối đa hai họ phông mỗi mẫu, tự lưu trên hệ thống của mình.

@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "art": "for t in long-phung phung-vu phuong-hoang luc-bao; do npx --yes svgo@4 --config scripts/svgo.config.mjs -q -f src/templates/$t || exit 1; done",
     "covers": "node scripts/capture-covers.mjs"
   },
   "dependencies": {

@@ -18,6 +18,14 @@
   [data-opening]:not([data-state]) ~ * {
     visibility: hidden;
   }
+  /*
+   * Vẽ sẵn từng lớp trước khi khách bấm, để lúc mở chỉ còn dịch chuyển hình đã vẽ. Thiếu dòng này thì điện thoại vẽ lại tranh ở mỗi khung hình.
+   * Những lớp mở bằng lỗ khoét (`iris`, `sweep`, `facet`, `wipe`) thì phần ruột phải nằm trong một thẻ con, vì chính thẻ đó bị vẽ lại theo lỗ.
+   */
+  [data-opening] [class*="opening-"]:not(.opening-text, .opening-iris, .opening-sweep, .opening-facet, .opening-wipe),
+  [data-opening] :is(.opening-iris, .opening-sweep, .opening-facet, .opening-wipe) > * {
+    will-change: transform;
+  }
   /* Giấy vàng, cánh hoa chờ mở thiệp rồi mới rơi. */
   [data-opening]:not([data-state]) ~ * :is([data-cover-effect], [data-edge-effect]) * {
     animation-play-state: paused;
@@ -65,7 +73,7 @@
     .opening-spray-left { transform-origin: 0 100%; animation: opening-spray-left 1.1s cubic-bezier(0.6, 0, 0.7, 0.5) 0.15s both; }
     .opening-facet { animation: opening-facet 1.15s cubic-bezier(0.6, 0, 0.4, 1) 0.3s both; }
     .opening-gem { transform-origin: 50% 19vh; animation: opening-gem 1.3s cubic-bezier(0.6, 0, 0.5, 1) 0.1s both; }
-    .opening-tunnel { transform-box: view-box; transform-origin: 195px 222px; animation: opening-tunnel 0.95s cubic-bezier(0.6, 0, 0.8, 0.5) var(--wait, 0.1s) both; }
+    .opening-tunnel { transform-origin: 50% 26.3%; animation: opening-tunnel 0.95s cubic-bezier(0.6, 0, 0.8, 0.5) var(--wait, 0.1s) both; }
     .opening-part-left { animation: opening-part-left 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
     .opening-part-right { animation: opening-part-right 1.35s cubic-bezier(0.6, 0, 0.3, 1) 0.1s both; }
   }
