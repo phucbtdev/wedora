@@ -15,6 +15,7 @@ const photoPath = (weddingId: string, key: string, size: number) => `${weddingId
 
 const rowSchema = z.object({
   id: z.uuid(),
+  owner_id: z.uuid(),
   revision: z.int(),
   slug: z.string().nullable(),
   template_id: z.string().nullable(),
@@ -25,7 +26,7 @@ const rowSchema = z.object({
   plan: z.enum(planIds),
   hide_credit: z.boolean(),
 });
-const columns = "id, revision, slug, template_id, content, is_visible, listed_at, locked_reason, plan, hide_credit";
+const columns = "id, owner_id, revision, slug, template_id, content, is_visible, listed_at, locked_reason, plan, hide_credit";
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
@@ -56,7 +57,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   for (let from = 0; ; from += LIST_PAGE) {
     const { data, error } = await createAdminClient()
       .from("weddings")
-      .select("id, revision, slug, template_id, is_visible, listed_at, locked_reason, plan, hide_credit, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, photos:content->photos, rsvps(count)")
+      .select("id, owner_id, revision, slug, template_id, is_visible, listed_at, locked_reason, plan, hide_credit, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, photos:content->photos, rsvps(count)")
       .is("rsvps.deleted_at", null)
       .eq("owner_id", ownerId)
       .gt("revision", 0)
@@ -86,13 +87,13 @@ async function readNews(ownerId: string): Promise<Map<string, News>> {
 }
 
 /**
- * Đám cưới để ghi vào. Đúng mã của tài khoản thì dùng đám cưới đó. Không thì tạo mới; tài khoản thường
- * đã có một đám cưới sẽ nhận lại đám cưới cũ, và nơi gọi phải hỏi trước khi ghi đè.
+ * Đám cưới để ghi vào. Đúng mã của tài khoản thì dùng đám cưới đó. Không thì tạo mới; tài khoản đã đủ số thiệp
+ * của gói sẽ nhận lại thiệp mới nhất, và nơi gọi phải hỏi trước khi ghi đè. `limit` là null khi không giới hạn.
  */
-export async function openWedding(ownerId: string, weddingId: string | null, unlimited: boolean): Promise<StoredWedding> {
+export async function openWedding(ownerId: string, weddingId: string | null, limit: number | null): Promise<StoredWedding> {
   const owned = weddingId && (await findOwnedWedding(ownerId, weddingId));
   if (owned) return owned;
-  const { data, error } = await createAdminClient().rpc("open_wedding", { p_owner_id: ownerId, p_unlimited: unlimited });
+  const { data, error } = await createAdminClient().rpc("open_wedding", { p_owner_id: ownerId, p_limit: limit });
   if (error) throw new Error(`Tạo đám cưới: ${error.message}`);
   const wedding = await findOwnedWedding(ownerId, z.uuid().parse(data));
   if (!wedding) throw new Error("Không tạo được đám cưới");

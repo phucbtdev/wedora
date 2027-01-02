@@ -3,7 +3,7 @@ import { orderFiltersSchema, ordersHref, paymentAccountSchema } from "@/features
 import { planConflict, planSchema } from "@/features/admin/plan-schema";
 import { sectionOf, sections } from "@/features/admin/sections";
 import { banks } from "@/features/billing/banks";
-import { amountFor, defaultPlans, featuresOf, formatMoney, mergePlans, overPlan, planCeiling, planFor, planFromSlug, planHref, type Plan, type Plans } from "@/lib/plans";
+import { amountFor, defaultPlans, featuresOf, formatMoney, highestPlan, mergePlans, overPlan, planCeiling, planFor, planForMore, planFromSlug, planHref, type Plan, type Plans } from "@/lib/plans";
 import { MAX_PHOTOS } from "@/lib/wedding-view";
 
 vi.mock("server-only", () => ({}));
@@ -23,7 +23,7 @@ describe("gói", () => {
     expect([amountFor(plans, "free", "full"), amountFor(plans, "full", "assisted"), amountFor(plans, "free", "assisted")]).toEqual([null, null, 379_000]);
   });
   it("chỗ quản trị chưa sửa thì lấy mặc định, kể cả dòng lưu từ trước khi có đủ cột", () => {
-    const old = { plan_id: "full", price: 200_000, is_open: false, name: null, note: null, photos: null, guests: null, months: null, perks: null };
+    const old = { plan_id: "full", price: 200_000, is_open: false, name: null, note: null, weddings: null, photos: null, guests: null, months: null, perks: null };
     expect(mergePlans([old])).toEqual(change("full", { price: 200_000, open: false }));
     expect(mergePlans([{ ...old, name: "Vẹn toàn", photos: 30, perks: ["Quà"] }]).full).toMatchObject({ name: "Vẹn toàn", photos: 30, guests: 1000, perks: ["Quà"] });
   });
@@ -37,10 +37,16 @@ describe("gói", () => {
     expect([planFor(plans, "free", { ...usage, photos: 15 }), planFor(plans, "free", { ...usage, photos: 30 }), planFor(plans, "assisted", { ...usage, photos: 60 })]).toEqual(["full", "assisted", null]);
   });
   it("quyền lợi đi theo giới hạn thật; ngừng bán Trọn vẹn thì Làm hộ tự liệt kê đủ", () => {
-    expect(featuresOf(change("full", { photos: 30, perks: ["Quà"] }), "full")).toEqual(["Tất cả các mẫu", "30 ảnh cưới", "1.000 khách có link riêng", "Tắt được dòng Tạo bằng Wedora", "Lưu thiệp 24 tháng sau ngày cưới", "Quà"]);
+    expect(featuresOf(change("full", { photos: 30, perks: ["Quà"] }), "full")).toEqual(["Tất cả các mẫu", "Tạo 2 thiệp", "30 ảnh cưới", "1.000 khách có link riêng", "Tắt được dòng Tạo bằng Wedora", "Lưu thiệp 24 tháng sau ngày cưới", "Quà"]);
     expect(featuresOf(defaultPlans, "free", ["Song Hỷ"])[0]).toBe("Mẫu Song Hỷ");
-    expect(featuresOf(change("full", { photos: 30, name: "Đủ" }), "assisted").slice(0, 2)).toEqual(["Mọi thứ của gói Đủ", "50 ảnh cưới"]);
+    expect(featuresOf(change("full", { photos: 30, name: "Đủ" }), "assisted").slice(0, 3)).toEqual(["Mọi thứ của gói Đủ", "Tạo 5 thiệp", "50 ảnh cưới"]);
     expect(featuresOf(change("full", { open: false }), "assisted")[0]).toBe("Tất cả các mẫu");
+  });
+  it("số thiệp mặc định là 1, 2, 5; mời lên gói rẻ nhất có nhiều thiệp hơn", () => {
+    expect([defaultPlans.free, defaultPlans.full, defaultPlans.assisted].map((p) => p.weddings)).toEqual([1, 2, 5]);
+    expect([planForMore(defaultPlans, "free"), planForMore(defaultPlans, "full"), planForMore(defaultPlans, "assisted")]).toEqual(["full", "assisted", null]);
+    expect(planForMore(change("full", { weddings: 1 }), "free")).toBe("assisted");
+    expect([highestPlan([]), highestPlan(["free", "assisted", "full"])]).toEqual(["free", "assisted"]);
   });
   it("trình sửa nhận đúng mức ảnh cao nhất quản trị đặt được", () => expect(planCeiling.photos).toBe(MAX_PHOTOS));
   it("đọc gói từ URL", () => {
@@ -65,11 +71,12 @@ describe("mã VietQR", () => {
 describe("quản trị gói", () => {
   it("bỏ dòng quyền lợi trống; gói miễn phí luôn 0đ và luôn mở", () => {
     expect(planSchema.parse({ ...defaultPlans.free, name: " Cơ bản ", price: 5000, open: false, perks: ["", " A ", " "] })).toEqual({ ...defaultPlans.free, name: "Cơ bản", perks: ["A"] });
-    for (const bad of [{ photos: 51 }, { photos: 0 }, { guests: 1001 }, { price: 0 }, { name: " " }, { perks: ["x".repeat(61)] }, { perks: Array(9).fill("a") }]) expect(planSchema.safeParse({ ...defaultPlans.full, ...bad }).success, JSON.stringify(bad)).toBe(false);
+    for (const bad of [{ weddings: 0 }, { weddings: 21 }, { weddings: 1.5 }, { photos: 51 }, { photos: 0 }, { guests: 1001 }, { price: 0 }, { name: " " }, { perks: ["x".repeat(61)] }, { perks: Array(9).fill("a") }]) expect(planSchema.safeParse({ ...defaultPlans.full, ...bad }).success, JSON.stringify(bad)).toBe(false);
   });
   it("gói cao phải đắt hơn, không kém gói thấp và không trùng tên", () => {
     expect(planConflict(defaultPlans)).toBe("");
     expect(planConflict(change("full", { price: 379_000 }))).toContain("phải cao hơn");
+    expect(planConflict(change("full", { weddings: 6 }))).toContain("không được thấp hơn");
     expect(planConflict(change("full", { photos: 5 }))).toContain("không được thấp hơn");
     expect(planConflict(change("full", { name: "làm HỘ" }))).toContain("trùng tên");
   });

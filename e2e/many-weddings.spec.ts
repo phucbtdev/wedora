@@ -81,17 +81,17 @@ test("quản trị tạo nhiều thiệp; chuyển qua lại không mất phần
   await expect(page.getByText("Khách 2")).toHaveCount(0);
 });
 
-test("tài khoản thường vẫn chỉ có một thiệp, kể cả khi gọi cùng lúc", async ({ page, context }) => {
+test("gói một thiệp thì chỉ có một thiệp, kể cả khi gọi cùng lúc", async ({ page, context }) => {
   const user = await createUser();
   const db = createClient(url, secret);
-  const open = async (p_unlimited: boolean) => (await db.rpc("open_wedding", { p_owner_id: user.id, p_unlimited }).throwOnError()).data as string;
-  expect(new Set(await Promise.all([open(false), open(false), open(false), open(false)])).size).toBe(1);
+  const open = async () => (await db.rpc("open_wedding", { p_owner_id: user.id, p_limit: 1 }).throwOnError()).data as string;
+  expect(new Set(await Promise.all([open(), open(), open(), open()])).size).toBe(1);
 
   await signIn(context, user);
   await page.goto("/tao-thiep");
   await saved(page);
   await publish(page, newSlug());
-  expect(await open(false)).toBe((await db.from("weddings").select("id").eq("owner_id", user.id).single().throwOnError()).data!.id);
+  expect(await open()).toBe((await db.from("weddings").select("id").eq("owner_id", user.id).single().throwOnError()).data!.id);
   await openAccount(page);
   await expect(page.getByRole("link", { name: "Sửa thiệp" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Tạo thiệp mới" })).toHaveCount(0);
@@ -103,6 +103,60 @@ test("tài khoản thường vẫn chỉ có một thiệp, kể cả khi gọi 
   await page.getByRole("button", { name: "Xoá bản nháp và làm lại" }).click();
   await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
   await expect(dialog(page)).toContainText("Tài khoản này đã có một thiệp");
+  await expect(dialog(page).getByRole("link", { name: "Nâng lên Trọn vẹn" })).toBeVisible();
+});
+
+test("gói Trọn vẹn tạo được hai thiệp, thiệp thứ hai cũng hưởng gói; đủ rồi thì dừng lại và mời nâng gói", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const user = await createUser();
+  const db = createClient(url, secret);
+  const { data: first } = await db.from("weddings").insert({ owner_id: user.id }).select("id").single().throwOnError();
+  await db.rpc("grant_plan", { p_wedding_id: first!.id, p_plan: "full", p_admin_id: null, p_code: `WEDORA${randomUUID().replace(/[^a-z0-9]/g, "").slice(0, 6).toUpperCase()}` }).throwOnError();
+  await signIn(context, user);
+  await page.goto("/tao-thiep");
+  await saved(page);
+  await groom(page).fill("Cặp Một");
+  await publish(page, newSlug());
+
+  await page.goto("/nang-cap");
+  await expect(page.locator("main")).toContainText("Đã tạo 1 trên 2 thiệp");
+  await openAccount(page);
+  await expect(page.getByRole("link", { name: "Sửa thiệp" })).toBeVisible();
+  await page.getByRole("link", { name: /Quản lý thiệp.*Đã tạo 1 trên 2 thiệp/ }).click();
+  await create(page, "Cặp Hai");
+  // Mẫu trả phí, để chắc thiệp thứ hai cũng có gói.
+  await pickTemplate(page, "Rượu Vang");
+  await publish(page, newSlug());
+  expect((await db.from("weddings").select("plan, revision").eq("owner_id", user.id).throwOnError()).data).toEqual([{ plan: "full", revision: 1 }, { plan: "full", revision: 1 }]);
+
+  await openManage(page);
+  await expect(page.locator("main")).toContainText("Đã tạo 2 trên 2 thiệp của gói Trọn vẹn");
+  await expect(page.getByRole("button", { name: "Tạo thiệp mới" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Nâng lên Làm hộ để có 5 thiệp" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Bản nháp thứ ba: không ghi đè thiệp nào, kể cả khi gọi thẳng máy chủ.
+  await page.goto("/tao-thiep");
+  await saved(page);
+  page.on("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Xoá bản nháp và làm lại" }).click();
+  await page.locator("header").getByRole("button", { name: "Xuất bản thiệp" }).click();
+  await expect(dialog(page)).toContainText("Bạn đã tạo đủ 2 thiệp của gói Trọn vẹn");
+  await expect(dialog(page).getByRole("button", { name: /^(Xuất bản|Cập nhật) thiệp$/ })).toHaveCount(0);
+  const ids = new Set((await db.from("weddings").select("id").eq("owner_id", user.id).throwOnError()).data!.map((w) => w.id as string));
+  const again = await Promise.all([0, 1, 2].map(() => db.rpc("open_wedding", { p_owner_id: user.id, p_limit: 2 }).throwOnError()));
+  expect(again.every((r) => ids.has(r.data))).toBe(true);
+  expect((await db.from("weddings").select("id").eq("owner_id", user.id).throwOnError()).data).toHaveLength(2);
+
+  // Xoá một thiệp thì gói vẫn còn và tạo thêm được.
+  await openManage(page);
+  await row(page, "Cặp Một").click();
+  await dialog(page).getByRole("button", { name: "Xoá thiệp" }).click();
+  await expect(dialog(page)).toContainText("Gói Trọn vẹn vẫn còn cho các thiệp khác");
+  await dialog(page).getByRole("button", { name: "Xoá hẳn thiệp" }).click();
+  await expect(page.getByText("Đã xoá thiệp Cặp Một")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tạo thiệp mới" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Đã tạo 1 trên 2 thiệp");
 });
 
 test("xem khách mời bằng mã thiệp của người khác thì không thấy gì của họ", async ({ page, context }) => {
@@ -180,7 +234,7 @@ test("tìm, lọc, sắp xếp, phân trang và tạm ẩn khi có nhiều thi�
   const user = await createUser({}, true);
   const slugs: string[] = [];
   for (let i = 1; i <= 23; i++) {
-    const { data: id } = await db.rpc("open_wedding", { p_owner_id: user.id, p_unlimited: true }).throwOnError();
+    const { data: id } = await db.rpc("open_wedding", { p_owner_id: user.id, p_limit: null }).throwOnError();
     const slug = newSlug();
     slugs.push(slug);
     const name = i === 5 ? "Đặng Hữu Phước" : `Cặp ${String(i).padStart(2, "0")}`;

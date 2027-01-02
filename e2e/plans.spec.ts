@@ -135,6 +135,37 @@ test("đơn hàng: một đơn mở mỗi thiệp, mở gói lặp lại vẫn m
   expect(await order("assisted", 2000, "full")).toBe("ok");
 });
 
+test("gói dùng chung: mở và thu hồi đổi mọi thiệp, xoá thiệp đã mua vẫn thu hồi được, cả tài khoản chỉ một đơn mở", async () => {
+  const { owner, id, admin } = await publishWedding();
+  const { data: second } = await admin.from("weddings").insert({ owner_id: owner.id, revision: 0 }).select("id").single().throwOnError();
+  const order = (wedding: string, from: string, plan: string) => admin.rpc("create_order", { p_owner_id: owner.id, p_wedding_id: wedding, p_from_plan: from, p_plan: plan, p_amount: 1000, p_code: code() }).throwOnError().then((r) => r.data);
+  const open = async () => (await admin.from("orders").select("id, plan, wedding_id").eq("owner_id", owner.id).eq("status", "pending").throwOnError()).data!;
+  const plans = async () => (await admin.from("weddings").select("plan").eq("owner_id", owner.id).throwOnError()).data!.map((w) => w.plan);
+  expect(await Promise.all([order(id, "free", "full"), order(second!.id, "free", "full")])).toEqual(["ok", "ok"]);
+  const [only, ...rest] = await open();
+  expect(rest).toEqual([]);
+  // Tạo thiệp mới đúng lúc gói đang mở: thiệp nào cũng có gói.
+  await Promise.all([
+    admin.rpc("settle_order", { p_order_id: only!.id, p_admin_id: null, p_paid: true }).throwOnError(),
+    admin.rpc("open_wedding", { p_owner_id: owner.id, p_limit: 5 }).throwOnError(),
+  ]);
+  expect(await plans()).toEqual(["full", "full"]);
+
+  expect(await order(id, "full", "assisted")).toBe("ok");
+  const upgrade = (await open())[0]!;
+  await admin.from("orders").update({ status: "reported" }).eq("id", upgrade.id).throwOnError();
+  expect(await order(second!.id, "full", "assisted")).toBe("waiting");
+  await admin.rpc("settle_order", { p_order_id: upgrade.id, p_admin_id: null, p_paid: true }).throwOnError();
+  await admin.from("weddings").delete().eq("id", id).throwOnError();
+  expect(await plans()).toEqual(["assisted"]);
+  expect((await admin.rpc("refund_order", { p_order_id: upgrade.id, p_admin_id: null })).data).toBe("ok");
+  expect(await plans()).toEqual(["full"]);
+  // Xoá cả tài khoản khi còn đơn đã trả: đơn ở lại để đối chiếu.
+  await admin.from("weddings").insert({ owner_id: owner.id, plan: "full" }).throwOnError();
+  expect((await admin.auth.admin.deleteUser(owner.id)).error).toBeNull();
+  expect((await admin.from("orders").select("wedding_id, owner_id").eq("id", upgrade.id).single()).data).toEqual({ wedding_id: null, owner_id: null });
+});
+
 test("nâng từ Trọn vẹn lên Làm hộ: thu hồi đơn sau trước, đơn trước sau", async () => {
   const { owner, id, admin } = await publishWedding();
   const ids: string[] = [];

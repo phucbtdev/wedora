@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import type { LocalDraft } from "@/features/editor/switch-draft";
 import { setAccount } from "@/features/publish/account-store";
 import type { SignedInAccount } from "@/features/publish/avatar";
-import { withoutWedding, withWedding, type PublishedWedding } from "@/features/publish/weddings";
+import { planForMore, planHref } from "@/lib/plans";
+import { canCreate, usageOf, withoutWedding, withWedding, type PublishedWedding } from "@/features/publish/weddings";
 import { arrange, DRAFTS, groups, manageHref, matches, readView, sorts, type Group, type Sort } from "./filters";
 import { WeddingActions } from "./wedding-actions";
 import { WeddingTable } from "./wedding-table";
@@ -38,7 +39,9 @@ export function ManagePanel({ account }: { account: SignedInAccount }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  const { weddings } = account;
+  const { weddings, billing } = account;
+  const usage = usageOf(account);
+  const more = canCreate(account) ? null : planForMore(billing.plans, billing.plan);
   const { items, total, page, pages } = arrange(weddings, view, q);
   const foundDrafts = local.filter((d) => !q.trim() || matches(d, q));
   const inDrafts = view.group === DRAFTS;
@@ -83,8 +86,14 @@ export function ManagePanel({ account }: { account: SignedInAccount }) {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3 pl-1">
         <h1 className="whitespace-nowrap text-title font-semibold">Quản lý thiệp</h1>
-        {account.admin && <Button size="lg" className="max-sm:px-4" disabled={pending} onClick={() => edit((d) => d.startNewDraft())}><Plus aria-hidden="true" className="size-5 max-[389px]:hidden" /><span>Tạo thiệp<span className="max-sm:sr-only"> mới</span></span></Button>}
+        {canCreate(account) && <Button size="lg" className="max-sm:px-4" disabled={pending} onClick={() => edit((d) => d.startNewDraft())}><Plus aria-hidden="true" className="size-5 max-[389px]:hidden" /><span>Tạo thiệp<span className="max-sm:sr-only"> mới</span></span></Button>}
       </div>
+      {(usage || more) && (
+        <p className="flex flex-wrap items-center gap-x-3 px-1">
+          <span>{usage || `Gói ${billing.plans[billing.plan].name} tạo được một thiệp`}{usage && ` của gói ${billing.plans[billing.plan].name}`}.</span>
+          {more && <Link href={planHref(more)} className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Nâng lên {billing.plans[more].name} để có {billing.plans[more].weddings} thiệp</Link>}
+        </p>
+      )}
       {!open && alert}
       {deleted && <p role="status" className="px-1 font-medium">Đã xoá thiệp {deleted}.</p>}
 
@@ -131,6 +140,7 @@ export function ManagePanel({ account }: { account: SignedInAccount }) {
 
       <WeddingActions
         wedding={shown}
+        last={weddings.length === 1}
         open={open}
         pending={pending}
         alert={alert}

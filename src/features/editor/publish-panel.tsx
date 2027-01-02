@@ -11,13 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlanNotice } from "@/features/billing/plan-notice";
-import { overPlan, planFor } from "@/lib/plans";
+import { overPlan, planFor, planForMore, planHref } from "@/lib/plans";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
 import { LockedNotice } from "@/features/publish/locked-notice";
 import { ShareLink } from "@/features/publish/share-link";
-import { managesMany, weddingOfDraft, withWedding, type PublishedWedding } from "@/features/publish/weddings";
+import { canCreate, weddingOfDraft, withWedding, type PublishedWedding } from "@/features/publish/weddings";
 import { isDemoPhoto } from "@/lib/demo-wedding";
 import { coverNames } from "@/lib/wedding-view";
 import { slugSchema, suggestSlug } from "@/lib/slug";
@@ -96,7 +96,8 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
       published={weddingOfDraft(account, draft.published?.weddingId)}
       admin={account.admin}
       billing={account.billing}
-      another={managesMany(account) && account.weddings.length > 0}
+      another={canCreate(account) && account.weddings.length > 0}
+      full={!canCreate(account) && account.weddings.every((w) => w.weddingId !== draft.published?.weddingId)}
       draft={draft}
       templateFree={templateFree}
       issues={issues}
@@ -109,9 +110,9 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
   );
 }
 
-type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; billing: Extract<Account, { state: "signed-in" }>["billing"]; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
+type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Bản nháp này là thiệp mới nhưng tài khoản đã đủ số thiệp của gói */ full: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; billing: Extract<Account, { state: "signed-in" }>["billing"]; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
-function SignedIn({ email, published, another, admin, billing, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
+function SignedIn({ email, published, another, full, admin, billing, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
   const offerUndo = useContext(UndoContext);
   const { content } = draft;
@@ -129,7 +130,8 @@ function SignedIn({ email, published, another, admin, billing, draft, templateFr
   const template = findTemplate(draft.templateId);
   // Khách đang thấy đúng nội dung này: việc nên làm là gửi link, không phải cập nhật lần nữa.
   const synced = Boolean(published?.visible) && !conflict && !draft.changed && slug === published?.slug;
-  const plan = published?.plan ?? billing.draftPlan;
+  const { plan } = billing;
+  const more = full ? planForMore(billing.plans, plan) : null;
   // Thứ đã có trong thiệp đã xuất bản thì vẫn cập nhật được, kể cả khi mẫu chuyển sang trả phí hay gói giảm số ảnh.
   const usage = { templateFree: templateFree || published?.templateId === template.id, templateName: template.name, photos: content.photos.length };
   const missing = admin ? [] : overPlan({ ...billing.plans[plan], photos: Math.max(billing.plans[plan].photos, published?.photos ?? 0) }, usage);
@@ -197,13 +199,21 @@ function SignedIn({ email, published, another, admin, billing, draft, templateFr
 
       {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/quan-ly-thiep" className="font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>.</p>}
 
-      {conflict && !replace ? (
+      {full && !published ? (
+        <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">
+          <p className="font-semibold">Bạn đã tạo đủ {billing.plans[plan].weddings} thiệp của gói {billing.plans[plan].name}</p>
+          <p>Bản này vẫn được lưu trên máy. Muốn xuất bản thành thiệp mới, hãy {more && "nâng gói hoặc "}xoá bớt một thiệp cũ.</p>
+          {more && <Button asChild size="lg"><Link href={planHref(more)}>Nâng lên {billing.plans[more].name} để có {billing.plans[more].weddings} thiệp</Link></Button>}
+          <Button asChild size="lg" variant="outline"><Link href="/quan-ly-thiep">Mở Quản lý thiệp</Link></Button>
+        </div>
+      ) : conflict && !replace ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">
           <p>Tài khoản này đã có một thiệp, và bản trên máy này <strong className="font-semibold">không phải</strong> bản mới nhất. Bạn muốn dùng bản nào?</p>
           <Button onClick={openPublished} disabled={pending}>Sửa tiếp thiệp đã xuất bản</Button>
           <p className="text-sm text-muted-foreground">Nội dung trên máy này sẽ bị thay{lost && <>, <strong className="font-semibold text-foreground">gồm cả {lost}</strong></>}.</p>
           <Button variant="outline" onClick={() => setReplace(true)} disabled={pending}>Dùng bản trên máy này</Button>
           <p className="text-sm text-muted-foreground">Giữ mọi thứ bạn vừa sửa ở đây. Khách sẽ thấy bản này sau khi bạn bấm cập nhật.</p>
+          {more && <p className="text-sm text-muted-foreground">Muốn giữ cả hai thành hai thiệp riêng? <Link href={planHref(more)} className="font-medium text-primary underline underline-offset-4">Nâng lên {billing.plans[more].name}</Link> để tạo {billing.plans[more].weddings} thiệp.</p>}
         </div>
       ) : missing.length > 0 ? (
         <PlanNotice reasons={missing} plans={billing.plans} from={plan} target={planFor(billing.plans, plan, usage)} waiting={billing.waiting} weddingId={published?.weddingId} />

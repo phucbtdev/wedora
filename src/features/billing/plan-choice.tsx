@@ -23,7 +23,7 @@ export function PlanChoice({ plans, from, wanted, children }: Props) {
       <div className={`rounded-4xl p-6 ${from === "free" ? "bg-primary text-primary-foreground" : "bg-background"}`}>
         <h2 className="font-semibold">{from === "free" ? plans[chosen.id].name : `Nâng lên ${plans[chosen.id].name}`}</h2>
         <p className="text-display font-semibold">{from !== "free" && "+"}{formatMoney(chosen.amount)}</p>
-        <p>{from === "free" ? "Trả một lần cho một đám cưới." : `Đã trừ tiền gói ${plans[from].name} bạn đang có.`}</p>
+        <p>{from === "free" ? plans[chosen.id].weddings > 1 ? `Trả một lần, dùng cho ${plans[chosen.id].weddings} thiệp.` : "Trả một lần cho một thiệp." : `Đã trừ tiền gói ${plans[from].name} bạn đang có.`}</p>
         {plans[chosen.id].note && <p>{plans[chosen.id].note}</p>}
         <FeatureList features={featuresOf(plans, chosen.id)} className="mt-5" />
       </div>

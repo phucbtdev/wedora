@@ -45,7 +45,7 @@ test("sửa tên, giá, giới hạn, quyền lợi: trang chủ và trang đăn
     await dialog(page).getByLabel("Số ảnh").fill("5");
     await dialog(page).getByRole("button", { name: "Lưu gói" }).click();
     await expect(dialog(page).getByRole("alert")).toContainText("không được thấp hơn");
-    await editPlan(page, "Trọn vẹn", { "Tên gói": "Vẹn toàn", "Giá": "189.000", "Câu giới thiệu": "Được chọn nhiều", "Số ảnh": "30", "Quyền lợi ghi thêm": "Tặng thiệp cảm ơn\n\n" });
+    await editPlan(page, "Trọn vẹn", { "Tên gói": "Vẹn toàn", "Giá": "189.000", "Câu giới thiệu": "Được chọn nhiều", "Số thiệp": "3", "Số ảnh": "30", "Quyền lợi ghi thêm": "Tặng thiệp cảm ơn\n\n" });
     await saved(page);
     await editPlan(page, "Miễn phí", { "Số khách": "2" });
     await saved(page);
@@ -56,7 +56,7 @@ test("sửa tên, giá, giới hạn, quyền lợi: trang chủ và trang đăn
     await buyer.goto("/");
     const pricing = buyer.locator("#bang-gia");
     await expect(pricing.getByRole("heading", { level: 3 })).toHaveText(["Miễn phí", "Vẹn toàn"]);
-    for (const text of ["189.000đ", "Được chọn nhiều", "30 ảnh cưới", "Tặng thiệp cảm ơn", "2 khách có link riêng"]) await expect(pricing).toContainText(text);
+    for (const text of ["189.000đ", "Được chọn nhiều", "Tạo 3 thiệp", "30 ảnh cưới", "Tặng thiệp cảm ơn", "2 khách có link riêng"]) await expect(pricing).toContainText(text);
     await buyer.goto("/khach-moi");
     await expect(buyer.getByText("Còn thêm được 2 khách.")).toBeVisible();
     await buyer.goto("/nang-cap");
@@ -76,7 +76,7 @@ test("sửa tên, giá, giới hạn, quyền lợi: trang chủ và trang đăn
     await page.goto("/quan-tri/goi/cac-goi");
     await expect(page.getByRole("button", { name: /^Sửa gói/ })).toHaveCount(3);
     const name = (await page.getByRole("button", { name: /^Sửa gói/ }).nth(1).getAttribute("aria-label"))!.replace("Sửa gói ", "");
-    await editPlan(page, name, { "Tên gói": "Trọn vẹn", "Giá": "179000", "Câu giới thiệu": "", "Số ảnh": "50", "Quyền lợi ghi thêm": "" });
+    await editPlan(page, name, { "Tên gói": "Trọn vẹn", "Giá": "179000", "Câu giới thiệu": "", "Số thiệp": "2", "Số ảnh": "50", "Quyền lợi ghi thêm": "" });
     await saved(page);
     await buyer.goto("/");
   }

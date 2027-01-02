@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { readProfile } from "@/lib/supabase/profile";
 import { createSessionClient, RETURN_COOKIE } from "@/lib/supabase/session";
 import { getPlans } from "@/lib/supabase/plans";
+import type { User } from "@supabase/supabase-js";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { allPhotos, MAX_GIFTS, MAX_PHOTOS, publishedContentSchema, type WeddingContent } from "@/lib/wedding";
 import { templates } from "@/templates";
@@ -26,7 +27,7 @@ import { removeAccount } from "./remove-account";
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước. Tài khoản thường có tối đa một. */ weddings: PublishedWedding[]; billing: { /** Gói của đám cưới chưa xuất bản */ draftPlan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; plans: Plans } };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước */ weddings: PublishedWedding[]; billing: { /** Gói dùng chung cho mọi thiệp của tài khoản */ plan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; plans: Plans } };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
@@ -65,6 +66,8 @@ export async function signOut() {
 const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy đăng nhập lại; nội dung của bạn vẫn còn trên máy này.";
 const NOT_FOUND = "Không tìm thấy thiệp này trong tài khoản của bạn. Hãy tải lại trang rồi thử lại.";
 type Failure = { ok: false; message: string };
+/** Số thiệp tài khoản này tạo được, null là không giới hạn. */
+const weddingLimit = async (user: User) => (isAdmin(user) ? null : (await getPlans())[(await readBilling(user.id)).plan].weddings);
 const publishedPhotos = (w: StoredWedding) => (w.revision > 0 ? publishedContentSchema.parse(w.content).photos.length : 0);
 const needPlan = (reasons: string[]) => `Thiệp có ${reasons.join(" và ")}, nhiều hơn gói đang có. Hãy nâng gói rồi xuất bản; nội dung vẫn giữ nguyên.`;
 
@@ -74,7 +77,7 @@ export async function preparePhotos(input: unknown, weddingId: unknown): Promise
   if (!user) return { ok: false, message: SIGNED_OUT };
   const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + MAX_GIFTS + 1).safeParse(input);
   if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh cưới và ${MAX_GIFTS} ảnh QR.` };
-  const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), isAdmin(user));
+  const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), await weddingLimit(user));
   // Không nhận ảnh vượt gói lên kho, kể cả khi thiệp chưa được xuất bản.
   const allowed = Math.max((await getPlans())[wedding.plan].photos, publishedPhotos(wedding));
   if (!isAdmin(user) && keys.data.length > allowed + MAX_GIFTS + 1) return { ok: false, message: needPlan([`${keys.data.length} ảnh`]) };
@@ -111,8 +114,8 @@ export async function publish(input: unknown): Promise<PublishResult> {
     return { ok: false, message: "Thiệp cần có tên hai bạn, ngày cưới và ít nhất một lễ." };
   }
 
-  // Chỉ quản trị được tạo thêm thiệp; người khác đã có thiệp thì `openWedding` trả lại thiệp đó và bị hỏi ở bước dưới.
-  const wedding = await openWedding(user.id, base?.weddingId ?? null, isAdmin(user));
+  // Đã đủ số thiệp của gói thì `openWedding` trả lại thiệp đã có và người dùng bị hỏi ở bước dưới.
+  const wedding = await openWedding(user.id, base?.weddingId ?? null, await weddingLimit(user));
   const conflict = { ok: false, reason: "conflict", message: "Tài khoản này đã có thiệp mới hơn bản trên máy này." } as const;
   if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
 

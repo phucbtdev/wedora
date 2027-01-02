@@ -127,7 +127,7 @@ export async function writePaymentAccount(account: PaymentAccountInput) {
   fail("Lưu tài khoản nhận tiền", error);
 }
 
-export async function writePlan({ id, name, note, price, open, photos, guests, months, perks }: Plan) {
-  const { error } = await createAdminClient().from("plan_settings").upsert({ plan_id: id, name, note, price, is_open: open, photos, guests, months, perks, updated_at: new Date().toISOString() });
+export async function writePlan({ id, name, note, price, open, weddings, photos, guests, months, perks }: Plan) {
+  const { error } = await createAdminClient().from("plan_settings").upsert({ plan_id: id, name, note, price, is_open: open, weddings, photos, guests, months, perks, updated_at: new Date().toISOString() });
   fail("Lưu gói", error);
 }

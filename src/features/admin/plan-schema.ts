@@ -10,6 +10,7 @@ export const planSchema = z
     note: z.string().trim().max(100, "Câu giới thiệu dài quá 100 ký tự."),
     price: z.int("Giá là số nguyên, ví dụ 179000."),
     open: z.boolean(),
+    weddings: limit("Số thiệp", planCeiling.weddings),
     photos: limit("Số ảnh", planCeiling.photos),
     guests: limit("Số khách", planCeiling.guests),
     months: limit("Số tháng lưu thiệp", planCeiling.months),
@@ -23,7 +24,7 @@ export function planConflict({ free, full, assisted }: Plans): string {
   if (new Set([free, full, assisted].map((p) => p.name.toLocaleLowerCase("vi"))).size < 3) return "Hai gói đang trùng tên. Hãy đặt tên khác nhau.";
   if (assisted.price <= full.price) return `Giá gói ${assisted.name} phải cao hơn gói ${full.name}, vì nâng gói chỉ trả phần chênh lệch.`;
   for (const [low, high] of [[free, full], [full, assisted]] as const) {
-    if (high.photos < low.photos || high.guests < low.guests || high.months < low.months) return `Số ảnh, số khách và số tháng của gói ${high.name} không được thấp hơn gói ${low.name}.`;
+    if (high.weddings < low.weddings || high.photos < low.photos || high.guests < low.guests || high.months < low.months) return `Số thiệp, số ảnh, số khách và số tháng của gói ${high.name} không được thấp hơn gói ${low.name}.`;
   }
   return "";
 }

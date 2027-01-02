@@ -77,7 +77,7 @@ function SignedIn({ plans, wanted, plan, onChange, onReload }: { plans: Plans; w
   const upgradable = paidPlanIds.some((id) => amountFor(plans, plan.plan, id) !== null);
   return (
     <div className="flex flex-col gap-5">
-      {plan.plan !== "free" && <ActivePlan name={plans[plan.plan].name} plan={plan} quiet={order?.status === "pending" || order?.status === "reported"} onHideCredit={(hideCredit) => onChange({ ...plan, hideCredit })} />}
+      {plan.plan !== "free" && <ActivePlan name={plans[plan.plan].name} weddings={plans[plan.plan].weddings} plan={plan} quiet={order?.status === "pending" || order?.status === "reported"} onHideCredit={(hideCredit) => onChange({ ...plan, hideCredit })} />}
       {order?.status === "pending" ? (
         <PaymentCard key={order.id} name={plans[order.plan].name} order={order} auto={plan.auto} payment={plan.payment} pending={pending} onReported={() => run(() => changeOrder(weddingId, order.id, "reported"))} onCancel={() => run(() => changeOrder(weddingId, order.id, "cancelled"))} />
       ) : order?.status === "reported" ? (

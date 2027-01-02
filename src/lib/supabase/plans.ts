@@ -7,10 +7,10 @@ import { isSupabaseConfigured } from "./config";
 
 export const PLANS_TAG = "goi";
 
-const rows = z.array(z.object({ plan_id: z.string(), price: z.int(), is_open: z.boolean(), name: z.string().nullable(), note: z.string().nullable(), photos: z.int().nullable(), guests: z.int().nullable(), months: z.int().nullable(), perks: z.array(z.string()).nullable() }));
+const rows = z.array(z.object({ plan_id: z.string(), price: z.int(), is_open: z.boolean(), name: z.string().nullable(), note: z.string().nullable(), weddings: z.int().nullable(), photos: z.int().nullable(), guests: z.int().nullable(), months: z.int().nullable(), perks: z.array(z.string()).nullable() }));
 
 async function readSettings(): Promise<PlanSetting[]> {
-  const { data, error } = await createAdminClient().from("plan_settings").select("plan_id, price, is_open, name, note, photos, guests, months, perks");
+  const { data, error } = await createAdminClient().from("plan_settings").select("plan_id, price, is_open, name, note, weddings, photos, guests, months, perks");
   if (error) throw new Error(`Đọc thông tin gói: ${error.message}`);
   return rows.parse(data);
 }

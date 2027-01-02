@@ -8,7 +8,7 @@ import { LinkLoader } from "@/components/logo-loader";
 import { setAccount, useAccount } from "./account-store";
 import { signOut } from "./actions";
 import { Avatar, type SignedInAccount } from "./avatar";
-import { guestsHref, managesMany, totalNews } from "./weddings";
+import { guestsHref, managesMany, totalNews, usageOf } from "./weddings";
 import { useCopyLink } from "./share-link";
 
 /** Ảnh đại diện và menu tài khoản. `children` hiện khi chưa đăng nhập. */
@@ -76,7 +76,7 @@ function Menu({ account }: { account: SignedInAccount }) {
             <p className="text-sm text-muted-foreground">{account.email}</p>
           </div>
           <ul className="pt-2" onClick={(e) => { if ((e.target as Element).closest("a")) setOpen(false); }}>
-            {many && <li><Link href="/quan-ly-thiep" className={item}>Quản lý thiệp ({account.weddings.length})</Link></li>}
+            {(many || usageOf(account)) && <li><Link href="/quan-ly-thiep" className={item}>Quản lý thiệp ({account.weddings.length})</Link></li>}
             {!many && <li><Link href="/tao-thiep" className={item}>Sửa thiệp<LinkLoader /></Link></li>}
             {published?.visible && <li><Link href={`/${published.slug}`} className={item}>Xem thiệp<LinkLoader /></Link></li>}
             {published?.visible && <CopyLinkItem slug={published.slug} />}

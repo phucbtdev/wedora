@@ -18,7 +18,7 @@ import { DeleteWedding } from "./delete-wedding";
 import { GoogleSignIn } from "./google-sign-in";
 import { ListingSwitch } from "./listing-switch";
 import { LockedNotice } from "./locked-notice";
-import { guestsHref, managesMany, totalNews, withoutWedding, withWedding } from "./weddings";
+import { guestsHref, managesMany, totalNews, usageOf, withoutWedding, withWedding } from "./weddings";
 
 const block = "flex flex-col gap-4 rounded-3xl bg-background p-5";
 
@@ -75,6 +75,9 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
     );
   }
   const many = managesMany(account);
+  const usage = usageOf(account);
+  const plan = <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {account.billing.plans[account.billing.plan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>;
+  const manage = <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length}){usage && <span className="block text-sm font-normal text-muted-foreground">{usage}</span>}</ActionRow></Link></li>;
   const published = many ? undefined : account.weddings[0];
   return (
     <Page title="Tài khoản">
@@ -87,20 +90,22 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
       </div>
       {many && (
         <GroupedList>
-          <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length})</ActionRow></Link></li>
+          {manage}
           {account.weddings.length > 0 && <li><GuestsLink account={account} /></li>}
+          {!account.admin && plan}
         </GroupedList>
       )}
       {!many && <GroupedList>
         <li><Link href="/tao-thiep" className={rowAction}><ActionRow color="plum" icon={<Pencil />} chevron>Sửa thiệp</ActionRow><LinkLoader /></Link></li>
         {published && <li><GuestsLink account={account} /></li>}
-        <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {account.billing.plans[published?.plan ?? account.billing.draftPlan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>
+        {published && usage && manage}
+        {plan}
         {published?.visible && <li><Link href={`/${published.slug}`} className={rowAction}><ActionRow color="green" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow><LinkLoader /></Link></li>}
         {published?.visible && <CopyLinkRow slug={published.slug} />}
       </GroupedList>}
       {account.weddings.filter((w) => w.locked).map((w) => <LockedNotice key={w.weddingId} reason={w.locked} />)}
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
-      {published && <DeleteWedding wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
+      {published && <DeleteWedding last wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
       {!many && !published && deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
       <Discover />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}

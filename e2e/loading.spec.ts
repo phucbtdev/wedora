@@ -23,7 +23,7 @@ test("bấm Xem thiệp khi mạng chậm: logo hiện trên cả tấm trượt
   test.skip(!hasLocalSupabase, needSupabase);
   const user = await createUser({}, true);
   const db = createClient(url, secret);
-  const { data: id } = await db.rpc("open_wedding", { p_owner_id: user.id, p_unlimited: true }).throwOnError();
+  const { data: id } = await db.rpc("open_wedding", { p_owner_id: user.id, p_limit: null }).throwOnError();
   const slug = newSlug();
   await db.rpc("publish_invitation", { p_owner_id: user.id, p_wedding_id: id, p_base_revision: 0, p_slug: slug, p_template_id: "song-hy", p_content: sampleWedding }).throwOnError();
   await signIn(context, user);

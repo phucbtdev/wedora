@@ -76,7 +76,7 @@ function GrantPlan({ wedding, onChanged }: { wedding: WeddingDetail; onChanged: 
     });
   if (!asking) return <GroupedList><li><button type="button" className={rowAction} onClick={() => setAsking(true)}><ActionRow color="gold" icon={<Gem />}>Tặng gói {wedding.giftName}</ActionRow></button></li></GroupedList>;
   return (
-    <Confirm ask={`Tặng gói ${wedding.giftName} cho thiệp này?`} label="Tặng gói" doing="Đang tặng…" pending={pending} error={error} onCancel={() => { setAsking(false); setError(""); }} onConfirm={grant}>
+    <Confirm ask={`Tặng gói ${wedding.giftName} cho tài khoản này? Mọi thiệp của họ đều được hưởng.`} label="Tặng gói" doing="Đang tặng…" pending={pending} error={error} onCancel={() => { setAsking(false); setError(""); }} onConfirm={grant}>
       <p>Cặp đôi dùng được mọi mẫu và quyền lợi của gói mà không phải trả tiền. Thu hồi được ở mục Gói.</p>
     </Confirm>
   );

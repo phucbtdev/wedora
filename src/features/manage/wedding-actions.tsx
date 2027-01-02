@@ -14,6 +14,8 @@ import type { PublishedWedding } from "@/features/publish/weddings";
 
 type Props = {
   wedding: PublishedWedding | null;
+  /** Tài khoản chỉ còn một thiệp */
+  last: boolean;
   open: boolean;
   pending: boolean;
   alert: ReactNode;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** Mọi việc làm được với một thiệp. */
-export function WeddingActions({ wedding, open, pending, alert, onClose, onClosed, onEdit, onChange, onDeleted }: Props) {
+export function WeddingActions({ wedding, last, open, pending, alert, onClose, onClosed, onEdit, onChange, onDeleted }: Props) {
   return (
     <BottomSheet open={open} onClose={onClose} title={wedding?.couple ?? ""} onClosed={onClosed}>
       {wedding && (
@@ -39,7 +41,7 @@ export function WeddingActions({ wedding, open, pending, alert, onClose, onClose
           </GroupedList>
           {wedding.locked ? <LockedNotice reason={wedding.locked} /> : <VisibilitySwitch published={wedding} onChange={onChange} />}
           {wedding.visible && <ListingSwitch published={wedding} onChange={onChange} />}
-          <DeleteWedding key={wedding.weddingId} wedding={wedding} onDeleted={() => onDeleted(wedding)} />
+          <DeleteWedding key={wedding.weddingId} last={last} wedding={wedding} onDeleted={() => onDeleted(wedding)} />
         </>
       )}
     </BottomSheet>

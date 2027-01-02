@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "./account-store";
-import { managesMany, weddingOfDraft } from "./weddings";
+import { managesMany, usageOf, weddingOfDraft } from "./weddings";
 
 /** Địa chỉ đầy đủ chỉ biết khi chạy ở trình duyệt, nên nhận hàm chứ không nhận chữ. */
 export function useCopy(text: () => string) {
@@ -76,7 +76,7 @@ export function MyShareLink({ weddingId }: { weddingId: string | undefined }) {
   const wedding = weddingOfDraft(account, weddingId);
   return (
     <>
-      {managesMany(account) && (
+      {(managesMany(account) || (usageOf(account) && account.weddings.length > 0)) && (
         <p className="mt-1 flex flex-wrap items-center gap-x-3 pl-1">
           {wedding ? "Đang sửa một thiệp đã xuất bản." : "Đang soạn một thiệp mới."}
           <Link href="/quan-ly-thiep" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>

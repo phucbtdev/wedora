@@ -1,7 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { paidPlanIds, planIds, type PaidPlanId, type PlanId } from "@/lib/plans";
+import { highestPlan, paidPlanIds, planIds, type PaidPlanId, type PlanId } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Mọi hàm ở đây bỏ qua Row Level Security: nơi gọi phải kiểm tra người dùng trước.
@@ -16,9 +16,9 @@ export const newOrderCode = () => `WEDORA${Array.from({ length: 6 }, () => lette
 const orderSchema = z.object({ id: z.uuid(), code: z.string(), plan: z.enum(paidPlanIds), from_plan: z.enum(planIds), amount: z.int(), status: z.enum(orderStatuses), handed_over_at: z.string().nullable() });
 export type Order = { id: string; code: string; plan: PaidPlanId; fromPlan: PlanId; amount: number; status: OrderStatus; handedOver: boolean };
 
-/** Đơn mới nhất của một đám cưới. */
-export async function latestOrder(weddingId: string): Promise<Order | null> {
-  const { data, error } = await createAdminClient().from("orders").select("id, code, plan, from_plan, amount, status, handed_over_at").eq("wedding_id", weddingId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+/** Đơn mới nhất của tài khoản. */
+export async function latestOrder(ownerId: string): Promise<Order | null> {
+  const { data, error } = await createAdminClient().from("orders").select("id, code, plan, from_plan, amount, status, handed_over_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error(`Đọc đơn: ${error.message}`);
   if (!data) return null;
   const { from_plan, handed_over_at, ...o } = orderSchema.parse(data);
@@ -60,20 +60,28 @@ export async function readPaymentAccount(): Promise<PaymentAccount | null> {
   return { bin: bank_bin, account, holder };
 }
 
-export async function saveHideCredit(ownerId: string, weddingId: string, hide: boolean) {
-  const { data, error } = await createAdminClient().from("weddings").update({ hide_credit: hide }).eq("owner_id", ownerId).eq("id", weddingId).neq("plan", "free").select("id");
+/** Số thiệp tài khoản đã xuất bản. */
+export async function countPublished(ownerId: string): Promise<number> {
+  const { count, error } = await createAdminClient().from("weddings").select("id", { count: "exact", head: true }).eq("owner_id", ownerId).gt("revision", 0);
+  if (error) throw new Error(`Đếm thiệp: ${error.message}`);
+  return count ?? 0;
+}
+
+/** Áp dụng cho mọi thiệp của tài khoản, như gói. */
+export async function saveHideCredit(ownerId: string, hide: boolean) {
+  const { data, error } = await createAdminClient().from("weddings").update({ hide_credit: hide }).eq("owner_id", ownerId).neq("plan", "free").select("id");
   if (error) throw new Error(`Đổi dòng Tạo bằng Wedora: ${error.message}`);
   return data.length > 0;
 }
 
-/** Gói của đám cưới chưa xuất bản và đơn đang chờ, để hộp xuất bản biết có cần nâng gói không. */
-export async function readBilling(ownerId: string): Promise<{ draftPlan: PlanId; waiting: boolean }> {
+/** Gói của tài khoản và đơn đang chờ, để hộp xuất bản biết có cần nâng gói không. */
+export async function readBilling(ownerId: string): Promise<{ plan: PlanId; waiting: boolean }> {
   const db = createAdminClient();
-  const [draft, open] = await Promise.all([
-    db.from("weddings").select("plan").eq("owner_id", ownerId).eq("revision", 0).neq("plan", "free").limit(1).maybeSingle(),
+  const [owned, open] = await Promise.all([
+    db.from("weddings").select("plan").eq("owner_id", ownerId).neq("plan", "free"),
     db.from("orders").select("id").eq("owner_id", ownerId).eq("status", "reported").limit(1),
   ]);
   // Thiếu phần này thì người dùng vẫn cần đăng nhập và sửa thiệp được; lúc xuất bản máy chủ kiểm tra lại.
-  if (draft.error || open.error) console.error("Không đọc được gói", (draft.error ?? open.error)?.code);
-  return { draftPlan: z.enum(planIds).catch("free").parse(draft.data?.plan), waiting: (open.data?.length ?? 0) > 0 };
+  if (owned.error || open.error) console.error("Không đọc được gói", (owned.error ?? open.error)?.code);
+  return { plan: highestPlan(z.array(z.object({ plan: z.enum(planIds) })).parse(owned.data ?? []).map((w) => w.plan)), waiting: (open.data?.length ?? 0) > 0 };
 }
