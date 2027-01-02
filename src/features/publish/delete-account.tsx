@@ -7,7 +7,7 @@ import { deleteAccount } from "./actions";
 import type { PublishedWedding } from "./weddings";
 
 /** Xoá hẳn tài khoản. Không hoàn tác được, nên phải hỏi lại và nói rõ mất gì. */
-export function DeleteAccount({ email, weddings, onDeleted }: { email: string; weddings: PublishedWedding[]; onDeleted: () => void }) {
+export function DeleteAccount({ email, weddings, credits, onDeleted }: { email: string; /** Lượt studio chưa dùng */ credits: number; weddings: PublishedWedding[]; onDeleted: () => void }) {
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -39,6 +39,7 @@ export function DeleteAccount({ email, weddings, onDeleted }: { email: string; w
       ) : (
         <p>Tên, email và mọi thứ Wedora đang giữ của bạn sẽ bị xoá, không lấy lại được.</p>
       )}
+      {credits > 0 && <p><strong className="font-semibold">{credits.toLocaleString("vi-VN")} lượt tạo thiệp</strong> chưa dùng cũng mất, không được hoàn tiền tự động.</p>}
       <p className="text-sm text-muted-foreground">Bản nháp chưa xuất bản vẫn nằm trên máy này. Sau này bạn đăng nhập lại thì sẽ là một tài khoản mới.</p>
       <Button autoFocus variant="outline" size="lg" disabled={pending} onClick={() => { setAsking(false); setError(""); }}>Giữ lại tài khoản</Button>
       <Button variant="destructive" size="lg" disabled={pending} onClick={remove}>{pending ? "Đang xoá…" : "Xoá hẳn tài khoản"}</Button>

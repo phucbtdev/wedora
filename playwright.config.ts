@@ -4,7 +4,7 @@ import { defineConfig } from "@playwright/test";
 // Khoá Supabase cục bộ, để test tạo được tài khoản thử.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const ALONE = ["admin-templates.spec.ts", "admin-music.spec.ts", "admin-plans.spec.ts", "admin-sepay.spec.ts"];
+const ALONE = ["admin-templates.spec.ts", "admin-music.spec.ts", "admin-plans.spec.ts", "admin-sepay.spec.ts", "admin-studio.spec.ts"];
 
 export default defineConfig({
   testDir: "e2e",

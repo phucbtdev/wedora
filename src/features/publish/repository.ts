@@ -16,6 +16,7 @@ const photoPath = (weddingId: string, key: string, size: number) => `${weddingId
 const rowSchema = z.object({
   id: z.uuid(),
   owner_id: z.uuid(),
+  studio_id: z.uuid().nullable(),
   revision: z.int(),
   slug: z.string().nullable(),
   template_id: z.string().nullable(),
@@ -26,7 +27,7 @@ const rowSchema = z.object({
   plan: z.enum(planIds),
   hide_credit: z.boolean(),
 });
-const columns = "id, owner_id, revision, slug, template_id, content, is_visible, listed_at, locked_reason, plan, hide_credit";
+const columns = "id, owner_id, studio_id, revision, slug, template_id, content, is_visible, listed_at, locked_reason, plan, hide_credit";
 
 export type StoredWedding = z.infer<typeof rowSchema>;
 
@@ -40,7 +41,7 @@ export async function findOwnedWedding(ownerId: string, weddingId?: string | nul
 }
 
 /** Một thiệp đã xuất bản, đủ để hiện trong danh sách mà không tải cả nội dung. */
-export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number; /** Câu trả lời và lời chúc chưa xem */ news: News; plan: PlanId; planName: string; /** Số ảnh album đang xuất bản */ photos: number };
+export type PublishedWedding = { weddingId: string; revision: number; slug: string; /** Khách đang xem được: không tự ẩn và không bị khoá */ visible: boolean; /** Lý do Wedora khoá thiệp, trống khi không bị khoá */ locked: string; /** Đang hiện trên trang Các cặp đôi */ listed: boolean; couple: string; templateId: string; /** YYYY-MM-DD, trống khi chưa có */ date: string; updatedAt: string; /** Số câu trả lời của khách */ responses: number; /** Câu trả lời và lời chúc chưa xem */ news: News; plan: PlanId; planName: string; /** Số ảnh album đang xuất bản */ photos: number; /** Studio này đã dùng lượt cho thiệp và còn giữ thiệp */ studio: boolean };
 export type News = { answers: number; wishes: number };
 
 const summarySchema = rowSchema.omit({ content: true }).extend({
@@ -57,7 +58,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   for (let from = 0; ; from += LIST_PAGE) {
     const { data, error } = await createAdminClient()
       .from("weddings")
-      .select("id, owner_id, revision, slug, template_id, is_visible, listed_at, locked_reason, plan, hide_credit, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, photos:content->photos, rsvps(count)")
+      .select("id, owner_id, studio_id, revision, slug, template_id, is_visible, listed_at, locked_reason, plan, hide_credit, updated_at, groom:content->groom->>displayName, bride:content->bride->>displayName, date:content->>date, photos:content->photos, rsvps(count)")
       .is("rsvps.deleted_at", null)
       .eq("owner_id", ownerId)
       .gt("revision", 0)
@@ -71,7 +72,7 @@ export async function listPublished(ownerId: string): Promise<PublishedWedding[]
   const [fresh, planOf] = await Promise.all([news, plans]);
   return z.array(summarySchema).parse(rows).map((w) => ({
     weddingId: w.id, revision: w.revision, slug: w.slug, visible: w.is_visible && !w.locked_reason, locked: w.locked_reason ? reasonLabel(w.locked_reason) : "", listed: w.listed_at !== null,
-    couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0, plan: w.plan, planName: planOf[w.plan].name, photos: w.photos?.length ?? 0,
+    couple: [w.groom, w.bride].filter(Boolean).join(" & "), templateId: w.template_id, date: w.date ?? "", updatedAt: w.updated_at, responses: w.rsvps[0]?.count ?? 0, plan: w.plan, planName: planOf[w.plan].name, photos: w.photos?.length ?? 0, studio: w.studio_id === ownerId,
     news: fresh.get(w.id) ?? { answers: 0, wishes: 0 },
   }));
 }
@@ -165,10 +166,11 @@ export async function deletePhotos(weddingId: string, keys: string[]) {
   if (error) throw new Error(`Xoá ảnh cũ: ${error.message}`);
 }
 
-const publishResult = z.array(z.object({ status: z.enum(["ok", "conflict", "slug_taken", "too_many_slugs", "not_found"]), revision: z.int() })).length(1);
+const publishResult = z.array(z.object({ status: z.enum(["ok", "conflict", "slug_taken", "too_many_slugs", "not_found", "no_credit"]), revision: z.int() })).length(1);
 
-export async function savePublished(input: { ownerId: string; weddingId: string; baseRevision: number; slug: string; templateId: string; content: PublishedContent }) {
-  const { data, error } = await createAdminClient().rpc("publish_invitation", {
+/** `credit`: studio xuất bản thiệp mới, trừ một lượt trong cùng thao tác. */
+export async function savePublished(input: { credit: boolean; ownerId: string; weddingId: string; baseRevision: number; slug: string; templateId: string; content: PublishedContent }) {
+  const { data, error } = await createAdminClient().rpc(input.credit ? "publish_with_credit" : "publish_invitation", {
     p_owner_id: input.ownerId,
     p_wedding_id: input.weddingId,
     p_base_revision: input.baseRevision,

@@ -37,7 +37,7 @@ src/
     [slug]/          trang thiệp công khai
   components/ui/     thành phần shadcn/ui
   components/        thành phần dùng ở nhiều tính năng
-  features/          code theo tính năng: editor, guests, rsvp, billing...
+  features/          code theo tính năng: editor, guests, rsvp, billing, studio...
   templates/         mỗi mẫu thiệp một thư mục
   lib/               hàm dùng chung: ngày, âm lịch, ảnh, định dạng
 supabase/migrations/ mọi thay đổi cơ sở dữ liệu
@@ -73,6 +73,7 @@ Từ dùng thống nhất:
 | `guest` | Khách mời | Một lời mời, có thể gồm nhiều người |
 | `rsvp` | Xác nhận tham dự | Phản hồi của khách |
 | `wish` | Lời chúc | Nội dung trong sổ lưu bút |
+| `studio` | Studio, đại lý | Tài khoản mua lượt (`credits`) để làm thiệp cho cặp đôi |
 | `side: "groom" \| "bride"` | Nhà trai, nhà gái | Bên của khách, chỉ để lọc và thống kê |
 | `host: "groom" \| "bride" \| "both"` | Nhà trai, nhà gái, chung | Bên tổ chức một lễ |
 
@@ -98,7 +99,7 @@ Từ dùng thống nhất:
 - Không ghi tên, số điện thoại, số tài khoản hay mã khách vào log và công cụ thống kê.
 - Trang thiệp và trang Các cặp đôi đặt `noindex`. Xác nhận tham dự và lời chúc phải giới hạn tần suất gửi. Lời chúc chưa được cặp đôi cho hiện thì không được gửi về máy của khách khác.
 - Wedora không giữ tiền mừng. QR chuyển thẳng vào tài khoản của cặp đôi.
-- Tiền mua gói chuyển thẳng vào tài khoản của Wedora, quản trị đối chiếu rồi mở gói, hoặc SePay báo tiền vào thì gói tự mở khi quản trị bật (`receive_transfer`). Đổi gói chỉ qua các hàm trong cơ sở dữ liệu có khoá dòng (`create_order`, `settle_order`, `refund_order`, `grant_plan`, `hand_over`), không ghi thẳng `weddings.plan`. Số tiền luôn tính ở máy chủ.
+- Tiền mua gói chuyển thẳng vào tài khoản của Wedora, quản trị đối chiếu rồi mở gói, hoặc SePay báo tiền vào thì gói tự mở khi quản trị bật (`receive_transfer`). Đổi gói chỉ qua các hàm trong cơ sở dữ liệu có khoá dòng (`create_order`, `settle_order`, `refund_order`, `grant_plan`, `hand_over`; với studio là `create_credit_order`, `grant_credits`, `publish_with_credit`, `claim_wedding`, `decide_studio`), không ghi thẳng `weddings.plan` hay `studios.credits`. Số tiền luôn tính ở máy chủ.
 - Webhook thanh toán phải xác minh chữ ký, đối chiếu số tiền, và xử lý lặp lại nhiều lần vẫn ra một kết quả. Khoản tiền không liên quan tới Wedora thì không lưu.
 - Chỉ thay đổi cơ sở dữ liệu bằng migration, không sửa tay trên bản chạy thật.
 
@@ -210,7 +211,7 @@ Khai báo thành biến theo tên của shadcn/ui. Không viết mã màu trực
 12. Dữ liệu mẫu phải là giả rõ ràng. Bản nháp mới có đủ nội dung mẫu như trang xem thử, gồm ba ảnh cưới cho mỗi mẫu; ảnh mẫu là tranh vẽ (`scripts/draw-sample-photos.py`, tranh bìa ở `scripts/draw-covers.py`), không dùng ảnh người trông như thật; trình sửa phải nhắc ở mọi phần còn nội dung mẫu, và không bao giờ chèn nội dung mẫu vào thiệp đã có nội dung của người dùng. Số tài khoản mẫu không bao giờ xuất hiện trong thiệp của người dùng.
 
 13. Mỗi mẫu thuộc một nhóm phong cách (`templates/styles.ts`), để lọc khi chọn mẫu. Danh sách nhiều mẫu luôn nằm trong tấm trượt, không trải ra giữa form.
-14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Gói dùng chung cho mọi thiệp của một tài khoản; nó nằm ở `weddings.plan` của từng đám cưới và các hàm trong cơ sở dữ liệu giữ cho chúng bằng nhau. Số thiệp theo gói, `open_wedding` chặn khi đã đủ; tên, giá và giới hạn của gói do quản trị đặt (`plan_settings`), lấy qua `getPlans`, chỗ tính tiền dùng `readPlans`; không viết cứng tên gói hay con số trong giao diện. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
+14. Gói (miễn phí hay Trọn vẹn), ẩn hiện và thứ tự của mẫu do quản trị đặt, lưu ở bảng `template_settings`. Nơi hiển thị lấy qua `getCatalog`, chỗ kiểm tra quyền dùng `readCatalog`; không đọc thẳng `free` trong code của mẫu. Gói dùng chung cho mọi thiệp của một tài khoản; nó nằm ở `weddings.plan` của từng đám cưới và các hàm trong cơ sở dữ liệu giữ cho chúng bằng nhau; riêng thiệp studio làm bằng lượt (`studio_id`) luôn đủ quyền và không bị hạ theo tài khoản. Số thiệp theo gói, `open_wedding` chặn khi đã đủ; tên, giá và giới hạn của gói do quản trị đặt (`plan_settings`), lấy qua `getPlans`, chỗ tính tiền dùng `readPlans`; không viết cứng tên gói hay con số trong giao diện. Bản nhớ của danh mục chỉ giữ lựa chọn của quản trị, vì nó sống qua các lần triển khai.
 
 Mỗi mẫu phải qua danh sách này trước khi phát hành:
 

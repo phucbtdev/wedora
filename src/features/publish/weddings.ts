@@ -17,20 +17,20 @@ export function guestsHref(account: SignedIn) {
 const allowance = ({ billing }: SignedIn) => billing.plans[billing.plan].weddings;
 
 /** Còn tạo thêm được thiệp. Chỉ để hiện nút; máy chủ vẫn tự kiểm tra. */
-export const canCreate = (account: SignedIn) => account.admin || account.weddings.length < allowance(account);
+export const canCreate = (account: SignedIn) => account.admin || (account.billing.studio ? account.billing.studio.credits > 0 : account.weddings.length < allowance(account));
 
-/** "Đã tạo 1 trên 2 thiệp", trống khi không có gì để đếm: quản trị không giới hạn, hoặc gói chỉ có một thiệp. */
-export const usageOf = (account: SignedIn) => (account.admin || (allowance(account) === 1 && account.weddings.length < 2) ? "" : `Đã tạo ${account.weddings.length} trên ${allowance(account)} thiệp`);
+/** "Còn 8 lượt tạo thiệp" với studio, "Đã tạo 1 trên 2 thiệp" với người mua gói; trống khi không có gì để đếm: quản trị không giới hạn, hoặc gói chỉ có một thiệp. */
+export const usageOf = (account: SignedIn) => account.billing.studio ? `Còn ${account.billing.studio.credits.toLocaleString("vi-VN")} lượt tạo thiệp` : (account.admin || (allowance(account) === 1 && account.weddings.length < 2) ? "" : `Đã tạo ${account.weddings.length} trên ${allowance(account)} thiệp`);
 
 /** Tài khoản đang làm việc với nhiều thiệp. */
-export const managesMany = (account: SignedIn) => account.admin || account.weddings.length > 1;
+export const managesMany = (account: SignedIn) => account.admin || account.billing.studio !== null || account.weddings.length > 1;
 
 /**
  * Thiệp đã xuất bản ứng với bản nháp trên máy. Còn tạo thêm được thì bản nháp lạ là một thiệp mới;
  * tài khoản chỉ có một thiệp thì bản nháp nào cũng ứng với thiệp đó, và hộp xuất bản sẽ hỏi giữ bản nào.
  */
 export const weddingOfDraft = (account: SignedIn, weddingId: string | undefined): PublishedWedding | null =>
-  account.weddings.find((w) => w.weddingId === weddingId) ?? (canCreate(account) || account.weddings.length > 1 ? null : (account.weddings[0] ?? null));
+  account.weddings.find((w) => w.weddingId === weddingId) ?? (canCreate(account) || managesMany(account) ? null : (account.weddings[0] ?? null));
 
 /** Ghi thay đổi của một thiệp vào danh sách; thiệp vừa xuất bản lần đầu thì đứng đầu. */
 export const withWedding = (account: SignedIn, next: PublishedWedding): SignedIn => ({

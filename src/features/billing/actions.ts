@@ -7,14 +7,12 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getPlans, readPlans } from "@/lib/supabase/plans";
 import { currentUser, isAdmin } from "@/lib/supabase/user";
 import { coverNames, publishedContentSchema } from "@/lib/wedding";
-import { banks } from "./banks";
-import { readSepay } from "./sepay-repository";
-import { closeOwnOrder, countPublished, createOrder, latestOrder, ownOrderStatus, readPaymentAccount, saveHideCredit, type Order } from "./repository";
-import { vietQrImage } from "./vietqr";
+import { activeStudio } from "@/features/studio/repository";
+import { paymentOf, type Payment } from "./payment";
+import { closeOwnOrder, countPublished, createOrder, latestOrder, ownOrderStatus, saveHideCredit, type Order } from "./repository";
 
-export type Payment = { qr: string; bank: string; account: string; holder: string };
 export type PlanState =
-  | { state: "unavailable" | "signed-out" | "admin" }
+  | { state: "unavailable" | "signed-out" | "admin" | "studio" }
   | {
       state: "ready";
       /** null khi tài khoản chưa có đám cưới nào trên máy chủ */
@@ -39,8 +37,6 @@ const STALE = "Đơn này vừa thay đổi. Hãy tải lại trang để xem tr
 async function stateOf(wedding: StoredWedding | null): Promise<PlanState> {
   if (!wedding) return { state: "ready", weddingId: null, couple: "", plan: "free", used: 0, hideCredit: false, order: null, payment: null, auto: false };
   const order = await latestOrder(wedding.owner_id);
-  const account = order?.status === "pending" ? await readPaymentAccount() : null;
-  const auto = order?.status === "pending" || order?.status === "reported" ? (await readSepay()).enabled : false;
   return {
     state: "ready",
     weddingId: wedding.id,
@@ -49,8 +45,7 @@ async function stateOf(wedding: StoredWedding | null): Promise<PlanState> {
     used: await countPublished(wedding.owner_id),
     hideCredit: wedding.hide_credit,
     order,
-    auto,
-    payment: order && account && { qr: await vietQrImage({ bin: account.bin, account: account.account, amount: order.amount, content: order.code }), bank: banks[account.bin] ?? "", account: account.account, holder: account.holder },
+    ...(await paymentOf(order)),
   };
 }
 
@@ -65,6 +60,7 @@ export async function getPlanState(weddingId?: unknown): Promise<PlanState> {
   const user = await currentUser();
   if (!user) return { state: "signed-out" };
   if (isAdmin(user)) return { state: "admin" };
+  if (await activeStudio(user.id)) return { state: "studio" };
   return stateOf(await ownWedding(user.id, weddingId));
 }
 
@@ -79,6 +75,7 @@ export async function registerPlan(weddingId: unknown, input: unknown): Promise<
   const user = await currentUser();
   if (!user) return { ok: false, message: SIGNED_OUT };
   if (isAdmin(user)) return { ok: false, message: "Tài khoản quản trị dùng được mọi mẫu, không cần đăng ký gói." };
+  if (await activeStudio(user.id)) return { ok: false, message: "Tài khoản studio mua lượt tạo thiệp, không cần mua gói. Hãy tải lại trang." };
   const plan = z.enum(paidPlanIds).parse(input);
   const wedding = (await ownWedding(user.id, weddingId)) ?? (await openWedding(user.id, null, 1));
   const plans = await readPlans();

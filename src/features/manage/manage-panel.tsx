@@ -41,7 +41,7 @@ export function ManagePanel({ account }: { account: SignedInAccount }) {
 
   const { weddings, billing } = account;
   const usage = usageOf(account);
-  const more = canCreate(account) ? null : planForMore(billing.plans, billing.plan);
+  const more = canCreate(account) || billing.studio ? null : planForMore(billing.plans, billing.plan);
   const { items, total, page, pages } = arrange(weddings, view, q);
   const foundDrafts = local.filter((d) => !q.trim() || matches(d, q));
   const inDrafts = view.group === DRAFTS;
@@ -90,7 +90,8 @@ export function ManagePanel({ account }: { account: SignedInAccount }) {
       </div>
       {(usage || more) && (
         <p className="flex flex-wrap items-center gap-x-3 px-1">
-          <span>{usage || `Gói ${billing.plans[billing.plan].name} tạo được một thiệp`}{usage && ` của gói ${billing.plans[billing.plan].name}`}.</span>
+          <span>{usage || `Gói ${billing.plans[billing.plan].name} tạo được một thiệp`}{usage && !billing.studio && ` của gói ${billing.plans[billing.plan].name}`}.</span>
+          {billing.studio && <Link href="/studio" className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Mua thêm lượt</Link>}
           {more && <Link href={planHref(more)} className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Nâng lên {billing.plans[more].name} để có {billing.plans[more].weddings} thiệp</Link>}
         </p>
       )}

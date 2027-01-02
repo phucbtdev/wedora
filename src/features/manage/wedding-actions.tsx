@@ -10,6 +10,7 @@ import { CopyLinkRow } from "@/features/publish/copy-link-row";
 import { DeleteWedding } from "@/features/publish/delete-wedding";
 import { ListingSwitch, VisibilitySwitch } from "@/features/publish/listing-switch";
 import { LockedNotice } from "@/features/publish/locked-notice";
+import { ClaimShare } from "@/features/studio/claim-share";
 import type { PublishedWedding } from "@/features/publish/weddings";
 
 type Props = {
@@ -41,6 +42,7 @@ export function WeddingActions({ wedding, last, open, pending, alert, onClose, o
           </GroupedList>
           {wedding.locked ? <LockedNotice reason={wedding.locked} /> : <VisibilitySwitch published={wedding} onChange={onChange} />}
           {wedding.visible && <ListingSwitch published={wedding} onChange={onChange} />}
+          {wedding.studio && <ClaimShare key={`giao-${wedding.weddingId}`} weddingId={wedding.weddingId} />}
           <DeleteWedding key={wedding.weddingId} last={last} wedding={wedding} onDeleted={() => onDeleted(wedding)} />
         </>
       )}

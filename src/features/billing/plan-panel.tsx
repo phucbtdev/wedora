@@ -48,6 +48,14 @@ export function PlanPanel({ plans, wanted, weddingId }: Props) {
       </div>
     );
   }
+  if (plan.state === "studio") {
+    return (
+      <div className={`flex flex-col gap-4 ${block}`}>
+        <p>Tài khoản studio mua lượt tạo thiệp, không cần mua gói. Mỗi lượt là một thiệp đủ quyền như gói {plans.full.name}.</p>
+        <Button asChild size="lg"><Link href="/studio">Xem số lượt</Link></Button>
+      </div>
+    );
+  }
   if (plan.state === "signed-out") {
     return <PlanChoice plans={plans} from="free" wanted={wanted}>{(chosen) => <GoogleSignIn next={planHref(chosen)} />}</PlanChoice>;
   }

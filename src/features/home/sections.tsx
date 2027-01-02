@@ -95,6 +95,7 @@ export function Pricing({ freeTemplates, plans }: { freeTemplates: string[]; pla
           </div>
         ))}
       </div>
+      <p className="mt-4 text-center">Làm thiệp cho khách của bạn? <Link href="/studio" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Xem tài khoản studio, đại lý</Link></p>
     </section>
   );
 }

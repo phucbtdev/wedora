@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { readBilling } from "@/features/billing/repository";
+import { activeStudio, type Studio } from "@/features/studio/repository";
 import { refreshCouples } from "@/features/couples/refresh";
 import { overPlan, type PlanId, type Plans } from "@/lib/plans";
 import { returnPath, signInHref } from "@/lib/sign-in";
@@ -27,20 +28,20 @@ import { removeAccount } from "./remove-account";
 export type Account =
   | { state: "unavailable" }
   | { state: "signed-out" }
-  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước */ weddings: PublishedWedding[]; billing: { /** Gói dùng chung cho mọi thiệp của tài khoản */ plan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; plans: Plans } };
+  | { state: "signed-in"; email: string; name: string; /** Ảnh đại diện Google */ photo: string | null; /** Chỉ để hiện lối vào; máy chủ vẫn tự kiểm tra quyền */ admin: boolean; /** Đã xuất bản, mới cập nhật đứng trước */ weddings: PublishedWedding[]; billing: { /** Studio đang hoạt động: mỗi thiệp mới dùng một lượt, không mua gói */ studio: { name: string; credits: number } | null; /** Gói dùng chung cho mọi thiệp của tài khoản */ plan: PlanId; /** Đã báo chuyển tiền, đang chờ Wedora kiểm tra */ waiting: boolean; plans: Plans } };
 
 export async function getAccount(): Promise<Account> {
   if (!isSupabaseConfigured()) return { state: "unavailable" };
   const user = await currentUser();
   if (!user) return { state: "signed-out" };
-  const [billing, plans] = await Promise.all([readBilling(user.id), getPlans()]);
+  const [billing, plans, studio] = await Promise.all([readBilling(user.id), getPlans(), activeStudio(user.id)]);
   return {
     state: "signed-in",
     email: user.email ?? "",
     ...readProfile(user.user_metadata),
     admin: isAdmin(user),
     weddings: await listPublished(user.id),
-    billing: { ...billing, plans },
+    billing: { ...billing, ...(studio && { plan: "full" }), plans, studio: studio && { name: studio.name, credits: studio.credits } },
   };
 }
 
@@ -67,8 +68,9 @@ const SIGNED_OUT = "Phiên đăng nhập đã hết. Hãy đăng nhập lại; n
 const NOT_FOUND = "Không tìm thấy thiệp này trong tài khoản của bạn. Hãy tải lại trang rồi thử lại.";
 type Failure = { ok: false; message: string };
 /** Số thiệp tài khoản này tạo được, null là không giới hạn. */
-const weddingLimit = async (user: User) => (isAdmin(user) ? null : (await getPlans())[(await readBilling(user.id)).plan].weddings);
+const weddingLimit = async (user: User, studio: Studio | null) => (isAdmin(user) || (studio && studio.credits > 0) ? null : (await getPlans())[(await readBilling(user.id)).plan].weddings);
 const publishedPhotos = (w: StoredWedding) => (w.revision > 0 ? publishedContentSchema.parse(w.content).photos.length : 0);
+const NO_CREDIT = "Bạn đã dùng hết lượt tạo thiệp. Hãy mua thêm lượt ở trang Studio; nội dung vẫn giữ nguyên.";
 const needPlan = (reasons: string[]) => `Thiệp có ${reasons.join(" và ")}, nhiều hơn gói đang có. Hãy nâng gói rồi xuất bản; nội dung vẫn giữ nguyên.`;
 
 /** Mã ảnh nào đã có trên máy chủ, và link tải lên cho những ảnh còn thiếu. */
@@ -77,9 +79,10 @@ export async function preparePhotos(input: unknown, weddingId: unknown): Promise
   if (!user) return { ok: false, message: SIGNED_OUT };
   const keys = z.array(z.uuid().nullable()).max(MAX_PHOTOS + MAX_GIFTS + 1).safeParse(input);
   if (!keys.success) return { ok: false, message: `Mỗi thiệp có tối đa một ảnh bìa, ${MAX_PHOTOS} ảnh cưới và ${MAX_GIFTS} ảnh QR.` };
-  const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), await weddingLimit(user));
+  const studio = await activeStudio(user.id);
+  const wedding = await openWedding(user.id, z.uuid().nullable().parse(weddingId), await weddingLimit(user, studio));
   // Không nhận ảnh vượt gói lên kho, kể cả khi thiệp chưa được xuất bản.
-  const allowed = Math.max((await getPlans())[wedding.plan].photos, publishedPhotos(wedding));
+  const allowed = Math.max((await getPlans())[studio && studio.credits > 0 ? "full" : wedding.plan].photos, publishedPhotos(wedding));
   if (!isAdmin(user) && keys.data.length > allowed + MAX_GIFTS + 1) return { ok: false, message: needPlan([`${keys.data.length} ảnh`]) };
   const stored = await listPhotoKeys(wedding.id);
   const missing = keys.data.filter((k) => k === null || !stored.has(k));
@@ -115,15 +118,21 @@ export async function publish(input: unknown): Promise<PublishResult> {
   }
 
   // Đã đủ số thiệp của gói thì `openWedding` trả lại thiệp đã có và người dùng bị hỏi ở bước dưới.
-  const wedding = await openWedding(user.id, base?.weddingId ?? null, await weddingLimit(user));
+  const studio = isAdmin(user) ? null : await activeStudio(user.id);
+  const wedding = await openWedding(user.id, base?.weddingId ?? null, await weddingLimit(user, studio));
   const conflict = { ok: false, reason: "conflict", message: "Tài khoản này đã có thiệp mới hơn bản trên máy này." } as const;
-  if (wedding.revision > 0 && base?.weddingId !== wedding.id) return conflict;
+  if (wedding.revision > 0 && base?.weddingId !== wedding.id) return studio ? { ok: false, message: NO_CREDIT } : conflict;
 
+  // Studio: thiệp mới luôn dùng một lượt; thiệp có từ trước khi thành studio chỉ dùng lượt khi vượt gói đang có.
+  let credit = studio !== null && wedding.revision === 0 && !wedding.studio_id;
   if (!isAdmin(user)) {
-    const plan = (await getPlans())[wedding.plan];
+    const plans = await getPlans();
     // Đọc thẳng cơ sở dữ liệu chứ không qua bản nhớ. Thứ đã có trong thiệp đã xuất bản thì vẫn cập nhật được sau khi mẫu chuyển sang trả phí hay gói giảm số ảnh.
     const templateFree = wedding.template_id === templateId || (await readCatalog()).some((t) => t.id === templateId && t.free);
-    const reasons = overPlan({ ...plan, photos: Math.max(plan.photos, publishedPhotos(wedding)) }, { templateFree, templateName: template.name, photos: content.photos.length });
+    const over = (plan: PlanId) => overPlan({ ...plans[plan], photos: Math.max(plans[plan].photos, publishedPhotos(wedding)) }, { templateFree, templateName: template.name, photos: content.photos.length });
+    if (studio && wedding.plan === "free" && over("free").length > 0) credit = true;
+    if (credit && studio?.credits === 0) return { ok: false, message: NO_CREDIT };
+    const reasons = over(credit && wedding.plan === "free" ? "full" : wedding.plan);
     if (reasons.length > 0) return { ok: false, message: needPlan(reasons) };
   }
 
@@ -131,7 +140,7 @@ export async function publish(input: unknown): Promise<PublishResult> {
   const used = new Set(allPhotos<{ key: string }>(content).map((p) => p.key));
   if ([...used].some((key) => !stored.has(key))) return { ok: false, message: "Có ảnh chưa tải lên xong. Hãy thử lại." };
 
-  const result = await savePublished({ ownerId: user.id, weddingId: wedding.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
+  const result = await savePublished({ credit, ownerId: user.id, weddingId: wedding.id, baseRevision: wedding.revision > 0 ? (base?.revision ?? 0) : 0, slug, templateId, content });
   switch (result.status) {
     case "conflict":
       return conflict;
@@ -141,6 +150,8 @@ export async function publish(input: unknown): Promise<PublishResult> {
     }
     case "too_many_slugs":
       return { ok: false, reason: "slug", message: "Thiệp này đã đổi đường link 10 lần. Hãy dùng lại một đường link cũ." };
+    case "no_credit":
+      return { ok: false, message: NO_CREDIT };
     case "not_found":
       return { ok: false, message: "Không tìm thấy đám cưới. Hãy tải lại trang rồi thử lại." };
   }

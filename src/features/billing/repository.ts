@@ -16,9 +16,9 @@ export const newOrderCode = () => `WEDORA${Array.from({ length: 6 }, () => lette
 const orderSchema = z.object({ id: z.uuid(), code: z.string(), plan: z.enum(paidPlanIds), from_plan: z.enum(planIds), amount: z.int(), status: z.enum(orderStatuses), handed_over_at: z.string().nullable() });
 export type Order = { id: string; code: string; plan: PaidPlanId; fromPlan: PlanId; amount: number; status: OrderStatus; handedOver: boolean };
 
-/** Đơn mới nhất của tài khoản. */
+/** Đơn mua gói mới nhất của tài khoản, không tính đơn mua lượt của studio. */
 export async function latestOrder(ownerId: string): Promise<Order | null> {
-  const { data, error } = await createAdminClient().from("orders").select("id, code, plan, from_plan, amount, status, handed_over_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const { data, error } = await createAdminClient().from("orders").select("id, code, plan, from_plan, amount, status, handed_over_at").eq("owner_id", ownerId).not("plan", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error(`Đọc đơn: ${error.message}`);
   if (!data) return null;
   const { from_plan, handed_over_at, ...o } = orderSchema.parse(data);
@@ -31,7 +31,7 @@ export async function ownOrderStatus(ownerId: string, orderId: string): Promise<
   return data && z.enum(orderStatuses).parse(data.status);
 }
 
-const created = z.enum(["ok", "not_found", "owned", "waiting", "changed", "too_many"]);
+const created = z.enum(["ok", "not_found", "owned", "studio", "waiting", "changed", "too_many"]);
 
 export async function createOrder(input: { ownerId: string; weddingId: string; from: PlanId; plan: PaidPlanId; amount: number }) {
   const { data, error } = await createAdminClient().rpc("create_order", { p_owner_id: input.ownerId, p_wedding_id: input.weddingId, p_from_plan: input.from, p_plan: input.plan, p_amount: input.amount, p_code: newOrderCode() });

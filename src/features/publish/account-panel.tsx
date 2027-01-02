@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Gem, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Table2, Users } from "lucide-react";
+import { ExternalLink, Gem, Heart, House, LayoutTemplate, LogOut, Pencil, Shield, Store, Table2, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CountBadge } from "@/components/count-badge";
@@ -29,10 +29,11 @@ const Page = ({ title, children }: { title: string; children: ReactNode }) => (
   </>
 );
 
-const Discover = () => (
+const Discover = ({ studioLink = true }: { studioLink?: boolean }) => (
   <GroupedList>
     <li><Link href="/mau-thiep" className={rowAction}><ActionRow color="rose" icon={<LayoutTemplate />} chevron>Kho mẫu thiệp</ActionRow></Link></li>
     <li><Link href="/cap-doi" className={rowAction}><ActionRow color="plum" icon={<Heart />} chevron>Các cặp đôi</ActionRow></Link></li>
+    {studioLink && <li><Link href="/studio" className={rowAction}><ActionRow color="blue" icon={<Store />} chevron>Dành cho studio, đại lý</ActionRow></Link></li>}
     <li><Link href="/" className={rowAction}><ActionRow color="gray" icon={<House />} chevron>Trang chủ Wedora</ActionRow></Link></li>
   </GroupedList>
 );
@@ -76,8 +77,9 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
   }
   const many = managesMany(account);
   const usage = usageOf(account);
-  const plan = <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {account.billing.plans[account.billing.plan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>;
-  const manage = <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length}){usage && <span className="block text-sm font-normal text-muted-foreground">{usage}</span>}</ActionRow></Link></li>;
+  const { studio } = account.billing;
+  const plan = studio ? <li><Link href="/studio" className={rowAction}><ActionRow color="gold" icon={<Store />} chevron><span className="block wrap-anywhere">{studio.name}</span><span className="block text-sm font-normal text-muted-foreground">{usage}, mua thêm lượt</span></ActionRow></Link></li> : <li><Link href={planHref()} className={rowAction}><ActionRow color="gold" icon={<Gem />} chevron>Gói {account.billing.plans[account.billing.plan].name}{account.billing.waiting && <span className="block text-sm font-normal text-muted-foreground">Đang chờ Wedora kiểm tra khoản chuyển</span>}</ActionRow></Link></li>;
+  const manage = <li><Link href="/quan-ly-thiep" className={rowAction}><ActionRow color="plum" icon={<Table2 />} chevron>Quản lý thiệp ({account.weddings.length}){usage && !studio && <span className="block text-sm font-normal text-muted-foreground">{usage}</span>}</ActionRow></Link></li>;
   const published = many ? undefined : account.weddings[0];
   return (
     <Page title="Tài khoản">
@@ -107,12 +109,12 @@ export function AccountPanel({ failed, locked, next }: { failed: boolean; locked
       {published?.visible && <ListingSwitch published={published} onChange={(next) => setAccount(withWedding(account, next))} />}
       {published && <DeleteWedding last wedding={published} onDeleted={() => { setDeleted(published.couple); setAccount(withoutWedding(account, published.weddingId)); }} />}
       {!many && !published && deleted && <p role="status" className="px-4 font-medium">Đã xoá thiệp {deleted}.</p>}
-      <Discover />
+      <Discover studioLink={!studio && !account.admin} />
       {account.admin && <GroupedList><li><Link href="/quan-tri" className={rowAction}><ActionRow color="gray" icon={<Shield />} chevron>Quản trị Wedora</ActionRow></Link></li></GroupedList>}
       <GroupedList>
         <li><button type="button" className={rowAction} onClick={() => signOut().then(() => setAccount({ state: "signed-out" }), () => setError(true))}><ActionRow color="red" icon={<LogOut />}>Đăng xuất</ActionRow></button></li>
       </GroupedList>
-      {!account.admin && <DeleteAccount email={account.email} weddings={account.weddings} onDeleted={() => { setRemoved(true); setAccount({ state: "signed-out" }); }} />}
+      {!account.admin && <DeleteAccount credits={account.billing.studio?.credits ?? 0} email={account.email} weddings={account.weddings} onDeleted={() => { setRemoved(true); setAccount({ state: "signed-out" }); }} />}
       {error && <p role="alert" className="px-4 text-destructive">Chưa đăng xuất được. Hãy kiểm tra mạng rồi thử lại.</p>}
     </Page>
   );

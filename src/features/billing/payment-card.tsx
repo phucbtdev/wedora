@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { useCopy } from "@/features/publish/share-link";
 import { formatMoney } from "@/lib/plans";
 import { site, zaloLink } from "@/lib/site";
-import type { Payment } from "./actions";
-import type { Order } from "./repository";
+import type { Payment } from "./payment";
+import type { Order as PlanOrder } from "./repository";
 import { SaveQr } from "./save-qr";
+
+/** Đơn mua gói hoặc đơn mua lượt của studio. */
+type Order = Pick<PlanOrder, "code" | "amount">;
 
 const ZaloButton = ({ children, primary }: { children: string; primary?: boolean }) => zaloLink && <Button asChild size="lg" variant={primary ? "default" : "outline"} className="w-full"><a href={zaloLink} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" className="size-5" />{children}</a></Button>;
 

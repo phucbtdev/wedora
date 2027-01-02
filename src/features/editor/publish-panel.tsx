@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlanNotice } from "@/features/billing/plan-notice";
-import { overPlan, planFor, planForMore, planHref } from "@/lib/plans";
+import { overPlan, type PlanId, planFor, planForMore, planHref } from "@/lib/plans";
 import { refreshAccount, setAccount as shareAccount } from "@/features/publish/account-store";
 import { changeVisibility, loadPublished, signOut, type Account } from "@/features/publish/actions";
 import { ListingSwitch } from "@/features/publish/listing-switch";
@@ -103,14 +103,14 @@ export function PublishPanel({ draft, templateFree, issues, onGoTo, onClose }: P
       issues={issues}
       onGoTo={onGoTo}
       onClose={onClose}
-      onPublished={(published) => update(withWedding(account, published))}
+      onPublished={(published, charged) => update({ ...withWedding(account, published), billing: charged && account.billing.studio ? { ...account.billing, studio: { ...account.billing.studio, credits: account.billing.studio.credits - 1 } } : account.billing })}
       onReload={() => setAttempt((n) => n + 1)}
       onSignOut={async () => { await signOut(); update({ state: "signed-out" }); }}
     />
   );
 }
 
-type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Bản nháp này là thiệp mới nhưng tài khoản đã đủ số thiệp của gói */ full: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; billing: Extract<Account, { state: "signed-in" }>["billing"]; onPublished: (p: PublishedWedding) => void; onReload: () => void; onSignOut: () => Promise<void> };
+type SignedInProps = Props & { email: string; published: PublishedWedding | null; /** Tài khoản đã có thiệp khác và được tạo thêm */ another: boolean; /** Bản nháp này là thiệp mới nhưng tài khoản đã đủ số thiệp của gói */ full: boolean; /** Dùng được mẫu trả phí mà không cần thanh toán */ admin: boolean; billing: Extract<Account, { state: "signed-in" }>["billing"]; onPublished: (p: PublishedWedding, /** Studio vừa dùng một lượt */ charged?: boolean) => void; onReload: () => void; onSignOut: () => Promise<void> };
 
 function SignedIn({ email, published, another, full, admin, billing, draft, templateFree, issues, onGoTo, onClose, onPublished, onReload, onSignOut }: SignedInProps) {
   const slugId = useId();
@@ -130,11 +130,16 @@ function SignedIn({ email, published, another, full, admin, billing, draft, temp
   const template = findTemplate(draft.templateId);
   // Khách đang thấy đúng nội dung này: việc nên làm là gửi link, không phải cập nhật lần nữa.
   const synced = Boolean(published?.visible) && !conflict && !draft.changed && slug === published?.slug;
-  const { plan } = billing;
-  const more = full ? planForMore(billing.plans, plan) : null;
+  const { studio } = billing;
+  // Thiệp studio có từ trước khi thành studio giữ gói riêng của nó; thiệp mới thì luôn đủ quyền, đổi lại dùng một lượt.
+  const plan = studio ? (published?.plan ?? billing.plan) : billing.plan;
+  const more = full && !studio ? planForMore(billing.plans, plan) : null;
   // Thứ đã có trong thiệp đã xuất bản thì vẫn cập nhật được, kể cả khi mẫu chuyển sang trả phí hay gói giảm số ảnh.
   const usage = { templateFree: templateFree || published?.templateId === template.id, templateName: template.name, photos: content.photos.length };
-  const missing = admin ? [] : overPlan({ ...billing.plans[plan], photos: Math.max(billing.plans[plan].photos, published?.photos ?? 0) }, usage);
+  const over = (id: PlanId) => overPlan({ ...billing.plans[id], photos: Math.max(billing.plans[id].photos, published?.photos ?? 0) }, usage);
+  const charge = studio !== null && (!published || (plan === "free" && over(plan).length > 0));
+  const planAfter = charge && plan === "free" ? "full" : plan;
+  const missing = admin ? [] : over(planAfter);
   const required = issues.filter((i) => i.required);
 
   const run = (task: () => Promise<void>) =>
@@ -159,7 +164,7 @@ function SignedIn({ email, published, another, full, admin, billing, draft, temp
         setSlug(result.slug);
         setDone(true);
         setReplace(false);
-        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 }, plan, planName: billing.plans[plan].name, photos: content.photos.length });
+        onPublished({ weddingId: result.weddingId, revision: result.revision, slug: result.slug, visible: !published?.locked, locked: published?.locked ?? "", listed: published?.listed ?? false, couple: coverNames(currentDraft().content).join(" & "), templateId: currentDraft().templateId, date: currentDraft().content.date, updatedAt: new Date().toISOString(), responses: published?.responses ?? 0, news: published?.news ?? { answers: 0, wishes: 0 }, plan: planAfter, planName: billing.plans[planAfter].name, photos: content.photos.length, studio: charge || (published?.studio ?? false) }, charge);
         return;
       }
       setError({ message: result.message, slug: result.reason === "slug" });
@@ -199,7 +204,13 @@ function SignedIn({ email, published, another, full, admin, billing, draft, temp
 
       {another && !published && <p className="px-1">Đây sẽ là một thiệp mới, không ảnh hưởng các thiệp đã xuất bản. Muốn sửa thiệp cũ, hãy mở từ <Link href="/quan-ly-thiep" className="font-medium text-primary underline underline-offset-4">Quản lý thiệp</Link>.</p>}
 
-      {full && !published ? (
+      {studio && charge && studio.credits === 0 && (!conflict || replace) ? (
+        <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">
+          <p className="font-semibold">Bạn đã dùng hết lượt tạo thiệp</p>
+          <p>{published ? "Mẫu hoặc số ảnh này cần một lượt." : "Mỗi thiệp mới cần một lượt."} Bản này vẫn được lưu trên máy, mua thêm lượt rồi xuất bản sau cũng được.</p>
+          <Button asChild size="lg"><Link href="/studio">Mua thêm lượt</Link></Button>
+        </div>
+      ) : full && !published ? (
         <div className="flex flex-col gap-3 rounded-3xl bg-background p-5">
           <p className="font-semibold">Bạn đã tạo đủ {billing.plans[plan].weddings} thiệp của gói {billing.plans[plan].name}</p>
           <p>Bản này vẫn được lưu trên máy. Muốn xuất bản thành thiệp mới, hãy {more && "nâng gói hoặc "}xoá bớt một thiệp cũ.</p>
@@ -228,6 +239,7 @@ function SignedIn({ email, published, another, full, admin, billing, draft, temp
               {published && <span className="mt-1 block">Đổi đường link thì link cũ vẫn mở được.</span>}
             </p>
           </div>
+          {studio && charge && <p className="px-1">{published ? "Cập nhật này" : "Thiệp này"} dùng <strong className="font-semibold">1 lượt</strong>. Bạn còn {studio.credits.toLocaleString("vi-VN")} lượt.</p>}
           {synced && !done && <p className="px-1 text-muted-foreground">Khách đang thấy đúng nội dung này.</p>}
           <Button size="lg" variant={synced ? "outline" : "default"} onClick={submit} disabled={pending || required.length > 0} className="w-full">
             {!published && !pending && <Send aria-hidden="true" className="size-5" />}

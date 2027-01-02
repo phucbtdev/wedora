@@ -12,9 +12,11 @@ import { FeatureList } from "@/components/feature-list";
 import { featuresOf, formatMoney, planIds, type PlanId, type Plans } from "@/lib/plans";
 import { AdminData } from "./admin-data";
 import { getPlansAsAdmin } from "./order-actions";
+import { PackList } from "./pack-list";
 import { PlanForm } from "./plan-form";
+import type { Pack } from "@/features/studio/schema";
 
-export type PlansView = { plans: Plans; freeTemplates: string[] };
+export type PlansView = { plans: Plans; freeTemplates: string[]; packs: Pack[] };
 
 export function PlansPanel() {
   return (
@@ -52,6 +54,7 @@ function PlanCards({ initial }: { initial: PlansView }) {
         })}
       </ul>
       <p className="mt-5 text-sm text-muted-foreground">Mẫu nào miễn phí thì chọn ở <Link href="/quan-tri/mau-thiep" className="font-medium text-primary underline underline-offset-4">Mẫu thiệp</Link>.</p>
+      <PackList initial={initial.packs} />
       <BottomSheet open={open} onClose={() => setOpen(false)} onClosed={() => opener.current?.focus({ preventScroll: true })} title={`Gói ${plans[editing].name}`}>
         <PlanForm key={visit} plan={plans[editing]} onSaved={(next) => { setPlans(next); setSaved(`Đã lưu gói ${next[editing].name}. Website đã đổi theo.`); setOpen(false); }} />
       </BottomSheet>

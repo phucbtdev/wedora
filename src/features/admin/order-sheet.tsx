@@ -39,6 +39,9 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
     });
   const dialog = { pending, error, onCancel: () => ask(null) };
   const money = formatMoney(o.amount);
+  const { credits } = o;
+  const unlock = credits ? "cộng lượt" : "mở gói";
+  const takeBack = credits ? "Thu hồi lượt" : "Thu hồi gói";
   const waitingForUs = o.status === "paid" && o.plan === "assisted" && !o.handedOverAt;
 
   // Việc cần làm đứng ngay sau thông tin đơn, để trên điện thoại không phải cuộn mới thấy.
@@ -47,21 +50,21 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
     <BottomSheet open={open} onClose={onClose} onClosed={onClosed} title={o.code}>
       <GroupedList>
         <DetailRow color="green" icon={<Rocket />} label="Trạng thái"><OrderBadge status={o.status} /></DetailRow>
-        <DetailRow color="gold" icon={<Gem />} label="Gói">{o.planName}, {orderMoney(o)}</DetailRow>
+        <DetailRow color="gold" icon={<Gem />} label={credits ? "Mua" : "Gói"}>{o.planName}, {orderMoney(o)}</DetailRow>
         <DetailRow color="blue" icon={<Mail />} label="Email">{o.email || "Tài khoản đã xoá"}</DetailRow>
-        <DetailRow color="rose" icon={<Heart />} label="Thiệp">{o.gone ? "Đã bị xoá" : o.couple || "Chưa xuất bản"}</DetailRow>
+        {!credits && <DetailRow color="rose" icon={<Heart />} label="Thiệp">{o.gone ? "Đã bị xoá" : o.couple || "Chưa xuất bản"}</DetailRow>}
       </GroupedList>
       {step === "confirm" ? (
-        <Confirm ask={`Đã nhận đủ ${money}?`} label="Đã nhận tiền, mở gói" doing="Đang mở gói…" {...dialog} onConfirm={() => run({ id: o.id, change: "confirm" })}>
-          <p>Hãy mở sao kê và so cả hai: số tiền <strong className="font-semibold">{money}</strong> và nội dung <strong className="font-semibold">{o.code}</strong>. Khách dùng được gói {o.planName} ngay sau khi bạn bấm.</p>
+        <Confirm ask={`Đã nhận đủ ${money}?`} label={`Đã nhận tiền, ${unlock}`} doing="Đang xử lý…" {...dialog} onConfirm={() => run({ id: o.id, change: "confirm" })}>
+          <p>Hãy mở sao kê và so cả hai: số tiền <strong className="font-semibold">{money}</strong> và nội dung <strong className="font-semibold">{o.code}</strong>. {credits ? `Studio có thêm ${credits} lượt` : `Khách dùng được gói ${o.planName}`} ngay sau khi bạn bấm.</p>
         </Confirm>
       ) : step === "reject" ? (
         <Confirm ask="Huỷ đơn này?" label="Huỷ đơn" doing="Đang huỷ…" risky {...dialog} onConfirm={() => run({ id: o.id, change: "reject" })}>
-          <p>Chỉ huỷ khi sao kê không có khoản chuyển này. Khách sẽ thấy đơn bị huỷ và lời nhắn liên hệ Wedora. Tìm thấy tiền sau đó thì vẫn mở gói được từ đơn này.</p>
+          <p>Chỉ huỷ khi sao kê không có khoản chuyển này. Khách sẽ thấy đơn bị huỷ và lời nhắn liên hệ Wedora. Tìm thấy tiền sau đó thì vẫn {unlock} được từ đơn này.</p>
         </Confirm>
       ) : step === "refund" ? (
-        <Confirm ask={o.amount > 0 ? "Thu hồi gói sau khi trả tiền?" : "Thu hồi gói đã tặng?"} label="Thu hồi gói" doing="Đang thu hồi…" risky {...dialog} onConfirm={() => run({ id: o.id, change: "refund" })}>
-          <p>{o.amount > 0 && `Wedora không tự chuyển tiền: bạn phải tự chuyển trả ${money} cho khách. `}Thiệp trở về gói trước. Thiệp đã xuất bản vẫn mở, khách mời không bị ảnh hưởng.</p>
+        <Confirm ask={o.amount > 0 ? `${takeBack} sau khi trả tiền?` : `${takeBack} đã tặng?`} label={takeBack} doing="Đang thu hồi…" risky {...dialog} onConfirm={() => run({ id: o.id, change: "refund" })}>
+          <p>{o.amount > 0 && `Wedora không tự chuyển tiền: bạn phải tự chuyển trả ${money} cho khách. `}{credits ? `Studio bị trừ ${credits} lượt. ` : "Thiệp trở về gói trước. "}Thiệp đã xuất bản vẫn mở, khách mời không bị ảnh hưởng.</p>
         </Confirm>
       ) : step === "handOver" ? (
         <AdminData load={listOwnWeddings} input={undefined} loading={<Skeleton className="h-56 rounded-3xl" />}>
@@ -69,11 +72,11 @@ export function OrderSheet({ order: o, open, onClose, onClosed, onChanged }: Pro
         </AdminData>
       ) : (
         <GroupedList>
-          {o.status !== "paid" && o.status !== "refunded" && !o.gone && row("confirm", <CircleCheck />, "Đã nhận tiền, mở gói", "green")}
+          {o.status !== "paid" && o.status !== "refunded" && !o.gone && row("confirm", <CircleCheck />, `Đã nhận tiền, ${unlock}`, "green")}
           {waitingForUs && row("handOver", <Send />, "Bàn giao thiệp cho khách")}
           {o.slug && o.couple && <li><a href={`/${o.slug}`} target="_blank" rel="noreferrer" className={rowAction}><ActionRow color="rose" icon={<ExternalLink />} chevron>Xem thiệp</ActionRow></a></li>}
           {(o.status === "pending" || o.status === "reported") && row("reject", <CircleX />, "Không thấy tiền, huỷ đơn", "red")}
-          {o.status === "paid" && row("refund", <Undo2 />, "Thu hồi gói", "red")}
+          {o.status === "paid" && row("refund", <Undo2 />, takeBack, "red")}
         </GroupedList>
       )}
       <GroupedList>

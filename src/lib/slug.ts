@@ -2,8 +2,8 @@ import { z } from "zod";
 
 /** Đường dẫn của hệ thống, kể cả trang sẽ có sau này. Thiệp nằm ở gốc nên không được trùng. */
 const RESERVED = new Set([
-  "admin", "api", "app", "assets", "auth", "bang-gia", "blog", "cai-dat", "cap-doi", "chinh-sach-bao-mat", "cong-dong", "dang-ky", "dang-nhap", "dang-xuat",
-  "dieu-khoan", "ho-tro", "khach-moi", "lien-he", "login", "logout", "mau-thiep", "nang-cap", "nhac", "quan-ly", "quan-ly-thiep", "quan-tri", "robots", "sitemap", "static",
+  "admin", "api", "app", "assets", "auth", "bang-gia", "blog", "cai-dat", "cap-doi", "chinh-sach-bao-mat", "cong-dong", "dai-ly", "dang-ky", "dang-nhap", "dang-xuat",
+  "dieu-khoan", "ho-tro", "khach-moi", "lien-he", "login", "logout", "mau-thiep", "nang-cap", "nhac", "nhan-thiep", "quan-ly", "quan-ly-thiep", "quan-tri", "robots", "sitemap", "static", "studio",
   "tai-khoan", "tao-thiep", "thanh-toan", "thiep", "thiep-cuoi", "tong-quan", "tro-giup", "wedora", "www",
 ]);
 

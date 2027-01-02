@@ -1,13 +1,14 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, useTransition, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LinkLoader } from "@/components/logo-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveStartChoice } from "@/features/editor/start-choice";
-import { useAccount } from "@/features/publish/account-store";
+import { refreshAccount, useAccount } from "@/features/publish/account-store";
 import { sampleWedding } from "@/lib/sample-wedding";
 import { coverNames } from "@/lib/wedding-view";
 import { templates } from "@/templates";
@@ -81,15 +82,30 @@ export function LiveCover({ templateId, sizes, eager = false }: { templateId: st
   );
 }
 
+// Quản trị và studio làm nhiều thiệp: chọn mẫu là bắt đầu thiệp mới, không đổi mẫu của thiệp đang sửa dở.
+const startsFresh = (account: ReturnType<typeof useAccount>) => typeof account === "object" && account.state === "signed-in" && (account.admin || account.billing.studio !== null);
+
 /** Nút mở trình sửa, mang theo tên vừa nhập và mẫu được chọn (nếu có). */
 export function StartButton({ templateId, children, ...props }: { templateId?: string; children: ReactNode } & Omit<ComponentProps<typeof Button>, "asChild">) {
   const { names } = useNames();
   const account = useAccount();
-  // Quản trị làm nhiều thiệp: chọn mẫu là bắt đầu thiệp mới, không đổi mẫu của thiệp đang sửa dở.
-  const fresh = typeof account === "object" && account.state === "signed-in" && account.admin;
+  const router = useRouter();
+  const [waiting, start] = useTransition();
+  const open = (e: MouseEvent) => {
+    const save = (fresh: boolean) => saveStartChoice({ ...names, templateId, fresh });
+    if (account !== "loading" || e.metaKey || e.ctrlKey || e.shiftKey) return save(startsFresh(account));
+    // Bấm trước khi biết là tài khoản nào: chờ câu trả lời, nếu không studio sẽ đổi nhầm mẫu thiệp của khách trước. Mạng quá chậm thì vẫn mở.
+    e.preventDefault();
+    if (waiting) return;
+    start(async () => {
+      const known = await Promise.race([refreshAccount().catch(() => "error" as const), new Promise<"error">((done) => setTimeout(done, 4000, "error"))]);
+      save(startsFresh(known));
+      router.push("/tao-thiep");
+    });
+  };
   return (
     <Button {...props} asChild>
-      <Link href="/tao-thiep" onClick={() => saveStartChoice({ ...names, templateId, fresh })}>{children}<LinkLoader /></Link>
+      <Link href="/tao-thiep" aria-busy={waiting || undefined} onClick={open}>{children}<LinkLoader /></Link>
     </Button>
   );
 }

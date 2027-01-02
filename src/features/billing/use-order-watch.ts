@@ -9,7 +9,7 @@ const EVERY = 5_000;
 const GIVE_UP = 30 * 60_000;
 
 /** Hỏi máy chủ tới khi đơn đổi trạng thái, để gói hiện ra ngay khi tiền vào. Chỉ hỏi khi người dùng đang nhìn trang. */
-export function useOrderWatch(order: Order | null, onMoved: () => void) {
+export function useOrderWatch(order: Pick<Order, "id" | "status"> | null, onMoved: () => void) {
   const moved = useEffectEvent(onMoved);
   const id = order?.id;
   const status = order?.status;

@@ -19,24 +19,25 @@ const fail = (what: string, error: { message: string } | null) => {
 };
 
 const rowSchema = z.object({
-  id: z.uuid(), code: z.string(), owner_id: z.uuid().nullable(), plan: z.enum(paidPlanIds), amount: z.int(), status: z.enum(orderStatuses),
+  id: z.uuid(), code: z.string(), owner_id: z.uuid().nullable(), plan: z.enum(paidPlanIds).nullable(), credits: z.int().nullable(), amount: z.int(), status: z.enum(orderStatuses),
   created_at: z.string(), reported_at: z.string().nullable(), closed_at: z.string().nullable(), handed_over_at: z.string().nullable(),
   weddings: z.object({ slug: z.string().nullable(), groom: z.string().nullable(), bride: z.string().nullable() }).nullable(),
   bank_transfers: z.array(z.object({ result: z.string() })),
 });
-const columns = "id, code, owner_id, plan, amount, status, created_at, reported_at, closed_at, handed_over_at, weddings(slug, groom:content->groom->>displayName, bride:content->bride->>displayName), bank_transfers(result)";
+const columns = "id, code, owner_id, plan, credits, amount, status, created_at, reported_at, closed_at, handed_over_at, weddings(slug, groom:content->groom->>displayName, bride:content->bride->>displayName), bank_transfers(result)";
 
 async function toItem(row: unknown) {
   const o = rowSchema.parse(row);
   const owner = o.owner_id && (await createAdminClient().auth.admin.getUserById(o.owner_id));
   if (owner) fail("Đọc tài khoản", owner.error);
   return {
-    id: o.id, code: o.code, plan: o.plan, planName: (await getPlans())[o.plan].name, amount: o.amount, status: o.status,
+    id: o.id, code: o.code, plan: o.plan, /** Số lượt studio mua, null với đơn mua gói */ credits: o.credits,
+    planName: o.plan ? (await getPlans())[o.plan].name : `${o.credits} lượt studio`, amount: o.amount, status: o.status,
     email: (owner && owner.data.user?.email) || "",
     /** Trống khi chưa xuất bản hoặc thiệp đã bị xoá */
     couple: [o.weddings?.groom, o.weddings?.bride].filter(Boolean).join(" & "),
     slug: o.weddings?.slug ?? null,
-    gone: o.weddings === null,
+    gone: o.credits === null ? o.weddings === null : o.owner_id === null,
     /** Gói tự mở nhờ tin của SePay */
     auto: o.bank_transfers.some((t) => t.result === "opened" || t.result === "over"),
     createdAt: o.created_at, reportedAt: o.reported_at, closedAt: o.closed_at, handedOverAt: o.handed_over_at,
@@ -76,9 +77,10 @@ async function readOrder(id: string) {
 
 const problems: Record<string, string> = {
   not_found: "Không tìm thấy đơn hoặc thiệp này. Hãy tải lại trang.",
-  gone: "Khách đã xoá thiệp nên không còn nơi để mở gói. Hãy liên hệ khách để trả lại tiền.",
+  gone: "Khách đã xoá thiệp hoặc tài khoản nên không còn nơi để mở gói. Hãy liên hệ khách để trả lại tiền.",
   closed: "Đơn này vừa được xử lý theo cách khác. Hãy tải lại trang.",
   newer: "Thiệp này đã lên gói cao hơn. Hãy thu hồi đơn của gói cao hơn trước.",
+  spent: "Studio đã dùng bớt lượt của đơn này nên không thu hồi được nữa.",
   owned: "Thiệp này đã có gói đó hoặc cao hơn.",
 };
 

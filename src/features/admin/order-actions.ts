@@ -4,6 +4,8 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { banks } from "@/features/billing/banks";
 import { listPublished } from "@/features/publish/repository";
+import { readPacks } from "@/features/studio/repository";
+import type { Pack } from "@/features/studio/schema";
 import type { Plans } from "@/lib/plans";
 import { readCatalog } from "@/lib/supabase/catalog";
 import { PLANS_TAG, readPlans } from "@/lib/supabase/plans";
@@ -40,10 +42,10 @@ export async function grantPlan(weddingId: unknown): Promise<Failure | { ok: tru
   return wedding ? { ok: true, wedding } : { ok: false, message: message || "Không tìm thấy thiệp này. Hãy tải lại trang." };
 }
 
-export async function getPlansAsAdmin(): Promise<{ plans: Plans; freeTemplates: string[] } | null> {
+export async function getPlansAsAdmin(): Promise<{ plans: Plans; freeTemplates: string[]; packs: Pack[] } | null> {
   if (!(await currentAdmin())) return null;
-  const [plans, catalog] = await Promise.all([readPlans(), readCatalog()]);
-  return { plans, freeTemplates: catalog.filter((t) => t.visible && t.free).map((t) => t.name) };
+  const [plans, catalog, packs] = await Promise.all([readPlans(), readCatalog(), readPacks()]);
+  return { plans, packs, freeTemplates: catalog.filter((t) => t.visible && t.free).map((t) => t.name) };
 }
 
 export async function savePlan(input: unknown): Promise<Failure | { ok: true; plans: Plans }> {

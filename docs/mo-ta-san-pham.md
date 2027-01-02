@@ -17,6 +17,7 @@ Wedora giúp cặp đôi Việt Nam tạo thiệp cưới online từ mẫu có 
 | **Cô dâu, chú rể** (người mua) | Có thiệp đẹp, gửi nhanh, biết ai đến | Công cụ rối, sửa mãi không đẹp; hỏi từng người có đến không |
 | **Khách mời** | Biết lễ nào của nhà nào, giờ nào, ở đâu; trả lời được ngay | Trang tải lâu, chữ nhỏ, bắt đăng ký |
 | **Bố mẹ hai bên** | Tên và vai vế đúng, lời mời trang trọng, có âm lịch | Sai tên, sai thứ tự gia đình |
+| **Studio, đại lý** | Làm thiệp cho nhiều cặp đôi, giá theo lượt, giao lại dễ | Trả giá lẻ từng thiệp; phải giữ thiệp của khách mãi |
 
 Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đầu không thay thế thiệp giấy.
 
@@ -32,7 +33,7 @@ Bố mẹ và khách lớn tuổi có thể vẫn cần thiệp giấy. Bản đ
 | Danh sách khách, nhập Excel, link riêng | Ngân sách, việc cần làm |
 | Xác nhận tham dự, lời chúc | Gửi tin nhắn tự động qua Zalo hoặc SMS |
 | Thông tin và QR mừng cưới | Xuất file in, livestream |
-| Hai gói trả phí (Trọn vẹn, Làm hộ), chuyển khoản bằng VietQR | Tên miền riêng, sàn dịch vụ cưới |
+| Hai gói trả phí (Trọn vẹn, Làm hộ), chuyển khoản bằng VietQR; tài khoản studio, đại lý mua theo lượt | Tên miền riêng, sàn dịch vụ cưới |
 
 ## 4. Luồng chính
 
@@ -176,7 +177,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 
 - Tìm đám cưới, xem gói và đơn hàng, xử lý thiệp bị báo cáo.
 - Nhân viên không xem danh sách khách và số tài khoản, trừ khi cặp đôi đồng ý để được hỗ trợ. Mỗi lần xem đều được ghi lại.
-- **Đã làm (menu bốn mục):** **Tổng quan**; **Khách hàng** (Đám cưới, Tài khoản); **Gói** (Đơn, Các gói, Nhận tiền); **Kho mẫu** (Mẫu thiệp, Nhạc). Trang cùng mục chuyển bằng thanh chọn ở đầu trang. Danh sách chỉ hiện thứ cần để nhận ra từng dòng; chi tiết và nút thao tác nằm trong tấm mở ra khi bấm vào dòng.
+- **Đã làm (menu bốn mục):** **Tổng quan**; **Khách hàng** (Đám cưới, Tài khoản, Studio); **Gói** (Đơn, Các gói, Nhận tiền); **Kho mẫu** (Mẫu thiệp, Nhạc). Trang cùng mục chuyển bằng thanh chọn ở đầu trang. Danh sách chỉ hiện thứ cần để nhận ra từng dòng; chi tiết và nút thao tác nằm trong tấm mở ra khi bấm vào dòng.
 - **Đã làm:** Tổng quan xếp việc đang chờ lên đầu (đơn chờ kiểm tra tiền, thiệp bị báo cáo, chưa nhập tài khoản nhận tiền), rồi số liệu và vài thiệp cập nhật gần đây. Trang Đám cưới tìm theo tên, email, đường link kể cả link cũ; lọc trạng thái; xem chi tiết. Không sửa được nội dung thiệp; không gửi tên khách và số tài khoản về trình duyệt. Quyền quản trị là `role: "admin"` trong `app_metadata` của tài khoản Supabase.
 - **Đã làm (tài khoản):** trang Tài khoản tìm theo tên không cần dấu hoặc email, lọc quản trị và đang khoá, xem ngày tạo, lần đăng nhập gần nhất và số đám cưới. Khoá, mở khoá, cấp và bỏ quyền quản trị đều hỏi lại trước. Khoá có hiệu lực ngay cả với phiên đang mở, nhưng thiệp đã gửi vẫn mở để khách của họ không bị ảnh hưởng. Không ai tự khoá hay tự bỏ quyền của mình được, và phải bỏ quyền quản trị trước khi khoá, nên luôn còn ít nhất một quản trị.
 - **Đã làm (mẫu thiệp):** trang Mẫu thiệp ẩn hoặc hiện mẫu trong kho, chuyển mẫu giữa miễn phí và Trọn vẹn, đổi thứ tự, xem số thiệp đang dùng. Lưu là trang chủ, kho mẫu, trang xem thử và trình sửa đổi theo. Song Hỷ là mẫu của mọi bản nháp mới nên luôn hiện và miễn phí. Ẩn hoặc chuyển sang trả phí không ảnh hưởng thiệp đã xuất bản bằng mẫu đó: vẫn mở và vẫn cập nhật được. Mẫu ẩn vẫn xem thử được bằng link. Hình, tên, phông của mẫu nằm trong code, không sửa ở đây.
@@ -185,6 +186,7 @@ Mọi khách thấy mọi lễ. Lễ chỉ dành cho người nhà, như ăn h�
 - **Đã làm (nhạc):** trang Nhạc nghe thử, tải thêm bản MP3 (tối đa 5 MB, bắt buộc ghi nguồn và quyền sử dụng), sửa tên, ẩn hiện, và chọn bản nhạc cho từng mẫu. Ẩn bản nhạc thì thiệp đang dùng vẫn phát. Bản đang có thiệp chọn hoặc đang là nhạc của mẫu thì không xoá được; ba bản có sẵn trong code chỉ ẩn được. Đổi nhạc của mẫu thì mọi thiệp để "Theo mẫu thiệp" đổi theo.
 - **Đã làm (gói và đơn):** trang Đơn liệt kê đơn theo trạng thái, tìm theo mã chuyển khoản hoặc email; tiền thu trong tháng nằm ở Tổng quan. Quản trị so sao kê rồi mở gói, huỷ đơn không thấy tiền, hoặc thu hồi gói sau khi tự chuyển trả tiền; mỗi việc đều hỏi lại trước. Bàn giao thiệp Làm hộ từ tài khoản quản trị sang tài khoản khách. Trang Nhận tiền nhập tài khoản ngân hàng và quét thử mã QR. Tặng gói Trọn vẹn ở trang Đám cưới (ghi thành đơn 0đ). Tổng quan báo số đơn chờ kiểm tra tiền.
 - **Đã làm (sửa thông tin gói):** trang Các gói sửa tên, câu giới thiệu, giá, bật tắt nhận đăng ký, số thiệp, số ảnh, số khách có link riêng, số tháng lưu và các quyền lợi ghi thêm. Trang chủ, trang đăng ký và giới hạn thật đổi theo ngay. Luôn có đúng ba gói; không muốn bán gói nào thì tắt nhận đăng ký. Gói cao phải đắt hơn và không kém gói thấp. Hạ giới hạn áp dụng cả với thiệp đã mua, nhưng thiệp, ảnh và khách đã có vẫn giữ và thiệp vẫn cập nhật được. Đơn đã tạo giữ giá cũ.
+- **Đã làm (studio, đại lý):** trang Studio liệt kê đăng ký theo trạng thái, tìm theo tên, số điện thoại hoặc email; duyệt, từ chối hoặc tạm dừng (có lý do, studio đọc được), mở lại, tặng lượt (ghi thành đơn 0đ). Trang Các gói đặt số lượt, giá và mở bán ba gói lượt; mặc định **chưa bán** cho đến khi quản trị mở. Đơn mua lượt nằm chung trang Đơn. Tổng quan báo số studio chờ duyệt.
 - **Đã làm (tự xác nhận tiền qua SePay):** ở trang Nhận tiền, quản trị lưu khoá bí mật của SePay rồi bật hoặc tắt **Tự mở gói khi tiền vào**; mặc định tắt. SePay gọi `/api/sepay` mỗi khi tiền vào, chữ ký HMAC-SHA256 phải đúng. Đủ tiền và đúng mã đơn thì gói tự mở. Dư tiền vẫn mở gói và báo quản trị trả phần dư. Thiếu tiền, không rõ mã, chuyển hai lần, thiệp đã xoá hay đổi gói thì không tự mở, hiện ở **Khoản tiền cần bạn xem** và ở Tổng quan. Khi tắt, tiền vào vẫn được ghi lại và đơn lên mục Chờ kiểm tra. Cách mở gói bằng tay vẫn dùng được. Khoản tiền không có mã WEDORA và không trùng số tiền của đơn nào thì không lưu.
 
 ## 7. Gói sử dụng
@@ -217,6 +219,16 @@ Bảng trên là mặc định trong `lib/plans.ts`. Tên, giá, giới hạn v�
 - Hết hạn mức chỉ chặn **thêm mới**. Thiệp đã gửi không bao giờ bị tắt trước ngày cưới vì lý do gói.
 - **Chưa làm (hết thời hạn lưu):** hiện chưa thiệp nào bị tắt theo thời hạn. Khi làm phải báo trước 30 ngày và 7 ngày, cho tải dữ liệu về.
 - Mẫu trả phí được dùng thử trong trình sửa; chỉ cần trả tiền khi xuất bản.
+
+### Studio, đại lý
+
+Giá và số lượt là **[Giả định]**: 10 lượt 790.000đ, 30 lượt 1.990.000đ, 100 lượt 4.990.000đ. Quản trị đặt lại trước khi mở bán.
+
+- **Đã làm (đăng ký):** trang `/studio`: đăng nhập Google, điền tên, số điện thoại, khu vực; quản trị duyệt rồi mới thấy giá và mua được. Bị từ chối thì sửa rồi gửi lại được; bị tạm dừng thì không.
+- **Đã làm (lượt):** mua trước bằng mã QR như mua gói, SePay tự cộng lượt khi quản trị bật. Mỗi thiệp **mới** trừ một lượt lúc xuất bản thành công và có quyền như gói Trọn vẹn; sửa thiệp đã có không tốn lượt. Lượt không hết hạn, xoá thiệp không hoàn lượt, xoá tài khoản là mất số lượt còn lại. Hết lượt thì chỉ không tạo thêm được.
+- Studio không mua gói thường. Thiệp có từ trước khi thành studio giữ gói cũ; muốn dùng mẫu hay số ảnh vượt gói đó thì trừ một lượt.
+- **Đã làm (giao thiệp):** thiệp nằm trong tài khoản studio. Studio lấy link nhận thiệp, dùng một lần, hết hạn sau 30 ngày, huỷ được. Cặp đôi mở link, đăng nhập và bấm nhận thì thiệp, ảnh, đường link, danh sách khách chuyển hẳn sang họ; studio không còn xem hay sửa được, chỉ thấy số thiệp đã giao. Tài khoản cặp đôi có quyền như gói Trọn vẹn, kể cả số thiệp. Tài khoản studio khác không nhận được.
+- Thu hồi đơn lượt chỉ làm được khi studio còn đủ số lượt của đơn đó. Trả tiền một gói cặp đôi tự mua không hạ quyền của thiệp studio đã làm.
 
 ## 8. Tình huống cần xử lý
 
